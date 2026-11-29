@@ -30,5 +30,7 @@ android {
 }
 dependencies {
     implementation("androidx.core:core:1.13.1") // FileProvider, to hand the downloaded update to the installer
+    implementation("androidx.health.connect:connect-client:1.1.0-alpha07") // read Samsung Health steps
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
     testImplementation("junit:junit:4.13.2")
 }

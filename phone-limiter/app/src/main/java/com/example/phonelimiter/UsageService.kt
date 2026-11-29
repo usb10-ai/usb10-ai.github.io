@@ -26,7 +26,11 @@ class UsageService : Service() {
     }
     private val tick = object : Runnable {
         override fun run() {
-            accrue(); ensureStepListener(); check(); enforce(); if (++ticks % 10 == 0) updateStatus(); handler.postDelayed(this, 3_000L)
+            accrue(); ensureStepListener(); check(); enforce()
+            if (++ticks % 10 == 0) updateStatus()
+            // every ~5 minutes of screen-on time, line steps up with Samsung Health
+            if (ticks % 100 == 0 && Steps.hasStepHabit(this@UsageService)) syncHealth()
+            handler.postDelayed(this, 3_000L)
         }
     }
 
@@ -50,6 +54,10 @@ class UsageService : Service() {
         }
         override fun onAccuracyChanged(s: android.hardware.Sensor?, a: Int) {}
     }
+
+    private fun syncHealth() = Thread {
+        if (HealthSteps.sync(this) && Steps.autoTick(this)) handler.post { updateStatus() }
+    }.start()
 
     private fun ensureStepListener() {
         if (stepListening || !Steps.permitted(this)) return

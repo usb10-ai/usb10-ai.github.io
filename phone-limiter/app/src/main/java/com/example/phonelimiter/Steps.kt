@@ -42,7 +42,22 @@ object Steps {
         sp(c).edit().putString("day", s.day).putLong("baseline", s.baseline).putLong("lastRaw", s.lastRaw).apply()
     }
 
-    fun today(c: Context): Long = load(c)?.takeIf { it.day == LocalDate.now().toString() }?.steps ?: 0L
+    /** Steps counted by this phone's sensor since midnight (only while the app has been running). */
+    fun sensorToday(c: Context): Long = load(c)?.takeIf { it.day == LocalDate.now().toString() }?.steps ?: 0L
+
+    /** Best figure: the sensor count shifted to match Samsung Health at the last sync. */
+    fun today(c: Context): Long {
+        val off = if (sp(c).getString("offDay", "") == LocalDate.now().toString()) sp(c).getLong("offset", 0L) else 0L
+        return (sensorToday(c) + off).coerceAtLeast(0L)
+    }
+
+    /** Remember the difference to Samsung Health's total so later sensor steps add on top of it. */
+    fun calibrate(c: Context, healthTotal: Long) {
+        sp(c).edit().putString("offDay", LocalDate.now().toString())
+            .putLong("offset", healthTotal - sensorToday(c)).putBoolean("fromHealth", true).apply()
+    }
+
+    fun fromHealth(c: Context) = sp(c).getBoolean("fromHealth", false)
 
     fun hasStepHabit(c: Context) = (0 until Habits.count(c)).any { goalOf(Habits.name(c, it)) != null }
 

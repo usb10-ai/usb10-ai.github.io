@@ -18,7 +18,16 @@ class MainActivity : Activity() {
     private val periodic = object : Runnable {
         override fun run() { summaryHook?.invoke(); ui.postDelayed(this, 60_000L) }
     }
-    override fun onResume() { super.onResume(); refreshAllowedHook?.invoke(); ui.postDelayed(periodic, 60_000L) }
+    private var habitsHook: (() -> Unit)? = null
+    override fun onResume() { super.onResume(); refreshAllowedHook?.invoke(); syncSteps(); ui.postDelayed(periodic, 60_000L) }
+    /** Pull today's steps from Samsung Health (via Health Connect), then auto-tick step habits. */
+    private fun syncSteps() {
+        if (!Steps.hasStepHabit(this)) return
+        Thread {
+            if (HealthSteps.sync(this)) { Steps.autoTick(this); runOnUiThread { habitsHook?.invoke() } }
+        }.start()
+    }
+
     override fun onPause() { ui.removeCallbacks(periodic); UsageService.refresh(this); super.onPause() }
 
     override fun onCreate(b: Bundle?) {
@@ -249,9 +258,13 @@ class MainActivity : Activity() {
                 Steps.goalOf(Habits.name(c, i))?.let { goal ->
                     val label = Ui.text(c, "", 13f, Ui.ACCENT).apply { setPadding(Ui.dp(c, 4), 0, 0, Ui.dp(c, 4)) }
                     fun show() {
-                        label.text = if (!Steps.permitted(c)) "Allow Physical activity (Settings tab) to count steps automatically"
-                                     else "👟 ${Steps.fmt(Steps.today(c))} / ${Steps.fmt(goal.toLong())} steps · ticks itself"
+                        label.text = when {
+                            !Steps.permitted(c) && !Steps.fromHealth(c) -> "Allow Physical activity (Settings tab) to count steps automatically"
+                            Steps.fromHealth(c) -> "👟 ${Steps.fmt(Steps.today(c))} / ${Steps.fmt(goal.toLong())} steps (Samsung Health) · ticks itself"
+                            else -> "👟 ${Steps.fmt(Steps.today(c))} / ${Steps.fmt(goal.toLong())} steps · tap to sync with Samsung Health"
+                        }
                     }
+                    label.setOnClickListener { if (!Steps.fromHealth(c)) runCatching { startActivityForResult(HealthSteps.connectIntent(c), 8) } }
                     show(); stepLabelUpdaters.add(::show)
                     nameCol.addView(label)
                 }
@@ -264,6 +277,7 @@ class MainActivity : Activity() {
             }
         }
         refreshHabits()
+        habitsHook = { refreshHabits(); refreshBadges() }
         habitCard.addView(Ui.button(c, "+ Add habit", Color.parseColor("#263449")).apply {
             setOnClickListener {
                 if (Habits.count(c) < Habits.MAX) { Habits.add(c); refreshHabits() }
@@ -287,6 +301,7 @@ class MainActivity : Activity() {
                     Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))),
                 Triple("Battery: unrestricted", pm.isIgnoringBatteryOptimizations(packageName),
                     Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))),
+                Triple("Samsung Health steps (Health Connect)", !Steps.hasStepHabit(c) || Steps.fromHealth(c), HealthSteps.connectIntent(c)),
                 Triple("Physical activity (auto-tick step habits)", Steps.permitted(c) || !Steps.hasStepHabit(c),
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))),
                 Triple("Usage access (screen time" + (if (needsUsage) ", one-app restriction)" else ")"),
@@ -300,7 +315,7 @@ class MainActivity : Activity() {
                         LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                     if (!ok) addView(Button(c).apply {
                         text = "Fix"; isAllCaps = false; setTextColor(Color.WHITE); background = Ui.rounded(Ui.ACCENT, 10f, c)
-                        setOnClickListener { runCatching { startActivity(fix) } }
+                        setOnClickListener { runCatching { startActivityForResult(fix, 7) } }
                     }, LinearLayout.LayoutParams(Ui.dp(c, 64), Ui.dp(c, 38)))
                 })
             }
