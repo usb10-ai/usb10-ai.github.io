@@ -53,10 +53,12 @@ object HealthSteps {
         else -> Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.apps.healthdata"))
     }
 
-    /** Fallback: Phone Limiter's own page inside Health Connect, where Steps can be switched on by hand. */
-    fun manageIntent(c: Context): Intent =
-        if (builtIn) Intent("android.health.connect.action.MANAGE_HEALTH_PERMISSIONS").putExtra(Intent.EXTRA_PACKAGE_NAME, c.packageName)
-        else Intent("androidx.health.ACTION_HEALTH_CONNECT_SETTINGS")
+    /** Fallbacks, tried in order: Health Connect's home screen (any app may open it), then older entry points. */
+    fun manageIntents(c: Context): List<Intent> = listOfNotNull(
+        if (builtIn) Intent("android.health.connect.action.HEALTH_HOME_SETTINGS") else null,
+        Intent("androidx.health.ACTION_HEALTH_CONNECT_SETTINGS"),
+        c.packageManager.getLaunchIntentForPackage("com.google.android.apps.healthdata"),
+        Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.apps.healthdata")))
 
     /** Steps since midnight, or null if not allowed/available. Call off the main thread. */
     fun readToday(c: Context): Long? {

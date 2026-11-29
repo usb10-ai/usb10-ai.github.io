@@ -54,8 +54,9 @@ class MainActivity : Activity() {
                 "If it isn't listed: Settings → Security and privacy → More privacy settings → Health Connect → App permissions → Phone Limiter.\n\n" +
                 "Also check Samsung Health → Settings → Health Connect: Steps should be shared.\n\n(${HealthSteps.status(this)})")
             .setPositiveButton("Open Health Connect") { _, _ ->
-                runCatching { startActivity(HealthSteps.manageIntent(this)) }
-                    .onFailure { runCatching { startActivity(Intent(Settings.ACTION_PRIVACY_SETTINGS)) } }
+                // first entry point this phone can open
+                HealthSteps.manageIntents(this).firstOrNull { runCatching { startActivity(it) }.isSuccess }
+                    ?: Toast.makeText(this, "Open Samsung Health → Settings → Health Connect", Toast.LENGTH_LONG).show()
             }
             .setNegativeButton("Cancel", null).show()
     }
