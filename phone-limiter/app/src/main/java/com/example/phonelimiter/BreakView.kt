@@ -24,6 +24,15 @@ object BreakView {
             .apply { gravity = Gravity.CENTER; setPadding(0, Ui.dp(c, 4), 0, Ui.dp(c, 12)) })
     }
 
+    /** Centered when it fits, scrollable when it doesn't. */
+    private fun scrollable(c: Context, content: LinearLayout, night: Boolean): View =
+        android.widget.ScrollView(c).apply {
+            isFillViewport = true
+            setBackgroundColor(if (night) Color.parseColor("#070B14") else Ui.BG)
+            addView(content, android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+
     private fun snoozeLabel(c: Context) = if (Habits.pending(c).isNotEmpty()) "1 more minute" else "5 more minutes"
 
     /** Lists today's unfinished priorities so the prompt says what to do instead. */
@@ -36,7 +45,7 @@ object BreakView {
             root.addView(Ui.text(c, "• $it", 17f).apply { gravity = Gravity.CENTER; setPadding(0, 0, 0, Ui.dp(c, 4)) })
         }
         if (pending.size > 5) root.addView(Ui.text(c, "+ ${pending.size - 5} more", 14f, Ui.MUTED).apply { gravity = Gravity.CENTER })
-        root.addView(android.view.View(c).apply { minimumHeight = Ui.dp(c, 12) })
+        root.addView(android.view.View(c), LinearLayout.LayoutParams(1, Ui.dp(c, 12)))
     }
 
     fun build(c: Context, night: Boolean, mins: Int, onStop: () -> Unit, onSnooze: () -> Unit): View {
@@ -79,7 +88,7 @@ object BreakView {
             override fun onViewDetachedFromWindow(v: View) { timer.cancel() }
         })
         stop.setOnClickListener { Badges.recordBreak(c, night); onStop() }
-        return root
+        return scrollable(c, root, night)
     }
 
     /** "Only <app> is allowed right now" prompt. */
@@ -101,6 +110,6 @@ object BreakView {
         root.addView(Ui.button(c, "Open $appLabel").apply { setOnClickListener { onOpenAllowed() } })
         root.addView(Ui.button(c, "Go to home screen", Color.parseColor("#263449")).apply { setOnClickListener { Badges.recordBreak(c, night); onHome() } })
         if (onSnooze != null) root.addView(Ui.button(c, snoozeLabel(c), Color.parseColor("#263449")).apply { setOnClickListener { onSnooze() } })
-        return root
+        return scrollable(c, root, night)
     }
 }
