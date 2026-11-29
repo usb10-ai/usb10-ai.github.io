@@ -33,7 +33,7 @@ class UsageService : Service() {
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             when (i.action) {
-                Intent.ACTION_SCREEN_ON -> { lastAccrue = now(); tracker.onScreenOn(now()); startTicking(); handler.postDelayed({ check() }, 1_500L) }
+                Intent.ACTION_SCREEN_ON -> { lastAccrue = now(); tracker.onScreenOn(now()); updateStatus(); startTicking(); handler.postDelayed({ check() }, 1_500L) }
                 Intent.ACTION_SCREEN_OFF -> { accrue(); lastAccrue = 0L; tracker.onScreenOff(now()); handler.removeCallbacks(tick) }
             }
         }
@@ -50,13 +50,18 @@ class UsageService : Service() {
             addAction(Intent.ACTION_SCREEN_ON); addAction(Intent.ACTION_SCREEN_OFF)
         })
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel("status", "Monitoring", NotificationManager.IMPORTANCE_MIN))
+        // Low (silent) importance so it shows on the lock screen; the old "min" channel is hidden there.
+        nm.deleteNotificationChannel("status")
+        nm.createNotificationChannel(NotificationChannel("today", "Today's habits (lock screen)", NotificationManager.IMPORTANCE_LOW).apply {
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC; setShowBadge(false)
+        })
         nm.createNotificationChannel(NotificationChannel("nudge", "Break reminders", NotificationManager.IMPORTANCE_HIGH))
-        startForeground(1, statusNotification("Watching your screen time"))
+        startForeground(1, statusNotification())
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
+            ACTION_REFRESH -> updateStatus()
             ACTION_SNOOZE -> {
                 tracker.snooze(now(), Habits.snoozeMs(this))
                 getSystemService(NotificationManager::class.java).cancel(2)
@@ -65,15 +70,30 @@ class UsageService : Service() {
         return START_STICKY
     }
 
-    private fun statusNotification(text: String) = Notification.Builder(this, "status")
-        .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-        .setContentTitle("Phone Limiter").setContentText(text).setOnlyAlertOnce(true).build()
+    /** The always-on notification: today's open habits and priorities, readable on the lock screen. */
+    private fun statusNotification(): Notification {
+        val habits = Habits.pending(this); val prios = Prefs.pendingTasks(this)
+        val lines = mutableListOf<String>()
+        when {
+            habits.isNotEmpty() -> lines += "Habits left: " + habits.joinToString(", ")
+            Habits.count(this) > 0 -> lines += "✅ All habits done today"
+        }
+        if (prios.isNotEmpty()) lines += "Priorities: " + prios.joinToString(", ")
+        val mins = if (::tracker.isInitialized) tracker.elapsedMs(now()) / 60_000L else 0L
+        lines += "On screen now: $mins min (break at ${Prefs.limitMin(this)})"
+        val title = if (habits.isNotEmpty()) "${habits.size} habit${if (habits.size == 1) "" else "s"} left today" else "Phone Limiter"
+        val open = PendingIntent.getActivity(this, 1, Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        return Notification.Builder(this, "today")
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentTitle(title).setContentText(lines.first())
+            .setStyle(Notification.BigTextStyle().bigText(lines.joinToString("\n")))
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setOngoing(true).setOnlyAlertOnce(true).setContentIntent(open).build()
+    }
 
-    /** Lets you see tracking working, e.g. while watching YouTube. */
     private fun updateStatus() {
-        val mins = tracker.elapsedMs(now()) / 60_000L
-        getSystemService(NotificationManager::class.java)
-            .notify(1, statusNotification("Screen on for $mins min (reminder at ${Prefs.limitMin(this)})"))
+        getSystemService(NotificationManager::class.java).notify(1, statusNotification())
     }
 
     private fun startTicking() { handler.removeCallbacks(tick); handler.postDelayed(tick, 3_000L) }
@@ -164,6 +184,9 @@ class UsageService : Service() {
 
     companion object {
         const val ACTION_SNOOZE = "com.example.phonelimiter.SNOOZE"
+        const val ACTION_REFRESH = "com.example.phonelimiter.REFRESH"
+        /** Redraw the lock-screen card after habits/priorities change (only if monitoring is on). */
+        fun refresh(c: Context) { if (Prefs.enabled(c)) runCatching { c.startService(Intent(c, UsageService::class.java).setAction(ACTION_REFRESH)) } }
         fun start(c: Context, action: String? = null) =
             c.startForegroundService(Intent(c, UsageService::class.java).setAction(action))
         fun stop(c: Context) = c.stopService(Intent(c, UsageService::class.java))

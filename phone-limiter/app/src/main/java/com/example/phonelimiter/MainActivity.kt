@@ -19,7 +19,7 @@ class MainActivity : Activity() {
         override fun run() { summaryHook?.invoke(); ui.postDelayed(this, 60_000L) }
     }
     override fun onResume() { super.onResume(); refreshAllowedHook?.invoke(); ui.postDelayed(periodic, 60_000L) }
-    override fun onPause() { ui.removeCallbacks(periodic); super.onPause() }
+    override fun onPause() { ui.removeCallbacks(periodic); UsageService.refresh(this); super.onPause() }
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -176,7 +176,7 @@ class MainActivity : Activity() {
                 }
                 val box = CheckBox(c).apply {
                     isChecked = Prefs.taskDone(c, i)
-                    setOnCheckedChangeListener { _, v -> Prefs.setDone(c, i, v); strike(field, v); Badges.onPriorityToggled(c, v); refreshBadges() }
+                    setOnCheckedChangeListener { _, v -> Prefs.setDone(c, i, v); strike(field, v); Badges.onPriorityToggled(c, v); refreshBadges(); UsageService.refresh(c) }
                 }
                 strike(field, box.isChecked)
                 val del = TextView(c).apply {
@@ -227,7 +227,7 @@ class MainActivity : Activity() {
                 }
                 val box = CheckBox(c).apply {
                     isChecked = Habits.doneToday(c, i)
-                    setOnCheckedChangeListener { _, v -> Habits.setDoneToday(c, i, v); strike(field, v); showStreak(); Badges.onHabitToggled(c); refreshBadges() }
+                    setOnCheckedChangeListener { _, v -> Habits.setDoneToday(c, i, v); strike(field, v); showStreak(); Badges.onHabitToggled(c); refreshBadges(); UsageService.refresh(c) }
                 }
                 strike(field, box.isChecked); showStreak()
                 val del = TextView(c).apply {
