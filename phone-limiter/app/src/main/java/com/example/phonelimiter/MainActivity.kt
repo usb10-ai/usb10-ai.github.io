@@ -28,6 +28,38 @@ class MainActivity : Activity() {
         }.start()
     }
 
+    /** Ask for Steps permission; if Android doesn't show the request, explain how to allow it by hand. */
+    private fun connectHealth() {
+        try { startActivityForResult(HealthSteps.connectIntent(this), 8) } catch (e: Exception) { healthHelp() }
+    }
+
+    @Deprecated("Activity result API is fine for this simple app")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != 8) return
+        Thread {
+            val ok = HealthSteps.granted(this)
+            if (ok && HealthSteps.sync(this)) Steps.autoTick(this)
+            runOnUiThread {
+                if (ok) { habitsHook?.invoke(); refreshAllowedHook?.invoke()
+                    Toast.makeText(this, "Connected to Samsung Health steps ✅", Toast.LENGTH_SHORT).show() }
+                else healthHelp()
+            }
+        }.start()
+    }
+
+    private fun healthHelp() {
+        android.app.AlertDialog.Builder(this).setTitle("Allow Steps in Health Connect")
+            .setMessage("Turn on Steps for Phone Limiter in Health Connect, then come back.\n\n" +
+                "If it isn't listed: Settings → Security and privacy → More privacy settings → Health Connect → App permissions → Phone Limiter.\n\n" +
+                "Also check Samsung Health → Settings → Health Connect: Steps should be shared.\n\n(${HealthSteps.status(this)})")
+            .setPositiveButton("Open Health Connect") { _, _ ->
+                runCatching { startActivity(HealthSteps.manageIntent(this)) }
+                    .onFailure { runCatching { startActivity(Intent(Settings.ACTION_PRIVACY_SETTINGS)) } }
+            }
+            .setNegativeButton("Cancel", null).show()
+    }
+
     override fun onPause() { ui.removeCallbacks(periodic); UsageService.refresh(this); super.onPause() }
 
     override fun onCreate(b: Bundle?) {
@@ -264,7 +296,7 @@ class MainActivity : Activity() {
                             else -> "👟 ${Steps.fmt(Steps.today(c))} / ${Steps.fmt(goal.toLong())} steps · tap to sync with Samsung Health"
                         }
                     }
-                    label.setOnClickListener { if (!Steps.fromHealth(c)) runCatching { startActivityForResult(HealthSteps.connectIntent(c), 8) } }
+                    label.setOnClickListener { if (!Steps.fromHealth(c)) connectHealth() }
                     show(); stepLabelUpdaters.add(::show)
                     nameCol.addView(label)
                 }
@@ -315,7 +347,7 @@ class MainActivity : Activity() {
                         LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                     if (!ok) addView(Button(c).apply {
                         text = "Fix"; isAllCaps = false; setTextColor(Color.WHITE); background = Ui.rounded(Ui.ACCENT, 10f, c)
-                        setOnClickListener { runCatching { startActivityForResult(fix, 7) } }
+                        setOnClickListener { if (name.startsWith("Samsung Health")) connectHealth() else runCatching { startActivityForResult(fix, 7) } }
                     }, LinearLayout.LayoutParams(Ui.dp(c, 64), Ui.dp(c, 38)))
                 })
             }

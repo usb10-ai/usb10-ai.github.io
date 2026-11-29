@@ -2,7 +2,10 @@ package com.example.phonelimiter
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
@@ -13,37 +16,78 @@ import kotlinx.coroutines.runBlocking
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
-/** Today's steps from Health Connect, where Samsung Health (phone + watch) shares its count. */
+/**
+ * Today's steps from Health Connect, where Samsung Health (phone + watch) shares its count.
+ * Android 14+ has Health Connect built in, so there we use Android's own API directly;
+ * older phones use the Health Connect app through the androidx library.
+ */
 object HealthSteps {
-    private val PERMS = setOf(HealthPermission.getReadPermission(StepsRecord::class))
+    private const val READ_STEPS = "android.permission.health.READ_STEPS"
+    private val builtIn get() = Build.VERSION.SDK_INT >= 34
+    private val LIB_PERMS = setOf(HealthPermission.getReadPermission(StepsRecord::class))
 
-    fun available(c: Context) = runCatching {
-        HealthConnectClient.getSdkStatus(c) == HealthConnectClient.SDK_AVAILABLE
-    }.getOrDefault(false)
+    private fun libStatus(c: Context) = runCatching { HealthConnectClient.getSdkStatus(c) }.getOrDefault(-1)
 
-    /** Call off the main thread. */
-    fun granted(c: Context): Boolean = available(c) && runCatching {
-        runBlocking { HealthConnectClient.getOrCreate(c).permissionController.getGrantedPermissions().containsAll(PERMS) }
-    }.getOrDefault(false)
+    fun available(c: Context) = builtIn || libStatus(c) == HealthConnectClient.SDK_AVAILABLE
 
-    /** Opens the Health Connect permission screen (or the Play Store if Health Connect is missing). */
-    fun connectIntent(c: Context): Intent =
-        if (available(c)) PermissionController.createRequestPermissionResultContract().createIntent(c, PERMS)
-        else Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.apps.healthdata"))
+    /** Shown in the help dialog so a problem can be diagnosed. */
+    fun status(c: Context) = "Android ${Build.VERSION.SDK_INT}, " +
+        if (builtIn) "built-in Health Connect" else "Health Connect app status ${libStatus(c)}"
+
+    /** Call off the main thread on older phones. */
+    fun granted(c: Context): Boolean =
+        if (builtIn) c.checkSelfPermission(READ_STEPS) == PackageManager.PERMISSION_GRANTED
+        else available(c) && runCatching {
+            runBlocking { HealthConnectClient.getOrCreate(c).permissionController.getGrantedPermissions().containsAll(LIB_PERMS) }
+        }.getOrDefault(false)
+
+    /** The "allow Steps" request screen. Must be started for result. */
+    fun connectIntent(c: Context): Intent = when {
+        builtIn -> Intent("android.health.connect.action.REQUEST_HEALTH_PERMISSIONS")
+            .putExtra("android.content.pm.extra.REQUEST_PERMISSIONS_NAMES", arrayOf(READ_STEPS))
+        available(c) -> PermissionController.createRequestPermissionResultContract().createIntent(c, LIB_PERMS)
+        else -> Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.apps.healthdata"))
+    }
+
+    /** Fallback: Phone Limiter's own page inside Health Connect, where Steps can be switched on by hand. */
+    fun manageIntent(c: Context): Intent =
+        if (builtIn) Intent("android.health.connect.action.MANAGE_HEALTH_PERMISSIONS").putExtra(Intent.EXTRA_PACKAGE_NAME, c.packageName)
+        else Intent("androidx.health.ACTION_HEALTH_CONNECT_SETTINGS")
 
     /** Steps since midnight, or null if not allowed/available. Call off the main thread. */
     fun readToday(c: Context): Long? {
         if (!granted(c)) return null
-        return runCatching {
+        val start = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant()
+        return if (builtIn) readBuiltIn(c, start) else runCatching {
             runBlocking {
-                val start = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant()
                 HealthConnectClient.getOrCreate(c).aggregate(
                     AggregateRequest(setOf(StepsRecord.COUNT_TOTAL), TimeRangeFilter.between(start, Instant.now()))
                 )[StepsRecord.COUNT_TOTAL] ?: 0L
             }
         }.getOrNull()
     }
+
+    @RequiresApi(34)
+    private fun readBuiltIn(c: Context, start: Instant): Long? = runCatching {
+        val hcm = c.getSystemService(android.health.connect.HealthConnectManager::class.java) ?: return null
+        val total = android.health.connect.datatypes.StepsRecord.STEPS_COUNT_TOTAL
+        val req = android.health.connect.AggregateRecordsRequest.Builder<Long>(
+            android.health.connect.TimeInstantRangeFilter.Builder().setStartTime(start).setEndTime(Instant.now()).build()
+        ).addAggregationType(total).build()
+        val latch = CountDownLatch(1); var out: Long? = null
+        val pool = Executors.newSingleThreadExecutor()
+        hcm.aggregate(req, pool, object : android.os.OutcomeReceiver<
+                android.health.connect.AggregateRecordsResponse<Long>, android.health.connect.HealthConnectException> {
+            override fun onResult(r: android.health.connect.AggregateRecordsResponse<Long>) { out = r.get(total) ?: 0L; latch.countDown() }
+            override fun onError(e: android.health.connect.HealthConnectException) { latch.countDown() }
+        })
+        latch.await(10, TimeUnit.SECONDS); pool.shutdown()
+        out
+    }.getOrNull()
 
     /** Lines the app's step count up with Samsung Health. Returns true if it worked. Off main thread. */
     fun sync(c: Context): Boolean {
