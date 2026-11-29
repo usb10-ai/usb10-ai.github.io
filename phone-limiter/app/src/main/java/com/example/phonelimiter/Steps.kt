@@ -20,7 +20,7 @@ object Steps {
         if (s == null) return State(today, raw, raw)
         val base = when {
             s.day != today -> if (raw >= s.lastRaw) s.lastRaw else 0L       // new day starts from the last reading
-            raw < s.lastRaw -> raw - s.steps                                   // phone restarted: keep today's count
+            raw < s.lastRaw -> -s.steps                                        // phone restarted: counter began again at 0
             else -> s.baseline
         }
         return State(today, base, raw)
