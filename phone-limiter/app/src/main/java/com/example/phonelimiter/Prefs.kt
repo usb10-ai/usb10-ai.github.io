@@ -20,12 +20,20 @@ object Prefs {
     // ---- Today's 3 priorities (reset automatically each new day) ----
     private fun today() = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
     const val MAX_TASKS = 10
+    /** Pure: what moves to the next day — unfinished priorities; done and empty ones are dropped. */
+    fun carryOver(texts: List<String>, done: List<Boolean>): List<String> =
+        texts.indices.filter { texts[it].isNotBlank() && !done.getOrElse(it) { false } }.map { texts[it].trim() }
+
     private fun rollover(c: Context) {
-        if (sp(c).getString("tasksDate", "") != today()) {
-            val e = sp(c).edit().putString("tasksDate", today()).remove("taskCount")
-            for (i in 0 until MAX_TASKS) e.remove("task$i").remove("done$i")
-            e.apply()
-        }
+        val p = sp(c)
+        if (p.getString("tasksDate", "") == today()) return
+        val n = p.getInt("taskCount", 3).coerceIn(1, MAX_TASKS)
+        val keep = carryOver((0 until n).map { p.getString("task$it", "") ?: "" },
+                             (0 until n).map { p.getBoolean("done$it", false) }).take(MAX_TASKS)
+        val e = p.edit().putString("tasksDate", today())
+        for (i in 0 until MAX_TASKS) e.remove("task$i").remove("done$i")
+        keep.forEachIndexed { i, t -> e.putString("task$i", t) }
+        e.putInt("taskCount", maxOf(3, keep.size)).apply()   // at least 3 lines, with blanks after the carried ones
     }
     fun taskCount(c: Context): Int { rollover(c); return sp(c).getInt("taskCount", 3).coerceIn(1, MAX_TASKS) }
     fun setTaskCount(c: Context, n: Int) { rollover(c); sp(c).edit().putInt("taskCount", n.coerceIn(1, MAX_TASKS)).apply() }

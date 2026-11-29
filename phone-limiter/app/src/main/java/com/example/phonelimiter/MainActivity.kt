@@ -199,7 +199,7 @@ class MainActivity : Activity() {
         // Today's priorities: add as many as needed; ticked ones are struck out
         val prio = Ui.card(c)
         prio.addView(Ui.text(c, "Today's priorities", 18f, bold = true))
-        prio.addView(Ui.text(c, "Shown on the break screen. Resets every day.", 14f, Ui.MUTED))
+        prio.addView(Ui.text(c, "Shown on the break screen. Unfinished ones carry over to tomorrow; done ones are cleared.", 14f, Ui.MUTED))
         val list = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
         prio.addView(list)
         fun strike(field: EditText, done: Boolean) {
