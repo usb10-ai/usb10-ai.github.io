@@ -23,8 +23,12 @@ class MainActivity : Activity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
+        requestPermissions(
+            if (Steps.hasStepHabit(this) && android.os.Build.VERSION.SDK_INT >= 29)
+                arrayOf(Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.ACTIVITY_RECOGNITION)
+            else arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
         val c = this
+        val stepLabelUpdaters = ArrayList<() -> Unit>() // live step counts in the habits list
         val root = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Ui.BG)
@@ -112,7 +116,7 @@ class MainActivity : Activity() {
                 }
             }.start()
         }
-        summaryHook = ::refreshSummary
+        summaryHook = { refreshSummary(); stepLabelUpdaters.forEach { it() } }
         refreshSummary()
 
         // Badges (card is added below the habits)
@@ -209,6 +213,8 @@ class MainActivity : Activity() {
         habitCard.addView(habitList)
         lateinit var refreshHabits: () -> Unit
         refreshHabits = {
+            stepLabelUpdaters.clear()
+            if (Steps.autoTick(c)) refreshBadges()
             habitList.removeAllViews()
             if (Habits.count(c) == 0)
                 habitList.addView(Ui.text(c, "No habits yet. e.g. Walk 30 min, Read 10 pages, Drink water", 14f, Ui.MUTED)
@@ -239,10 +245,20 @@ class MainActivity : Activity() {
                             .setNegativeButton("Cancel", null).show()
                     }
                 }
+                val nameCol = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; addView(field) }
+                Steps.goalOf(Habits.name(c, i))?.let { goal ->
+                    val label = Ui.text(c, "", 13f, Ui.ACCENT).apply { setPadding(Ui.dp(c, 4), 0, 0, Ui.dp(c, 4)) }
+                    fun show() {
+                        label.text = if (!Steps.permitted(c)) "Allow Physical activity (Settings tab) to count steps automatically"
+                                     else "👟 ${Steps.fmt(Steps.today(c))} / ${Steps.fmt(goal.toLong())} steps · ticks itself"
+                    }
+                    show(); stepLabelUpdaters.add(::show)
+                    nameCol.addView(label)
+                }
                 habitList.addView(LinearLayout(c).apply {
                     gravity = android.view.Gravity.CENTER_VERTICAL
                     addView(box)
-                    addView(field, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                    addView(nameCol, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                     addView(streak); addView(del)
                 })
             }
@@ -271,6 +287,8 @@ class MainActivity : Activity() {
                     Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))),
                 Triple("Battery: unrestricted", pm.isIgnoringBatteryOptimizations(packageName),
                     Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))),
+                Triple("Physical activity (auto-tick step habits)", Steps.permitted(c) || !Steps.hasStepHabit(c),
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))),
                 Triple("Usage access (screen time" + (if (needsUsage) ", one-app restriction)" else ")"),
                     Restriction.usageAccessGranted(c), Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)))
             checklist.removeAllViews()

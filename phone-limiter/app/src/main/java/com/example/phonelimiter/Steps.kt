@@ -1,0 +1,64 @@
+package com.example.phonelimiter
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import java.time.LocalDate
+
+/**
+ * Today's steps from the phone's built-in step counter. The sensor reports a running total
+ * since the phone booted, so we remember where today started (the baseline).
+ */
+object Steps {
+    data class State(val day: String, val baseline: Long, val lastRaw: Long) {
+        val steps get() = (lastRaw - baseline).coerceAtLeast(0L)
+    }
+
+    /** Pure: fold a new sensor total into the state (handles new days and phone restarts). */
+    fun next(s: State?, raw: Long, today: String): State {
+        if (s == null) return State(today, raw, raw)
+        val base = when {
+            s.day != today -> if (raw >= s.lastRaw) s.lastRaw else 0L       // new day starts from the last reading
+            raw < s.lastRaw -> raw - s.steps                                   // phone restarted: keep today's count
+            else -> s.baseline
+        }
+        return State(today, base, raw)
+    }
+
+    /** "walk 3000 steps" -> 3000; null if the habit has no step goal. */
+    fun goalOf(habitName: String): Int? =
+        Regex("""(\d[\d,]*)\s*steps""", RegexOption.IGNORE_CASE).find(habitName)
+            ?.groupValues?.get(1)?.replace(",", "")?.toIntOrNull()?.takeIf { it > 0 }
+
+    private fun sp(c: Context) = c.getSharedPreferences("steps", Context.MODE_PRIVATE)
+
+    private fun load(c: Context): State? = sp(c).getString("day", null)?.let {
+        State(it, sp(c).getLong("baseline", 0L), sp(c).getLong("lastRaw", 0L))
+    }
+
+    fun record(c: Context, raw: Long) {
+        val s = next(load(c), raw, LocalDate.now().toString())
+        sp(c).edit().putString("day", s.day).putLong("baseline", s.baseline).putLong("lastRaw", s.lastRaw).apply()
+    }
+
+    fun today(c: Context): Long = load(c)?.takeIf { it.day == LocalDate.now().toString() }?.steps ?: 0L
+
+    fun hasStepHabit(c: Context) = (0 until Habits.count(c)).any { goalOf(Habits.name(c, it)) != null }
+
+    fun permitted(c: Context) = Build.VERSION.SDK_INT < 29 ||
+        c.checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED
+
+    /** Ticks every step habit whose goal is reached. Returns true if anything changed. */
+    fun autoTick(c: Context): Boolean {
+        val steps = today(c); var changed = false
+        for (i in 0 until Habits.count(c)) {
+            val goal = goalOf(Habits.name(c, i)) ?: continue
+            if (steps >= goal && !Habits.doneToday(c, i)) { Habits.setDoneToday(c, i, true); changed = true }
+        }
+        if (changed) Badges.onHabitToggled(c)
+        return changed
+    }
+
+    fun fmt(n: Long) = "%,d".format(n)
+}

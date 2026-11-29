@@ -26,7 +26,7 @@ class UsageService : Service() {
     }
     private val tick = object : Runnable {
         override fun run() {
-            accrue(); check(); enforce(); if (++ticks % 10 == 0) updateStatus(); handler.postDelayed(this, 3_000L)
+            accrue(); ensureStepListener(); check(); enforce(); if (++ticks % 10 == 0) updateStatus(); handler.postDelayed(this, 3_000L)
         }
     }
 
@@ -41,8 +41,27 @@ class UsageService : Service() {
 
     private fun now() = SystemClock.elapsedRealtime()
 
+    // ---- step counter: auto-ticks "walk N steps" habits ----
+    private var stepListening = false
+    private val stepListener = object : android.hardware.SensorEventListener {
+        override fun onSensorChanged(e: android.hardware.SensorEvent) {
+            Steps.record(this@UsageService, e.values[0].toLong())
+            if (Steps.autoTick(this@UsageService)) updateStatus()
+        }
+        override fun onAccuracyChanged(s: android.hardware.Sensor?, a: Int) {}
+    }
+
+    private fun ensureStepListener() {
+        if (stepListening || !Steps.permitted(this)) return
+        val sm = getSystemService(SENSOR_SERVICE) as android.hardware.SensorManager
+        val sensor = sm.getDefaultSensor(android.hardware.Sensor.TYPE_STEP_COUNTER) ?: return
+        // Batched delivery (up to 1 min) keeps battery use low.
+        stepListening = sm.registerListener(stepListener, sensor, android.hardware.SensorManager.SENSOR_DELAY_NORMAL, 60_000_000)
+    }
+
     override fun onCreate() {
         super.onCreate()
+        ensureStepListener()
         tracker = SessionTracker(Prefs.limitMin(this) * 60_000L, Prefs.breakMin(this) * 60_000L)
         val pm = getSystemService(POWER_SERVICE) as PowerManager
         if (pm.isInteractive) { lastAccrue = now(); tracker.onScreenOn(now()); startTicking() }
@@ -61,7 +80,7 @@ class UsageService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_REFRESH -> updateStatus()
+            ACTION_REFRESH -> { ensureStepListener(); updateStatus() }
             ACTION_SNOOZE -> {
                 tracker.snooze(now(), Habits.snoozeMs(this))
                 getSystemService(NotificationManager::class.java).cancel(2)
@@ -79,6 +98,7 @@ class UsageService : Service() {
             Habits.count(this) > 0 -> lines += "✅ All habits done today"
         }
         if (prios.isNotEmpty()) lines += "Priorities: " + prios.joinToString(", ")
+        if (Steps.hasStepHabit(this)) lines += "Steps today: ${Steps.fmt(Steps.today(this))}"
         val mins = if (::tracker.isInitialized) tracker.elapsedMs(now()) / 60_000L else 0L
         lines += "On screen now: $mins min (break at ${Prefs.limitMin(this)})"
         val title = if (habits.isNotEmpty()) "${habits.size} habit${if (habits.size == 1) "" else "s"} left today" else "Phone Limiter"
@@ -177,6 +197,7 @@ class UsageService : Service() {
 
     override fun onDestroy() {
         overlay?.let { runCatching { (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(it) } }
+        if (stepListening) (getSystemService(SENSOR_SERVICE) as android.hardware.SensorManager).unregisterListener(stepListener)
         handler.removeCallbacks(tick); unregisterReceiver(screenReceiver); super.onDestroy()
     }
 
