@@ -39,7 +39,15 @@ class CounterActivity : Activity() {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
             setBackgroundColor(Color.parseColor("#0A0A0A")); setPadding(dp(16), dp(40), dp(16), dp(16))
         }
-        root.addView(t(22f, bold = true).apply { text = "📿 Mahamantra" })
+        // Title with a settings (gear) button on the right
+        root.addView(FrameLayout(c).apply {
+            addView(t(22f, bold = true).apply { text = "📿 Mahamantra" },
+                FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+            addView(TextView(c).apply {
+                text = "⚙"; textSize = 24f; setTextColor(Color.parseColor("#E0A458")); setPadding(dp(12), 0, dp(4), 0)
+                setOnClickListener { showSettings() }
+            }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END or Gravity.CENTER_VERTICAL))
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(t(15f, Ui.MUTED).apply {
             text = "Session date: " + LocalDate.now().format(DateTimeFormatter.ofPattern("d MMM yyyy"))
             setPadding(0, dp(4), 0, dp(8))
@@ -82,7 +90,13 @@ class CounterActivity : Activity() {
         val before = Japa.todayCount(this)
         val now = Japa.add(this, 1)
         val roundDone = now / Japa.BEADS > before / Japa.BEADS
-        vibrate(if (roundDone) 450L else 18L)
+        if (roundDone) {
+            if (Japa.hapticRound(this)) vibrate(450L)
+            if (Japa.soundRound(this)) runCatching {
+                android.media.ToneGenerator(android.media.AudioManager.STREAM_NOTIFICATION, 90)
+                    .startTone(android.media.ToneGenerator.TONE_PROP_ACK, 400)
+            }
+        } else if (Japa.hapticTap(this)) vibrate(18L)
         if (roundDone) {
             val r = now / Japa.BEADS
             Toast.makeText(this, if (r == Japa.goal(this)) "🎉 $r rounds complete! Hare Krishna 🙏" else "Round $r complete 🙏", Toast.LENGTH_SHORT).show()
@@ -100,6 +114,23 @@ class CounterActivity : Activity() {
         progress.max = goal * Japa.BEADS; progress.progress = count.coerceAtMost(goal * Japa.BEADS)
         lifeText.text = "Lifetime  ${"%,d".format(life)}"
         lifeRounds.text = "108 × ${life / Japa.BEADS}"
+    }
+
+    /** Counter settings, like Just Counter's: haptics and the end-of-round tone. */
+    private fun showSettings() {
+        val c = this
+        val box = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dp(c, 20), Ui.dp(c, 8), Ui.dp(c, 20), 0) }
+        fun option(title: String, sub: String, key: String, on: Boolean) {
+            box.addView(Switch(c).apply {
+                text = "$title\n$sub"; isChecked = on; textSize = 15f
+                setPadding(0, Ui.dp(c, 12), 0, Ui.dp(c, 12))
+                setOnCheckedChangeListener { _, v -> Japa.setOption(c, key, v) }
+            })
+        }
+        option("Regular haptic feedback", "Vibrate on every tap", "hapticTap", Japa.hapticTap(c))
+        option("Long haptic feedback", "Long vibration at the end of each round", "hapticRound", Japa.hapticRound(c))
+        option("Sound alert", "A tone at the end of each round", "soundRound", Japa.soundRound(c))
+        AlertDialog.Builder(c).setTitle("Counter settings").setView(box).setPositiveButton("Done", null).show()
     }
 
     private fun vibrate(ms: Long) = runCatching {

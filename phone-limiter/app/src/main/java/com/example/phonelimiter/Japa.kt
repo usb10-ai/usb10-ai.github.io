@@ -43,6 +43,12 @@ object Japa {
             .putLong("lifetime", (lifetime(c) + (n - before)).coerceAtLeast(0L)).apply()
     }
 
+    // Counter settings (defaults: no buzz per bead, long buzz + tone at the end of each round)
+    fun hapticTap(c: Context) = sp(c).getBoolean("hapticTap", false)
+    fun hapticRound(c: Context) = sp(c).getBoolean("hapticRound", true)
+    fun soundRound(c: Context) = sp(c).getBoolean("soundRound", true)
+    fun setOption(c: Context, key: String, on: Boolean) = sp(c).edit().putBoolean(key, on).apply()
+
     fun setLifetime(c: Context, n: Long) = sp(c).edit().putLong("lifetime", n.coerceAtLeast(0L)).apply()
 
     /** Ticks japa habits whose rounds goal is reached. */
