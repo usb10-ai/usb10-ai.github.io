@@ -345,6 +345,24 @@ svg{display:block}
 .npm-ctrl .icon-btn{width:52px;height:52px}
 .npm-ctrl .icon-btn .ic{width:30px;height:30px}
 .npm-ctrl .icon-btn.side .ic{width:24px;height:24px}
+.icon-btn.dot{position:relative}
+.icon-btn.dot::after{content:"";position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg)}
+.set{max-width:720px}
+.set-card{background:var(--bg-2);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:18px}
+.set-card h2{margin:0 0 12px;font-size:18px}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--line)}
+.set-row:first-of-type{border-top:0}
+.set-row .lbl b{display:block;font-weight:700}
+.set-row .lbl span{color:var(--ink-soft);font-size:14px}
+.upd-status{display:flex;align-items:center;gap:12px;margin:4px 0 14px;line-height:1.45}
+.upd-status .badge{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--surface-2);font-weight:800}
+.upd-status .badge.ok{background:rgba(46,160,90,.18);color:#2ea05a}
+.upd-status .badge.new{background:var(--accent);color:var(--accent-ink)}
+.upd-notes{margin:0 0 16px;padding-left:20px;color:var(--ink-soft);line-height:1.6}
+.progress{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin:6px 0 10px}
+.progress i{display:block;height:100%;background:var(--grad);transition:width .3s}
+.progress.indet i{width:35%!important;animation:indet 1.1s ease-in-out infinite}
+@keyframes indet{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
 .npm-extra{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
 .pill.rec-on,.rec-btn.rec-on{color:#fff;background:#e5383b}
 .rec-btn{height:34px;padding:0 12px;border-radius:17px;display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:var(--ink-soft);margin-right:6px}
@@ -366,7 +384,7 @@ svg{display:block}
     <div class="top-actions">
       <button class="icon-btn" id="searchToggle" aria-label="Search"><svg class="ic"><use href="#i-search"/></svg></button>
       <button class="icon-btn" id="uploadTop" aria-label="Add music files" title="Add your own music files"><svg class="ic"><use href="#i-upload"/></svg></button>
-      <button class="icon-btn" id="themeBtn" aria-label="Switch theme" title="Light / dark"><svg class="ic"><use href="#i-theme"/></svg></button>
+      <a class="icon-btn" id="setBtn" href="#/settings" aria-label="Settings and updates" title="Settings & updates"><svg class="ic"><use href="#i-gear"/></svg></a>
     </div>
   </header>
 
@@ -459,6 +477,7 @@ svg{display:block}
   <symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></symbol>
   <symbol id="i-stop" viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></symbol>
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></symbol>
@@ -744,6 +763,79 @@ function runFM() {
     if (!document.body.contains(el)) return;
     el.innerHTML = list.length ? stationCards(list, false) : '<div class="empty"><b>No stations found</b>' + (fmState.q ? 'Try a different name.' : 'Try another language or category.') + '</div>';
   }).catch(function () { if (document.body.contains(el)) fmFail(el); });
+}
+
+/* ================= in-app updates (Android app) ================= */
+// The build pipeline publishes version.json next to Dhun.apk; the app compares it with its own build number.
+var UPDATE_BASE = 'https://usb10-ai.github.io/dhun/';
+var IS_APP = !!(window.DhunAndroid && DhunAndroid.checkUpdate);
+var UPD = { state: 'idle', info: null, err: '', pct: 0, manual: false, waitPerm: false };
+function myBuild() { try { return DhunAndroid.versionCode(); } catch (e) { return 0; } }
+function checkUpdates(manual) {
+  if (!IS_APP || UPD.state === 'checking' || UPD.state === 'downloading') return;
+  UPD.state = 'checking'; UPD.manual = !!manual; renderUpd();
+  DhunAndroid.checkUpdate(UPDATE_BASE + 'version.json?t=' + Date.now());
+}
+window.dhunUpdateInfo = function (text, err) {
+  var j = null;
+  try { j = text ? JSON.parse(text) : null; } catch (e) { err = 'unexpected answer'; }
+  S.updChecked = Date.now(); save();
+  if (!j || !j.versionCode) { UPD.state = 'error'; UPD.err = err || 'no answer'; if (UPD.manual) toast('Couldn’t check for updates — are you online?'); renderUpd(); return; }
+  UPD.info = j;
+  if (j.versionCode > myBuild()) {
+    UPD.state = 'available';
+    var key = j.versionCode + '|' + today();
+    if (!UPD.manual && S.updAsked !== key && route.name !== 'settings') { S.updAsked = key; save(); showUpdateDialog(); }
+  } else { UPD.state = 'latest'; if (UPD.manual) toast('Dhun is up to date'); }
+  renderUpd();
+};
+window.dhunUpdateProgress = function (p) { UPD.state = 'downloading'; UPD.pct = p; renderUpd(); };
+window.dhunUpdateState = function (st, err) {
+  if (st === 'permission') { UPD.state = 'permission'; UPD.waitPerm = true; }
+  else if (st === 'installing') UPD.state = 'installing';
+  else { UPD.state = 'available'; UPD.err = err; toast('Update failed: ' + err); }
+  renderUpd();
+};
+window.dhunResume = function () {
+  if (!IS_APP) return;
+  if (UPD.waitPerm && DhunAndroid.canInstall()) { UPD.waitPerm = false; startUpdate(); }
+  else if (UPD.state === 'installing') { UPD.state = 'available'; renderUpd(); }
+};
+function startUpdate() {
+  var j = UPD.info; if (!j) return;
+  if (route.name !== 'settings') go('#/settings');
+  UPD.state = 'downloading'; UPD.pct = -1; UPD.err = ''; renderUpd();
+  DhunAndroid.installUpdate(UPDATE_BASE + (j.apk || 'Dhun.apk') + '?v=' + j.versionCode, j.versionName || String(j.versionCode));
+}
+function cap(x) { x = String(x || ''); return x.charAt(0).toUpperCase() + x.slice(1); }
+function notesHTML(j) { return j.notes && j.notes.length ? '<ul class="upd-notes">' + j.notes.map(function (n) { return '<li>' + esc(cap(n)) + '</li>'; }).join('') + '</ul>' : ''; }
+function showUpdateDialog() {
+  var j = UPD.info;
+  openDialog('Update available', '<p style="margin:0 0 10px;color:var(--ink-soft)">Dhun ' + esc(j.versionName) + ' is ready to install. What’s new:</p>' + notesHTML(j) +
+    '<p class="note" style="margin:0">Your likes, playlists and recordings are kept.</p>', [{ label: 'Later' }, { label: 'Update now', primary: true, fn: startUpdate }]);
+}
+function renderUpd() {
+  if (!IS_APP) return;
+  var dot = !!(UPD.info && UPD.info.versionCode > myBuild());
+  var sb = $('#setBtn'); if (sb) sb.classList.toggle('dot', dot);
+  var box = $('#updBox'); if (!box) return;
+  var j = UPD.info, cur = esc(DhunAndroid.versionName() || '') + ' (build ' + myBuild() + ')', h = '';
+  var last = S.updChecked ? 'Last checked ' + new Date(S.updChecked).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Not checked yet';
+  switch (UPD.state) {
+    case 'checking': h = '<div class="upd-status"><span class="badge"><span class="spinner" style="width:20px;height:20px;margin:0;border-width:2px"></span></span><div><b>Checking for updates…</b></div></div>'; break;
+    case 'available': case 'permission': case 'downloading': case 'installing':
+      h = '<div class="upd-status"><span class="badge new">' + icon('save', 'sm') + '</span><div><b>Version ' + esc(j.versionName) + ' is available</b><br><span class="note" style="font-size:14px">You have ' + cur + (j.date ? ' · released ' + esc(j.date) : '') + '</span></div></div>' + notesHTML(j);
+      if (UPD.state === 'downloading') h += '<div class="progress' + (UPD.pct < 0 ? ' indet' : '') + '"><i style="width:' + Math.max(0, UPD.pct) + '%"></i></div><p class="note" style="margin:0">Downloading… ' + (UPD.pct >= 0 ? UPD.pct + '%' : '') + '</p>';
+      else if (UPD.state === 'permission') h += '<p style="margin:0 0 12px;line-height:1.5">Android needs your permission once: turn on <b>“Allow from this source”</b> for Dhun, then come back — the update continues by itself.</p><button class="btn accent" data-act="upd-go">Open permission settings</button>';
+      else if (UPD.state === 'installing') h += '<p style="margin:0 0 12px;line-height:1.5">Tap <b>Update</b> in Android’s installer. Dhun restarts with the new version.</p><button class="btn ghost" data-act="upd-go">Try again</button>';
+      else h += '<button class="btn accent" data-act="upd-go">' + icon('save') + 'Update now</button>' + (UPD.err ? '<p class="note" style="margin:10px 0 0">Last attempt failed: ' + esc(UPD.err) + '</p>' : '');
+      break;
+    case 'latest': h = '<div class="upd-status"><span class="badge ok">✓</span><div><b>Dhun is up to date</b><br><span class="note" style="font-size:14px">' + cur + ' · ' + last + '</span></div></div><button class="btn ghost" data-act="upd-check">Check again</button>'; break;
+    case 'error': h = '<div class="upd-status"><span class="badge">!</span><div><b>Couldn’t check for updates</b><br><span class="note" style="font-size:14px">' + esc(UPD.err) + ' · You have ' + cur + '</span></div></div><button class="btn ghost" data-act="upd-check">Try again</button>'; break;
+    default: h = '<div class="upd-status"><span class="badge">' + icon('save', 'sm') + '</span><div><b>Installed: ' + cur + '</b><br><span class="note" style="font-size:14px">' + last + '</span></div></div><button class="btn primary" data-act="upd-check">Check for updates</button>';
+  }
+  h += '<div class="set-row" style="margin-top:14px"><div class="lbl"><b>Check automatically</b><span>Look for a new version when Dhun opens</span></div><label class="switch"><input type="checkbox" data-set="autoUpdate"' + (S.autoUpdate !== false ? ' checked' : '') + '></label></div>';
+  box.innerHTML = h;
 }
 
 /* ================= recording live radio ================= */
@@ -1473,7 +1565,7 @@ function render() {
   if (AFTER[route.name]) AFTER[route.name](route.arg);
   document.title = P.queue[P.i] && T(P.queue[P.i]) && !au.paused ? T(P.queue[P.i]).title + ' • ' + T(P.queue[P.i]).artist + ' — Dhun' : (TITLES[route.name] || 'Dhun') + ' — Dhun';
 }
-var TITLES = { radio: 'Radio', home: 'Home', explore: 'Explore', library: 'Library', search: 'Search' };
+var TITLES = { settings: 'Settings', radio: 'Radio', home: 'Home', explore: 'Explore', library: 'Library', search: 'Search' };
 function greeting() { var h = new Date().getHours(); return h < 5 ? 'Up late?' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
 
 function quickPicks() {
@@ -1582,6 +1674,21 @@ var VIEWS = {
     return h;
   },
   ia: function (id) { return '<div id="iaAlbum"><div class="spinner"></div></div>'; },
+  settings: function () {
+    var h = '<div class="set"><h1 class="page-title">Settings</h1>';
+    if (IS_APP) h += '<section class="set-card"><h2>App updates</h2><div id="updBox"></div></section>';
+    else h += '<section class="set-card"><h2>App version</h2><div class="upd-status"><span class="badge ok">✓</span><div><b>You’re using Dhun on the web</b><br><span class="note" style="font-size:14px">The website is always the latest version — just refresh the page.</span></div></div>' +
+      '<a class="btn primary" href="' + UPDATE_BASE + 'Dhun.apk" download>' + icon('save') + 'Get the Android app</a><p class="note" style="margin:12px 0 0">The Android app plays every radio station, records any station into Music/Dhun, keeps playing with the screen off, and updates itself from inside the app.</p></section>';
+    var th = S.theme || 'system';
+    h += '<section class="set-card"><h2>Playback & look</h2>' +
+      '<div class="set-row"><div class="lbl"><b>Autoplay</b><span>Keep playing similar music when the queue ends</span></div><label class="switch"><input type="checkbox" data-set="autoplay"' + (S.autoplay ? ' checked' : '') + '></label></div>' +
+      '<div class="set-row"><div class="lbl"><b>Theme</b></div><div class="chips" style="margin:0">' + [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']].map(function (o) { return '<button class="chip' + (th === o[0] ? ' on' : '') + '" data-theme-set="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div></section>';
+    h += '<section class="set-card"><h2>Your data</h2><p class="note" style="margin:0 0 12px">Likes, playlists, history and files are stored only on this device.</p>' +
+      '<div class="set-row"><div class="lbl"><b>Listening history</b><span>' + plural(S.history.length, 'song') + '</span></div><button class="btn ghost" data-act="clear-history">Clear</button></div></section>';
+    h += '<section class="set-card"><h2>About Dhun</h2><p class="note" style="margin:0">Built-in songs are original music composed on your device. Radio stations come from the <a href="https://www.radio-browser.info" target="_blank" rel="noopener">Radio Browser</a> directory and free music from the <a href="https://archive.org" target="_blank" rel="noopener">Internet Archive</a>.' +
+      (IS_APP ? ' Installed version: ' + esc(DhunAndroid.versionName()) + ' (build ' + myBuild() + ').' : '') + '</p></section></div>';
+    return h;
+  },
   radio: function () {
     var h = '<div class="fm-hero"><h1 class="page-title">Radio</h1><span class="src-badge live">LIVE</span></div>';
     h += '<form class="ia-search" id="fmForm"><label class="search"><svg class="ic sm"><use href="#i-search"/></svg><input id="fmQ" type="search" placeholder="Find a station, e.g. Vividh Bharati, Mirchi, BBC" value="' + esc(fmState.q) + '"></label><button class="btn primary" type="submit">Search</button></form>';
@@ -1631,6 +1738,7 @@ function notFound() { return '<div class="empty" style="margin-top:40px"><b>Not 
 var iaState = { q: '', coll: 'netlabels' };
 function iaFail(el, msg) { el.innerHTML = '<div class="empty" style="grid-column:1/-1;width:100%"><b>Couldn’t reach the Internet Archive</b>' + esc(msg || 'You may be offline.') + ' The built-in library still works without a connection.<br><button class="btn ghost" data-act="ia-retry">Try again</button></div>'; }
 var AFTER = {
+  settings: function () { renderUpd(); },
   radio: function () {
     $('#fmForm').addEventListener('submit', function (e) { e.preventDefault(); fmState.q = $('#fmQ').value.trim(); render(); });
     runFM();
@@ -1743,9 +1851,20 @@ document.addEventListener('click', function (e) {
       setQueue(fl2, fi2, { noShuffle: true }); return;
     }
     case 'rec': REC ? recStop() : recStart(); return;
+    case 'upd-check': checkUpdates(true); return;
+    case 'upd-go': startUpdate(); return;
     case 'fm-retry': fmCache = {}; render(); return;
     case 'fm-clear': fmState.q = ''; render(); return;
   }
+});
+document.addEventListener('change', function (e) {
+  var k = e.target.getAttribute && e.target.getAttribute('data-set'); if (!k) return;
+  S[k] = e.target.checked; save();
+});
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-theme-set]'); if (!b) return;
+  setTheme(b.getAttribute('data-theme-set'));
+  document.querySelectorAll('[data-theme-set]').forEach(function (x) { x.classList.toggle('on', x === b); });
 });
 document.addEventListener('click', function (e) {
   var c = e.target.closest('[data-fmcc]'), f = e.target.closest('[data-fmf]');
@@ -1762,10 +1881,7 @@ qEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { clearTim
 $('#searchToggle').addEventListener('click', function () { $('#top').classList.add('searching'); qEl.focus(); });
 $('#backBtn').addEventListener('click', function () { $('#top').classList.remove('searching'); qEl.value = ''; if (route.name === 'search') history.back(); });
 $('#uploadTop').addEventListener('click', function () { fileIn.click(); });
-$('#themeBtn').addEventListener('click', function () {
-  var cur = document.documentElement.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-  var nx = cur === 'light' ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', nx); S.theme = nx; save();
-});
+function setTheme(v) { if (v === 'light' || v === 'dark') { document.documentElement.setAttribute('data-theme', v); S.theme = v; } else { document.documentElement.removeAttribute('data-theme'); S.theme = ''; } save(); }
 if (S.theme) document.documentElement.setAttribute('data-theme', S.theme);
 
 /* keyboard */
@@ -1847,6 +1963,7 @@ loadUploads().then(function () {
     setTimeout(function () { var t = T(P.queue[P.i]); if (t && t.src === 'gen' && !P.loadedId) E.get(t).catch(function () {}); }, 1500);
   }
   requestAnimationFrame(loop);
+  if (IS_APP && S.autoUpdate !== false && Date.now() - (S.updChecked || 0) > 6 * 3600 * 1000) setTimeout(function () { checkUpdates(false); }, 4000);
 });
 })();
 </script>
