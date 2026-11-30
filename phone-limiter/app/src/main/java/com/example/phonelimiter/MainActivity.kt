@@ -256,7 +256,7 @@ class MainActivity : Activity() {
         lateinit var refreshHabits: () -> Unit
         refreshHabits = {
             stepLabelUpdaters.clear()
-            if (Steps.autoTick(c)) refreshBadges()
+            if (Steps.autoTick(c) or Japa.autoTick(c)) refreshBadges()
             habitList.removeAllViews()
             if (Habits.count(c) == 0)
                 habitList.addView(Ui.text(c, "No habits yet. e.g. Walk 30 min, Read 10 pages, Drink water", 14f, Ui.MUTED)
@@ -300,6 +300,12 @@ class MainActivity : Activity() {
                     label.setOnClickListener { if (!Steps.fromHealth(c)) connectHealth() }
                     show(); stepLabelUpdaters.add(::show)
                     nameCol.addView(label)
+                }
+                Japa.goalOf(Habits.name(c, i))?.let { goal ->
+                    nameCol.addView(Ui.text(c, "📿 ${Japa.roundsToday(c)} / $goal rounds · tap to count", 13f, Color.parseColor("#E0A458")).apply {
+                        setPadding(Ui.dp(c, 4), 0, 0, Ui.dp(c, 4))
+                        setOnClickListener { startActivity(Intent(c, CounterActivity::class.java)) }
+                    })
                 }
                 habitList.addView(LinearLayout(c).apply {
                     gravity = android.view.Gravity.CENTER_VERTICAL

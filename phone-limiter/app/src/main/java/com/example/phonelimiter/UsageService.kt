@@ -26,7 +26,9 @@ class UsageService : Service() {
     }
     private val tick = object : Runnable {
         override fun run() {
-            accrue(); ensureStepListener(); check(); enforce()
+            accrue(); ensureStepListener()
+            // Chanting on the counter screen is a break from the phone: no prompts, fresh session after.
+            if (Japa.counting) tracker.restart(now()) else { check(); enforce() }
             if (++ticks % 10 == 0) updateStatus()
             // every ~5 minutes of screen-on time, line steps up with Samsung Health
             if (ticks % 100 == 0 && Steps.hasStepHabit(this@UsageService)) syncHealth()
