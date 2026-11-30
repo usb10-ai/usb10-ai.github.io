@@ -1,12 +1,12 @@
 {
-  "versionCode": 9,
-  "versionName": "1.0.9",
+  "versionCode": 11,
+  "versionName": "1.0.11",
   "apk": "Dhun.apk",
   "date": "2026-11-30",
   "notes": [
+    "volume bar on every screen size",
     "in-app updates and a Settings page",
     "record live radio",
-    "find Odia and other Indian stations reliably",
-    "add live FM and internet radio"
+    "find Odia and other Indian stations reliably"
   ]
 }
