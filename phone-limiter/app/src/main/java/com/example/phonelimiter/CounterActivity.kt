@@ -68,10 +68,10 @@ class CounterActivity : Activity() {
 
         // Small circle: undo one bead.
         root.addView(TextView(c).apply {
-            text = "−1"; gravity = Gravity.CENTER; textSize = 16f; setTextColor(Color.parseColor("#E8C9A0"))
+            text = "−1"; gravity = Gravity.CENTER; textSize = 13f; setTextColor(Color.parseColor("#E8C9A0"))
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(brown) }
             setOnClickListener { Japa.add(c, -1); render() }
-        }, LinearLayout.LayoutParams(dp(64), dp(64)).apply { topMargin = dp(12) })
+        }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { topMargin = dp(8) })
 
         // Big circle: the whole lower area counts a bead when tapped.
         val size = (resources.displayMetrics.widthPixels * 0.78).toInt()
@@ -79,7 +79,7 @@ class CounterActivity : Activity() {
         area.addView(View(c).apply {
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(brown) }
             isClickable = false
-        }, FrameLayout.LayoutParams(size, size, Gravity.CENTER))
+        }, FrameLayout.LayoutParams(size, size, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(10) })
         root.addView(area, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
         setContentView(root)
