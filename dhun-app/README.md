@@ -23,6 +23,11 @@ gradle assembleDebug        # JDK 17, Android SDK 34
 - "Add music files" opens Android's file picker; files are copied into the app's own storage.
 - Back closes the player, menus and pages first; on the home screen it sends the app to the background
   (music keeps playing) instead of closing it.
+- In-app updates: each build also publishes `dhun/version.json` (version code = workflow run number, plus
+  recent change notes). The app checks it when it opens (at most every 6 hours) and from Settings → App updates;
+  "Update now" downloads `Dhun.apk` with Android's DownloadManager and opens the system installer. Android asks
+  once for "Install unknown apps" permission. Apps installed before this feature must be updated by hand once.
+- Radio recording: "Record" streams the station straight into `Music/Dhun` (MediaStore; app folder on Android 9 and older).
 - Follows the phone's light/dark mode.
 - Signed with a fixed key (`app/debug.keystore`), so new versions install over old ones and keep your library.
   The version code is the workflow run number.

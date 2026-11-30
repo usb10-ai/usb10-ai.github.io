@@ -2,8 +2,10 @@ package in.dhun.music;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.DownloadManager;
 import android.content.ClipData;
 import android.content.ContentValues;
+import android.database.Cursor;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -11,6 +13,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -22,6 +25,7 @@ import android.webkit.WebViewClient;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -141,6 +145,87 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (web != null) web.evaluateJavascript("window.dhunResume && window.dhunResume()", null);
+    }
+
+    private void js(final String code) {
+        runOnUiThread(new Runnable() {
+            public void run() { if (web != null) web.evaluateJavascript(code, null); }
+        });
+    }
+
+    /* ---------- in-app updates: version.json on the website says which build is newest ---------- */
+    private void fetchText(String url) {
+        HttpURLConnection c = null;
+        try {
+            URL u = new URL(url);
+            for (int hop = 0; ; hop++) {
+                c = (HttpURLConnection) u.openConnection();
+                c.setInstanceFollowRedirects(false);
+                c.setUseCaches(false);
+                c.setConnectTimeout(15000);
+                c.setReadTimeout(15000);
+                int code = c.getResponseCode();
+                String loc = c.getHeaderField("Location");
+                if (code >= 300 && code < 400 && loc != null && hop < 5) { u = new URL(u, loc); c.disconnect(); continue; }
+                if (code != 200) throw new Exception("server answered " + code);
+                break;
+            }
+            InputStream in = c.getInputStream();
+            ByteArrayOutputStream bo = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0 && bo.size() < 200000) bo.write(buf, 0, n);
+            js("window.dhunUpdateInfo && window.dhunUpdateInfo(" + JSONObject.quote(bo.toString("UTF-8")) + ", '')");
+        } catch (Exception e) {
+            js("window.dhunUpdateInfo && window.dhunUpdateInfo('', " + JSONObject.quote(e.getMessage() == null ? e.toString() : e.getMessage()) + ")");
+        } finally {
+            if (c != null) c.disconnect();
+        }
+    }
+
+    private void downloadAndInstall(String apkUrl, String version) {
+        try {
+            File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+            String name = "Dhun-" + version.replaceAll("[^0-9A-Za-z.]", "") + ".apk";
+            File[] old = dir == null ? null : dir.listFiles();
+            if (old != null) for (File f : old) if (f.getName().startsWith("Dhun-")) f.delete();
+            DownloadManager dm = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+            DownloadManager.Request r = new DownloadManager.Request(Uri.parse(apkUrl))
+                    .setTitle("Dhun update " + version)
+                    .setMimeType("application/vnd.android.package-archive")
+                    .setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, name)
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
+            long id = dm.enqueue(r);
+            while (true) {
+                Thread.sleep(400);
+                Cursor cur = dm.query(new DownloadManager.Query().setFilterById(id));
+                if (cur == null || !cur.moveToFirst()) { if (cur != null) cur.close(); throw new Exception("download cancelled"); }
+                int status = cur.getInt(cur.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+                long got = cur.getLong(cur.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
+                long all = cur.getLong(cur.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+                int reason = cur.getInt(cur.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON));
+                cur.close();
+                if (status == DownloadManager.STATUS_SUCCESSFUL) break;
+                if (status == DownloadManager.STATUS_FAILED) throw new Exception("download failed (" + reason + ")");
+                js("window.dhunUpdateProgress && window.dhunUpdateProgress(" + (all > 0 ? (int) (got * 100 / all) : -1) + ")");
+            }
+            js("window.dhunUpdateProgress && window.dhunUpdateProgress(100)");
+            Uri apk = dm.getUriForDownloadedFile(id);
+            if (apk == null) throw new Exception("downloaded file not found");
+            Intent i = new Intent(Intent.ACTION_VIEW)
+                    .setDataAndType(apk, "application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+            js("window.dhunUpdateState && window.dhunUpdateState('installing', '')");
+        } catch (Exception e) {
+            js("window.dhunUpdateState && window.dhunUpdateState('error', " + JSONObject.quote(e.getMessage() == null ? e.toString() : e.getMessage()) + ")");
+        }
+    }
+
+    @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         web.saveState(out);
@@ -250,6 +335,44 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        @JavascriptInterface
+        public int versionCode() {
+            try {
+                if (Build.VERSION.SDK_INT >= 28) return (int) getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode();
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+            } catch (Exception e) { return 0; }
+        }
+
+        @JavascriptInterface
+        public String versionName() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; }
+        }
+
+        /** Fetches version.json; the answer arrives in window.dhunUpdateInfo(text, error). */
+        @JavascriptInterface
+        public void checkUpdate(final String url) {
+            new Thread(new Runnable() { public void run() { fetchText(url); } }, "dhun-update-check").start();
+        }
+
+        /** True when Android lets Dhun install its own update (the "Install unknown apps" switch). */
+        @JavascriptInterface
+        public boolean canInstall() {
+            return Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls();
+        }
+
+        /** Downloads the new APK and opens Android's installer; progress arrives in window.dhunUpdateProgress(pct). */
+        @JavascriptInterface
+        public void installUpdate(final String apkUrl, final String version) {
+            if (!canInstall()) {
+                try {
+                    startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+                } catch (Exception ignored) { }
+                js("window.dhunUpdateState && window.dhunUpdateState('permission', '')");
+                return;
+            }
+            new Thread(new Runnable() { public void run() { downloadAndInstall(apkUrl, version); } }, "dhun-update").start();
+        }
+
         /** Starts recording a radio stream; returns "" on success or a reason. */
         @JavascriptInterface
         public String recordStart(final String url, final String name) {
