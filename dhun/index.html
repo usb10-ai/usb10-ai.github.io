@@ -345,7 +345,13 @@ svg{display:block}
 .npm-ctrl .icon-btn{width:52px;height:52px}
 .npm-ctrl .icon-btn .ic{width:30px;height:30px}
 .npm-ctrl .icon-btn.side .ic{width:24px;height:24px}
-.npm-extra{display:flex;justify-content:center;gap:12px;margin-top:14px}
+.npm-extra{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.pill.rec-on,.rec-btn.rec-on{color:#fff;background:#e5383b}
+.rec-btn{height:34px;padding:0 12px;border-radius:17px;display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:var(--ink-soft);margin-right:6px}
+.rec-btn:hover{background:var(--hover);color:var(--ink)}
+.rec-btn .ic{width:18px;height:18px;color:#e5383b}
+.rec-btn.rec-on .ic{color:#fff;animation:pulse 1.2s ease-in-out infinite}
+.now .thumb.rec::after{content:"";position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:#e5383b;box-shadow:0 0 0 2px var(--surface);animation:pulse 1.2s ease-in-out infinite}
 .pill{height:34px;padding:0 14px;border-radius:17px;background:var(--surface);display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:13px;color:var(--ink-soft)}
 .pill .ic{width:18px;height:18px}
 .pill.on{color:var(--accent)}
@@ -393,6 +399,7 @@ svg{display:block}
       <button class="icon-btn hide-m" data-act="menu-cur" aria-label="More"><svg class="ic sm"><use href="#i-more"/></svg></button>
     </div>
     <div class="right">
+      <button class="rec-btn" data-act="rec" id="recBtn" style="display:none" title="Record this station"><svg class="ic"><use href="#i-rec"/></svg><span>Record</span></button>
       <div class="vol hide-m"><button class="icon-btn" data-act="mute" id="muteBtn" aria-label="Mute"><svg class="ic sm"><use href="#i-vol"/></svg></button><input type="range" id="vol" min="0" max="100" aria-label="Volume"></div>
       <button class="icon-btn hide-m" data-act="repeat" id="repBtn" aria-label="Repeat" title="Repeat"><svg class="ic sm"><use href="#i-repeat"/></svg></button>
       <button class="icon-btn hide-m" data-act="shuffle" id="shufBtn" aria-label="Shuffle" title="Shuffle"><svg class="ic sm"><use href="#i-shuffle"/></svg></button>
@@ -429,7 +436,7 @@ svg{display:block}
           <button class="icon-btn" data-act="next" aria-label="Next"><svg class="ic"><use href="#i-next"/></svg></button>
           <button class="icon-btn side" data-act="repeat" id="npmRep" aria-label="Repeat"><svg class="ic"><use href="#i-repeat"/></svg></button>
         </div>
-        <div class="npm-extra"><button class="pill" data-act="sleep" id="sleepPillM"><svg class="ic"><use href="#i-timer"/></svg><span>Sleep timer</span></button><button class="pill" data-act="radio-cur"><svg class="ic"><use href="#i-radio"/></svg>Start radio</button></div>
+        <div class="npm-extra"><button class="pill" data-act="sleep" id="sleepPillM"><svg class="ic"><use href="#i-timer"/></svg><span>Sleep timer</span></button><button class="pill" data-act="radio-cur"><svg class="ic"><use href="#i-radio"/></svg>Start radio</button><button class="pill" data-act="rec" id="recPill" style="display:none"><svg class="ic"><use href="#i-rec"/></svg><span>Record</span></button></div>
       </div>
     </div>
     <div class="np-right">
@@ -449,6 +456,9 @@ svg{display:block}
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-fm" viewBox="0 0 24 24"><path d="M3.24 6.15C2.51 6.43 2 7.17 2 8v12c0 1.1.89 2 2 2h16c1.11 0 2-.9 2-2V8c0-1.11-.89-2-2-2H8.3l8.26-3.34L15.88 1 3.24 6.15zM7 20c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm13-8h-2v-2h-2v2H4V8h16v4z"/></symbol>
+  <symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></symbol>
@@ -736,6 +746,96 @@ function runFM() {
   }).catch(function () { if (document.body.contains(el)) fmFail(el); });
 }
 
+/* ================= recording live radio ================= */
+// Saves the station's own stream (no re-encoding). In the browser this needs the station to allow it (CORS);
+// the Android app records any station natively into Music/Dhun.
+var REC = null, REC_MAX_BYTES = 400 * 1024 * 1024, REC_MAX_MS = 3 * 3600 * 1000;
+function recName(t) {
+  var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+  return t.title.replace(/[\\/:*?"<>|]+/g, ' ').trim() + ' ' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + '.' + p(d.getMinutes());
+}
+function extFor(type) { type = (type || '').toLowerCase(); return /aac|mp4|m4a/.test(type) ? '.aac' : /ogg|opus/.test(type) ? '.ogg' : /flac/.test(type) ? '.flac' : '.mp3'; }
+function recStart() {
+  var t = T(P.queue[P.i]); if (!t || t.src !== 'radio') return;
+  if (/\.m3u8(\?|$)/i.test(t.url)) return toast('This station uses a format Dhun can’t record');
+  var name = recName(t);
+  if (window.DhunAndroid && DhunAndroid.recordStart) {
+    var err = DhunAndroid.recordStart(t.url, name);
+    if (err) return toast('Couldn’t start recording: ' + err);
+    REC = { station: t, start: Date.now(), native: true }; updateRec(); toast('Recording “' + t.title + '”');
+    return;
+  }
+  if (!window.ReadableStream || !window.AbortController) return toast('This browser can’t record radio');
+  var ctl = new AbortController(), r = { station: t, start: Date.now(), bytes: 0, parts: [], ctl: ctl, type: 'audio/mpeg', name: name };
+  REC = r; updateRec(); toast('Recording “' + t.title + '”');
+  fetch(t.url, { signal: ctl.signal, cache: 'no-store' }).then(function (res) {
+    if (!res.ok || !res.body) throw new Error('HTTP ' + res.status);
+    r.type = (res.headers.get('content-type') || 'audio/mpeg').split(';')[0];
+    if (/mpegurl|text|html|xml/i.test(r.type)) throw new Error('not audio');
+    var rd = res.body.getReader();
+    function pump() {
+      return rd.read().then(function (x) {
+        if (REC !== r) return;
+        if (x.done) { recStop(); return; }
+        r.parts.push(x.value); r.bytes += x.value.length;
+        if (r.bytes > REC_MAX_BYTES || Date.now() - r.start > REC_MAX_MS) { toast('Recording limit reached (3 hours)'); recStop(); return; }
+        return pump();
+      });
+    }
+    return pump();
+  }).catch(function (e) {
+    if (REC !== r) return;
+    if (r.bytes > 0) { recStop(); return; }
+    REC = null; updateRec();
+    toast('“' + t.title + '” doesn’t allow recording in the browser — the Dhun Android app can record it');
+  });
+}
+function recStop() {
+  var r = REC; if (!r) return;
+  REC = null; updateRec();
+  if (r.native) { try { DhunAndroid.recordStop(); } catch (e) {} toast('Saving recording…'); return; }
+  try { r.ctl.abort(); } catch (e) {}
+  if (!r.bytes) return toast('Nothing was recorded');
+  var blob = new Blob(r.parts, { type: r.type }), secs = Math.round((Date.now() - r.start) / 1000);
+  var rec = { id: 'up:' + uid(), title: r.station.title + ' — ' + new Date(r.start).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }),
+    artist: r.station.title, album: 'Radio recordings', dur: secs, added: Date.now(), blob: blob, fname: r.name + extFor(r.type) };
+  idb('readwrite', function (st) { st.put(rec); }).then(function () {
+    UP[rec.id] = { id: rec.id, src: 'up', title: rec.title, artist: rec.artist, album: rec.album, dur: secs, added: rec.added, seed: E.hash(rec.id) };
+    renderSide(); if (route.name === 'library') render();
+    toast('Recording saved (' + fmt(secs) + ') in Library', { label: 'Save file', fn: function () { saveUpload(rec.id); } });
+  }).catch(function () { downloadBlob(blob, rec.fname); toast('Library storage is full — the recording was downloaded instead'); });
+}
+window.dhunRecDone = function (ok, where, bytes, err) {
+  if (REC && REC.native) { REC = null; updateRec(); }
+  if (ok) toast('Recording saved to ' + where + ' on your phone (' + (bytes / 1048576).toFixed(1) + ' MB)');
+  else toast('Recording failed' + (err ? ': ' + err : ''));
+};
+function updateRec() {
+  var live = isLive(), on = !!REC, txt = on ? 'Stop · ' + fmt((Date.now() - REC.start) / 1000) : 'Record';
+  [['#recBtn', ''], ['#recPill', '']].forEach(function (x) {
+    var b = $(x[0]); if (!b) return;
+    b.style.display = live || on ? '' : 'none';
+    b.classList.toggle('rec-on', on);
+    b.querySelector('span').textContent = txt;
+    b.querySelector('use').setAttribute('href', on ? '#i-stop' : '#i-rec');
+    b.title = on ? 'Stop recording ' + REC.station.title : 'Record this station';
+  });
+  var th = document.querySelector('#bar .now .thumb'); if (th) th.classList.toggle('rec', on);
+}
+setInterval(function () { if (REC) updateRec(); }, 1000);
+function downloadBlob(blob, name) {
+  var u = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+}
+function saveUpload(id) {
+  idb('readonly', function (st) { return st.get(id); }).then(function (rec) {
+    if (!rec) return toast('File not found');
+    downloadBlob(rec.blob, rec.fname || (rec.title.replace(/[\\/:*?"<>|]+/g, ' ') + extFor(rec.blob.type)));
+  });
+}
+window.addEventListener('beforeunload', function (e) { if (REC && !REC.native) { e.preventDefault(); e.returnValue = ''; } });
+
 /* ================= Internet Archive ================= */
 var IAX = {}, iaAlbums = {}, iaSearchCache = {};
 var IA_COLL = { netlabels: { name: 'Netlabels', q: 'collection:(netlabels)' }, etree: { name: 'Live concerts', q: 'collection:(etree)' }, all: { name: 'All audio', q: 'mediatype:(audio)' } };
@@ -965,7 +1065,7 @@ function updateNow() {
   $('#npArt').src = art; $('#npBg').style.backgroundImage = 'url("' + art.replace(/"/g, '%22') + '")';
   $('#npmTitle').textContent = t.title; $('#npmSub').textContent = subOf(t);
   document.title = t.title + ' • ' + t.artist + ' — Dhun';
-  updateLikes(); updatePlayIcons(); updateTimes();
+  updateLikes(); updatePlayIcons(); updateTimes(); updateRec();
   if (tab !== 'queue' && npOpen) renderTab();
   if ('mediaSession' in navigator) {
     try {
@@ -1332,6 +1432,7 @@ function trackMenu(anchor, id, ctx) {
     if (qi > P.i && qi < P.queue.length - 1) extra.push({ icon: 'mvdown', label: 'Move down', fn: function () { moveQ(qi, 1); } });
     if (qi !== P.i) extra.push({ icon: 'close', label: 'Remove from queue', fn: function () { removeQ(qi); } });
   }
+  if (t.src === 'up' && !window.DhunAndroid) extra.push({ icon: 'save', label: 'Save to device', fn: function () { saveUpload(id); } });
   if (t.src === 'up') extra.push({ icon: 'delete', label: 'Delete from this device', fn: function () { deleteUpload(id); } });
   if (extra.length) items = items.concat(['sep'], extra);
   openMenu(anchor, items, { track: t });
@@ -1416,7 +1517,7 @@ var VIEWS = {
   },
   library: function (sub) {
     sub = sub || 'playlists';
-    var tabs = [['playlists', 'Playlists'], ['songs', 'Liked songs'], ['uploads', 'Uploads'], ['history', 'History']];
+    var tabs = [['playlists', 'Playlists'], ['songs', 'Liked songs'], ['uploads', 'Files & recordings'], ['history', 'History']];
     var h = '<h1 class="page-title">Library</h1><div class="chips">' + tabs.map(function (t) { return '<a class="chip' + (sub === t[0] ? ' on' : '') + '" href="#/library/' + t[0] + '">' + t[1] + '</a>'; }).join('') + '</div>';
     if (sub === 'playlists') {
       h += '<div class="grid-cards">' +
@@ -1430,6 +1531,7 @@ var VIEWS = {
     } else if (sub === 'uploads') {
       var ups = Object.keys(UP).sort(function (a, b) { return UP[b].added - UP[a].added; });
       h += '<div class="actions" style="margin:0 0 14px"><button class="btn accent" data-act="upload">' + icon('upload') + 'Add music files</button>' + (ups.length ? '<button class="btn primary" data-act="playlist-ids" data-ids="uploads">' + icon('play') + 'Play all</button>' : '') + '</div>';
+      h += '<p class="note" style="margin:-4px 0 14px">Radio recordings are for your own listening — please don’t share or publish them.</p>';
       h += ups.length ? listHTML(ups, {}) : '<div class="empty"><b>Bring your own music</b>Add MP3, M4A, OGG, WAV or FLAC files from your device — or drag them onto this window. They stay on this device only.</div>';
     } else {
       var hist = S.history.filter(function (x) { return T(x); });
@@ -1640,6 +1742,7 @@ document.addEventListener('click', function (e) {
       if (P.queue[P.i] === fl2[fi2] && P.loadedId) { toggle(); return; }
       setQueue(fl2, fi2, { noShuffle: true }); return;
     }
+    case 'rec': REC ? recStop() : recStart(); return;
     case 'fm-retry': fmCache = {}; render(); return;
     case 'fm-clear': fmState.q = ''; render(); return;
   }
