@@ -60,7 +60,8 @@ a{color:var(--sky)}
 
 /* Tabs */
 .tabs{display:flex;gap:6px;padding:14px 0 4px}
-.tab{flex:1;border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:9px 6px;font-weight:800;color:var(--ink-soft);display:flex;align-items:center;justify-content:center;gap:6px}
+.tab{flex:1;min-width:0;border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:9px 4px;font-weight:800;font-size:.92rem;color:var(--ink-soft);display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+@media (max-width:420px){.tab{flex-direction:column;gap:0;font-size:.8rem;padding:6px 2px}}
 .tab[aria-selected="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 
 /* Buttons */
@@ -211,12 +212,46 @@ select{font:inherit;border:2px solid var(--line);border-radius:10px;padding:6px 
 .upd .bar i{display:block;height:100%;background:var(--ok);transition:width .2s}
 .upd.err{border-color:var(--bad);background:var(--bad-soft)}
 .upd.err .t b{color:var(--bad)}
+/* Stories */
+.storycard{width:100%;display:flex;align-items:center;gap:14px;text-align:left;border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;background:var(--surface);padding:12px 14px;margin:10px 0}
+.storycard:not([disabled]):hover{border-color:var(--sky)}
+.storycard .art{width:58px;height:58px;flex:none;border-radius:16px;display:grid;place-items:center;font-size:1.9rem;background:color-mix(in srgb,var(--sky) 18%,var(--surface))}
+.storycard[disabled]{cursor:default}
+.storycard[disabled] .art{background:var(--lock);filter:grayscale(1);opacity:.6}
+.storycard .tt{flex:1;min-width:0}
+.storycard .tt small{display:block;font-size:.75rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--sky)}
+.storycard[disabled] .tt small{color:var(--ink-faint)}
+.storycard .tt b{display:block;font-size:1.05rem}
+.storycard .tt span{display:block;color:var(--ink-soft);font-size:.9rem}
+.storycard .st{font-size:1.3rem}
+.story-title{text-align:center;padding:8px 0 18px}
+.story-title .cast{font-size:3rem;letter-spacing:6px;display:block;background:color-mix(in srgb,var(--sky) 16%,var(--surface));border-radius:26px;width:150px;height:110px;margin:0 auto 12px;display:grid;place-items:center}
+.story-title h1{margin:0;font-size:1.6rem;line-height:1.3}
+.story-title p{margin:2px 0 0;color:var(--ink-soft);font-weight:700}
+.sline{display:flex;gap:12px;align-items:flex-start;margin:16px 0}
+.sline.new,.sq.new{animation:rise .25s ease-out}
+.sline .ava{flex:none;width:58px;text-align:center;font-size:2.2rem;line-height:1.1}
+.sline .ava small{display:block;font-size:.72rem;font-weight:800;color:var(--ink-soft)}
+.sbub{flex:1;border:2px solid var(--line);border-radius:18px;padding:10px 12px;background:var(--surface);display:flex;gap:10px;align-items:flex-start}
+.sline.narr .sbub{border:0;background:none;padding:4px 0}
+.sbub .txt{flex:1;cursor:pointer}
+.sbub .nt{display:block;font-size:1.25rem;font-weight:700;line-height:1.45;border-bottom:2px dashed var(--line-strong);padding-bottom:2px}
+.sbub .tr{display:block;font-size:.85rem;color:var(--ink-soft);margin-top:4px}
+.sbub .en{display:block;font-size:.95rem;font-weight:700;color:var(--sky);margin-top:4px}
+.sbub .hint{display:block;font-size:.75rem;color:var(--ink-faint);margin-top:2px}
+.sspeak{flex:none;width:34px;height:34px;border-radius:10px;border:0;background:var(--sky);color:#fff;box-shadow:0 3px 0 var(--sky-dark);font-size:.95rem;display:grid;place-items:center}
+.sq{border:2px solid var(--line);border-radius:18px;padding:14px;margin:18px 0;background:var(--surface-2)}
+.sq .qh{font-weight:900;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.sq .opts{gap:8px}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.sline,.sq{animation:none}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:.9rem;z-index:20;max-width:calc(100% - 32px)}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script src="courses.js"></script>
+<script src="stories.js"></script>
 <script>
 (() => {
 "use strict";
@@ -524,7 +559,7 @@ function renderHome() {
   const xpToday = S.daily[today()] || 0;
   let body = "";
   body += `<nav class="tabs" role="tablist">
-    ${[["learn","🗺️","Learn"],["letters","🔤","Letters"],["me","📊","Progress"]].map(([k,i,l]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${tab===k}">${i} ${l}</button>`).join("")}
+    ${[["learn","🗺️","Learn"],["stories","📖","Stories"],["letters","🔤","Letters"],["me","📊","Progress"]].map(([k,i,l]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${tab===k}">${i} ${l}</button>`).join("")}
   </nav>`;
   if (tab === "learn") {
     body += updateBanner();
@@ -550,8 +585,13 @@ function renderHome() {
           ${isCurrent ? `<span class="start-bubble">START</span>` : ""}${icon}<span class="lbl">${label}</span></button>`;
       }
       body += `</div></section>`;
+      for (const st of storiesAfter(u.id)) body += storyCard(st);
     });
     if (!currentFound) body += `<div class="note" style="text-align:center;margin-top:24px">🎉 You've completed every unit in ${esc(c.name)}. Keep your streak going with <b>Practice</b>, or try the other language.</div>`;
+  } else if (tab === "stories") {
+    const list = stories(), read = list.filter(st => storyRead(st)).length;
+    body += `<div class="note">📖 Short conversations to read and listen to, with questions along the way. Tap any line to see its English meaning. A new story unlocks as you finish the unit it belongs to. <b>${read}/${list.length} read.</b></div>`;
+    body += list.map(storyCard).join("");
   } else if (tab === "letters") {
     const a = c.alphabet, sp = canSpeak(S.lang);
     body += `<div class="note">${esc(c.name)} is written in the ${esc(c.script)} script. Consonants carry an inherent “a” sound. ${sp ? "Tap a letter to hear it." : (IN_APP ? "No " + esc(c.name) + " voice is installed. Open Progress → Get voice to add one in Android's text-to-speech settings." : "Install " + (/^[AEIOU]/.test(c.name) ? "an " : "a ") + esc(c.name) + " voice on your device (text-to-speech settings) to hear letters spoken.")}</div>`;
@@ -593,6 +633,7 @@ app.addEventListener("click", e => {
   if (t.dataset.tab) { tab = t.dataset.tab; render(); return; }
   if (t.dataset.say) { speak(t.dataset.say); return; }
   if (t.dataset.quiz) { startLesson(buildLetterQuiz(t.dataset.quiz), { kind: "letters" }); return; }
+  if (t.dataset.story) { startStory(t.dataset.story); return; }
   if (t.dataset.lesson) { const [u, l] = t.dataset.lesson.split(":").map(Number); startLesson(buildLesson(u, l), { kind: "lesson", u, l }); return; }
   const act = t.dataset.act;
   if (act === "pick") { view = "pick"; render(); }
@@ -808,14 +849,127 @@ document.addEventListener("keydown", e => {
   if (R.state === "ask" && ex && ex.type === "build" && e.key === "Backspace" && R.built.length) { R.built.pop(); updateBuildUI(); }
 });
 
+/* ---------- Stories ---------- */
+const stories = () => (window.STORIES && window.STORIES[S.lang]) || [];
+const storiesAfter = id => stories().filter(st => st.after === id);
+const storyRead = st => !!(P().stories || {})[st.id];
+function storyUnlocked(st) {
+  const u = course().units.find(x => x.id === st.after);
+  return !u || unitDone(u) >= lessonCount(u);
+}
+function storyCard(st) {
+  const open = storyUnlocked(st), read = storyRead(st);
+  const unit = course().units.find(x => x.id === st.after);
+  return `<button class="storycard" ${open ? `data-story="${st.id}"` : "disabled"} aria-label="Story: ${esc(st.title.e)}${open ? "" : " (locked)"}">
+    <span class="art">${open ? st.icon : "🔒"}</span>
+    <span class="tt"><small>📖 Story${read ? " · read" : open ? " · new" : ""}</small><b>${nat(st.title.n)}</b>
+      <span>${open ? esc(st.title.e) : "Finish “" + esc(unit ? unit.title : "") + "” to unlock"}</span></span>
+    <span class="st">${read ? "✅" : open ? "▶️" : ""}</span></button>`;
+}
+
+let ST = null; // story runner state
+function startStory(id) {
+  const st = stories().find(x => x.id === id); if (!st) return;
+  ST = { st, step: -1, tr: new Set(), ans: {}, wrong: {}, orders: {}, mistakes: 0, start: Date.now() };
+  st.lines.forEach((ln, i) => { if (ln.q) ST.orders[i] = shuffle(ln.o.map((_, k) => k)); });
+  view = "story"; window.scrollTo(0, 0); renderStory();
+}
+const storyWaiting = () => { const ln = ST.st.lines[ST.step]; return !!(ln && ln.q && ST.ans[ST.step] == null); };
+
+function storyLineHtml(ln, i, fresh) {
+  const who = ln.s === "n" ? null : ST.st.cast[ln.s];
+  const sp = canSpeak(L());
+  const showEn = ST.tr.has(i);
+  const txt = `<span class="txt" data-st-tr="${i}" role="button" tabindex="0" aria-label="Show translation">
+      ${nat(ln.n, "nt")}${S.translit ? `<span class="tr">${esc(ln.t)}</span>` : ""}
+      ${showEn ? `<span class="en">${esc(ln.e)}</span>` : `<span class="hint">Tap to translate</span>`}</span>`;
+  const btn = sp ? `<button class="sspeak" data-st-say="${i}" aria-label="Play">🔊</button>` : "";
+  return `<div class="sline ${who ? "" : "narr"} ${fresh ? "new" : ""}">${who ? `<div class="ava">${who.emoji}<small>${esc(who.name)}</small></div>` : ""}
+    <div class="sbub">${btn}${txt}</div></div>`;
+}
+function storyQHtml(ln, i, fresh) {
+  const done = ST.ans[i] != null, wrong = ST.wrong[i] || [];
+  return `<div class="sq ${fresh ? "new" : ""}"><div class="qh">❓ ${esc(ln.q)}</div><div class="opts">${ST.orders[i].map(k =>
+    `<button class="opt ${done && k === 0 ? "right" : wrong.includes(k) ? "wrong" : ""} ${done && k !== 0 ? "gone" : ""}" data-st-opt="${i}:${k}" ${done ? "disabled" : ""}>
+      <span>${ln.native ? nat(ln.o[k], "n") : esc(ln.o[k])}</span></button>`).join("")}</div></div>`;
+}
+function renderStory(scroll) {
+  const st = ST.st, n = st.lines.length;
+  const pct = Math.round((ST.step + 1) / n * 100);
+  let inner = `<div class="story-title"><span class="cast">${Object.values(st.cast).map(c => c.emoji).join("")}</span>
+    <h1>${nat(st.title.n)}</h1><p>${esc(st.title.e)}</p></div>`;
+  for (let i = 0; i <= ST.step; i++) { const fresh = scroll && i === ST.step; inner += st.lines[i].q ? storyQHtml(st.lines[i], i, fresh) : storyLineHtml(st.lines[i], i, fresh); }
+  const last = ST.step === n - 1, wait = storyWaiting();
+  app.innerHTML = `<div class="lesson"><div class="wrap" style="width:100%">
+      <div class="lhead"><button class="x" data-st-quit aria-label="Close story">✕</button>
+        <div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%;background:var(--sky)"></i></div>
+        <span class="stat" title="Story">📖</span></div></div>
+    <div class="lbody"><div class="wrap" id="storyBody">${inner}<div id="storyEnd"></div></div></div>
+    <footer class="lfoot ${ST.ans[ST.step] != null ? "right" : ""}" id="foot"><div class="wrap">
+      <div class="fb">${wait ? `<span style="color:var(--ink-soft)">Choose an answer to continue.</span>` : ST.ans[ST.step] != null ? "<b>Correct!</b>" : ""}</div>
+      <button class="btn ${ST.ans[ST.step] != null ? "ok" : ""}" id="stGo" ${wait ? "disabled" : ""}>${ST.step < 0 ? "Start story" : last && !wait ? "Finish" : "Continue"}</button>
+    </div></footer></div>`;
+  if (scroll) { const el = $("#storyEnd"); if (el) el.scrollIntoView({ block: "end", behavior: "smooth" }); }
+}
+function storyNext() {
+  if (storyWaiting()) return;
+  if (ST.step >= ST.st.lines.length - 1) return storyFinish();
+  ST.step++;
+  const ln = ST.st.lines[ST.step];
+  renderStory(true);
+  if (!ln.q) speak(ln.n);
+}
+function storyFinish() {
+  const st = ST.st, first = !storyRead(st);
+  const xp = (first ? 10 : 5) + (ST.mistakes === 0 ? 5 : 0);
+  P().stories = P().stories || {}; P().stories[st.id] = 1;
+  const before = S.daily[today()] || 0;
+  addXp(xp);
+  if (before < S.goal && before + xp >= S.goal) setTimeout(() => toast("🎯 Daily goal reached!"), 600);
+  view = "storyEnd";
+  const secs = Math.round((Date.now() - ST.start) / 1000);
+  app.innerHTML = `<div class="wrap"><div class="result">
+    <div class="emoji">📖</div><h1>Story complete!</h1>
+    <p>You read <b>${nat(st.title.n)}</b> — ${esc(st.title.e)}.</p>
+    <div class="rstats"><div class="rstat"><div class="k">XP</div><div class="v">⚡ ${xp}</div></div>
+      <div class="rstat ok"><div class="k">Mistakes</div><div class="v">${ST.mistakes}</div></div>
+      <div class="rstat fire"><div class="k">Streak</div><div class="v">🔥 ${liveStreak()}</div></div></div>
+    <p style="font-size:.85rem">Time: ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}</p>
+    <div style="display:grid;gap:12px;margin-top:10px"><button class="btn" data-st-back>Continue</button></div></div></div>`;
+}
+document.addEventListener("click", e => {
+  if (!ST || (view !== "story" && view !== "storyEnd")) return;
+  if (view === "storyEnd") { if (e.target.closest("[data-st-back]")) { ST = null; view = "home"; render(); } return; }
+  const t = e.target.closest("button,[data-st-tr]"); if (!t) return;
+  if (t.hasAttribute("data-st-quit")) { if (ST.step < 1 || confirm("Close this story? You can read it again any time.")) { ST = null; view = "home"; render(); } return; }
+  if (t.id === "stGo") { storyNext(); return; }
+  if (t.dataset.stSay != null) { speak(ST.st.lines[+t.dataset.stSay].n); return; }
+  if (t.dataset.stTr != null) { const i = +t.dataset.stTr; ST.tr.has(i) ? ST.tr.delete(i) : ST.tr.add(i); renderStory(); return; }
+  if (t.dataset.stOpt) {
+    const [i, k] = t.dataset.stOpt.split(":").map(Number);
+    if (ST.ans[i] != null) return;
+    const ln = ST.st.lines[i];
+    if (ln.native) speak(ln.o[k]);
+    if (k === 0) { ST.ans[i] = k; chime(true); renderStory(); }
+    else { ST.wrong[i] = (ST.wrong[i] || []).concat(k); ST.mistakes++; chime(false); renderStory(); const b = document.querySelector(`[data-st-opt="${i}:${k}"]`); if (b) b.classList.add("shake"); }
+  }
+});
+document.addEventListener("keydown", e => {
+  if (view !== "story" || !ST) return;
+  if (e.key === "Enter") { e.preventDefault(); storyNext(); return; }
+  if (storyWaiting() && /^[1-9]$/.test(e.key)) { const b = document.querySelectorAll(`[data-st-opt^="${ST.step}:"]`)[+e.key - 1]; if (b) b.click(); }
+});
+
 window.bhashaBack = () => {
   if (view === "lesson") { const q = $("[data-quit]"); if (q) q.click(); return true; }
   if (view === "result") { const b = $("[data-back]"); if (b) b.click(); return true; }
+  if (view === "story") { const q = $("[data-st-quit]"); if (q) q.click(); return true; }
+  if (view === "storyEnd") { const b = $("[data-st-back]"); if (b) b.click(); return true; }
   if (view === "home" && tab !== "learn") { tab = "learn"; render(); return true; }
   if (view === "pick" && S.lang) { view = "home"; render(); return true; }
   return false;
 };
-window.__bhasha = { get runner() { return R; } };
+window.__bhasha = { get runner() { return R; }, get story() { return ST; } };
 render();
 })();
 </script>

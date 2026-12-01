@@ -1,7 +1,7 @@
 # Bhasha (Android)
 
 Offline Android app for the Telugu & Odia course in `../bhasha/`.
-The web app (`index.html`, `courses.js`) is copied into the APK's assets at build time,
+The web app (`index.html`, `courses.js`, `stories.js`) is copied into the APK's assets at build time,
 so editing lessons in `bhasha/courses.js` and pushing produces an updated APK.
 
 ## Get the APK (no Android Studio needed)
@@ -11,7 +11,7 @@ to each workflow run as the `bhasha-apk` artifact.
 
 ## Build locally
 ```
-mkdir -p app/src/main/assets/www && cp ../bhasha/index.html ../bhasha/courses.js app/src/main/assets/www/
+mkdir -p app/src/main/assets/www && cp ../bhasha/index.html ../bhasha/courses.js ../bhasha/stories.js app/src/main/assets/www/
 gradle assembleDebug        # JDK 17, Android SDK 34
 ```
 

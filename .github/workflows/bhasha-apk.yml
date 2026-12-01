@@ -2,7 +2,7 @@ name: Build Bhasha APK
 on:
   workflow_dispatch:
   push:
-    paths: ["bhasha-app/**", "bhasha/index.html", "bhasha/courses.js", ".github/workflows/bhasha-apk.yml"]
+    paths: ["bhasha-app/**", "bhasha/index.html", "bhasha/courses.js", "bhasha/stories.js", ".github/workflows/bhasha-apk.yml"]
 permissions:
   contents: write
 jobs:
@@ -16,7 +16,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.7" }
       - name: Bundle the web app into assets
-        run: mkdir -p app/src/main/assets/www && cp ../bhasha/index.html ../bhasha/courses.js app/src/main/assets/www/
+        run: mkdir -p app/src/main/assets/www && cp ../bhasha/index.html ../bhasha/courses.js ../bhasha/stories.js app/src/main/assets/www/
       - run: gradle assembleDebug
       - run: cp app/build/outputs/apk/debug/app-debug.apk Bhasha.apk
       - uses: actions/upload-artifact@v4
