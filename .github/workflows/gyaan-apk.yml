@@ -1,0 +1,43 @@
+name: Build Gyaan APK
+on:
+  workflow_dispatch:
+  push:
+    paths: ["gyaan-app/**", "gyaan/index.html", "gyaan/ideas.js", ".github/workflows/gyaan-apk.yml"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: gyaan-app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.7" }
+      - name: Bundle the web app into assets
+        run: mkdir -p app/src/main/assets/www && cp ../gyaan/index.html ../gyaan/ideas.js app/src/main/assets/www/
+      - run: gradle assembleDebug
+      - run: cp app/build/outputs/apk/debug/app-debug.apk Gyaan.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gyaan-apk
+          path: gyaan-app/Gyaan.apk
+      - name: Publish APK and version.json next to the web app (the app checks version.json for updates)
+        run: |
+          cp Gyaan.apk ../gyaan/Gyaan.apk
+          python3 - <<'PYEOF'
+          import json, os, re, subprocess
+          n = int(os.environ["GITHUB_RUN_NUMBER"])
+          notes = subprocess.check_output(["git", "log", "-1", "--format=%s"]).decode().strip()
+          notes = re.sub(r"^Gyaan( app| APK)?:\s*", "", notes, flags=re.I)
+          notes = notes[:1].upper() + notes[1:]
+          json.dump({"code": n, "name": f"1.0.{n}", "notes": notes, "apk": "Gyaan.apk"},
+                    open("../gyaan/version.json", "w"), ensure_ascii=False)
+          PYEOF
+          cd ..
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add gyaan/Gyaan.apk gyaan/version.json
+          git diff --cached --quiet || git commit -m "Update Gyaan APK [skip ci]"
+          git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
