@@ -8,6 +8,13 @@ object Prefs {
     fun breakMin(c: Context) = sp(c).getInt("break", 5)
     fun enabled(c: Context) = sp(c).getBoolean("enabled", false)
     fun set(c: Context, limit: Int, brk: Int) = sp(c).edit().putInt("limit", limit).putInt("break", brk).apply()
+    /** Monitoring can be paused; it turns itself back on at this time (wall clock ms). */
+    const val PAUSE_MS = 10 * 60_000L
+    fun pausedUntil(c: Context) = sp(c).getLong("pausedUntil", 0L)
+    fun setPausedUntil(c: Context, t: Long) = sp(c).edit().putLong("pausedUntil", t).apply()
+    fun isPaused(c: Context) = System.currentTimeMillis() < pausedUntil(c)
+    fun clock(t: Long): String = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(t))
+
     fun setEnabled(c: Context, on: Boolean) = sp(c).edit().putBoolean("enabled", on).apply()
     fun nightOn(c: Context) = sp(c).getBoolean("nightOn", true)
     fun nightStart(c: Context) = sp(c).getInt("nightStart", 23)

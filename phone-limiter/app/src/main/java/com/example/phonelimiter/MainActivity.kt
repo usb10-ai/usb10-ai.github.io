@@ -16,10 +16,11 @@ class MainActivity : Activity() {
     private var summaryHook: (() -> Unit)? = null
     private val ui = android.os.Handler(android.os.Looper.getMainLooper())
     private val periodic = object : Runnable {
-        override fun run() { summaryHook?.invoke(); ui.postDelayed(this, 60_000L) }
+        override fun run() { summaryHook?.invoke(); statusHook?.invoke(); ui.postDelayed(this, 60_000L) }
     }
     private var habitsHook: (() -> Unit)? = null
-    override fun onResume() { super.onResume(); Japa.ownScreensOpen++; refreshAllowedHook?.invoke(); syncSteps(); ui.postDelayed(periodic, 60_000L) }
+    private var statusHook: (() -> Unit)? = null
+    override fun onResume() { super.onResume(); Japa.ownScreensOpen++; refreshAllowedHook?.invoke(); statusHook?.invoke(); syncSteps(); ui.postDelayed(periodic, 60_000L) }
     /** Pull today's steps from Samsung Health (via Health Connect), then auto-tick step habits. */
     private fun syncSteps() {
         if (!Steps.hasStepHabit(this)) return
@@ -435,16 +436,24 @@ class MainActivity : Activity() {
                 (ne.text.toString().toIntOrNull() ?: 4).coerceIn(0, 23))
         }
         fun refresh() {
-            val on = Prefs.enabled(c)
-            status.text = if (on) "● Monitoring is ON" else "○ Monitoring is OFF"
-            status.setTextColor(if (on) Color.parseColor("#4CD98A") else Ui.MUTED)
-            toggle.text = if (on) "Stop monitoring" else "Start monitoring"
+            val on = Prefs.enabled(c); val paused = on && Prefs.isPaused(c)
+            status.text = when {
+                !on -> "○ Monitoring is OFF"
+                paused -> "⏸ Paused — turns back on at ${Prefs.clock(Prefs.pausedUntil(c))}"
+                else -> "● Monitoring is ON"
+            }
+            status.setTextColor(when { !on -> Ui.MUTED; paused -> Color.parseColor("#FFB347"); else -> Color.parseColor("#4CD98A") })
+            toggle.text = when { !on -> "Start monitoring"; paused -> "Resume now"; else -> "Pause for 10 minutes" }
         }
+        statusHook = ::refresh
         toggle.setOnClickListener {
             save()
-            val on = !Prefs.enabled(c)
-            Prefs.setEnabled(c, on)
-            if (on) UsageService.start(c) else UsageService.stop(c)
+            when {
+                !Prefs.enabled(c) -> { Prefs.setEnabled(c, true); Prefs.setPausedUntil(c, 0L); UsageService.start(c) }
+                Prefs.isPaused(c) -> Prefs.setPausedUntil(c, 0L)
+                else -> Prefs.setPausedUntil(c, System.currentTimeMillis() + Prefs.PAUSE_MS) // auto-resumes
+            }
+            UsageService.refresh(c)
             refresh()
         }
         // Restart the service so changed settings take effect while running.

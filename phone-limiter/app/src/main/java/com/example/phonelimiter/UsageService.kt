@@ -117,7 +117,8 @@ class UsageService : Service() {
         if (prios.isNotEmpty()) lines += "Priorities: " + prios.joinToString(", ")
         if (Steps.hasStepHabit(this)) lines += "Steps today: ${Steps.fmt(Steps.today(this))}"
         val mins = if (::tracker.isInitialized) tracker.elapsedMs(now()) / 60_000L else 0L
-        lines += "On screen now: $mins min (break at ${Prefs.limitMin(this)})"
+        lines += if (Prefs.isPaused(this)) "⏸ Paused — back on at ${Prefs.clock(Prefs.pausedUntil(this))}"
+                 else "On screen now: $mins min (break at ${Prefs.limitMin(this)})"
         val title = if (habits.isNotEmpty()) "${habits.size} habit${if (habits.size == 1) "" else "s"} left today" else "Phone Limiter"
         val open = PendingIntent.getActivity(this, 1, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -136,7 +137,7 @@ class UsageService : Service() {
     private fun startTicking() { handler.removeCallbacks(tick); handler.postDelayed(tick, 3_000L) }
 
     private fun check() {
-        if (Japa.ownAppInUse || Japa.counting) return
+        if (Japa.ownAppInUse || Japa.counting || Prefs.isPaused(this)) return
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         if (Prefs.nightOn(this) &&
             tracker.shouldNightNudge(now(), hour, Prefs.nightStart(this), Prefs.nightEnd(this))) {
@@ -171,6 +172,7 @@ class UsageService : Service() {
 
     /** One-app restriction: when limited (or at night), cover every app except the allowed one. */
     private fun enforce() {
+        if (Prefs.isPaused(this)) { if (overlayIsRestriction) dismissOverlay(); return }
         val allowed = Prefs.allowedPkg(this)
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         val night = Prefs.nightOn(this) && SessionTracker.isNight(hour, Prefs.nightStart(this), Prefs.nightEnd(this))
