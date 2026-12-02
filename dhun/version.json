@@ -1,12 +1,12 @@
 {
-  "versionCode": 19,
-  "versionName": "1.0.19",
+  "versionCode": 21,
+  "versionName": "1.0.21",
   "apk": "Dhun.apk",
   "date": "2026-12-02",
   "notes": [
+    "add 91.9 Sidharth FM and BIG FM 92.7 (Odisha)",
     "Odia devotional stations",
     "play Radio Choklate from its published streams",
-    "add Radio Choklate 104 FM Bhubaneswar",
-    "volume bar on every screen size"
+    "add Radio Choklate 104 FM Bhubaneswar"
   ]
 }
