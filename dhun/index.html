@@ -765,7 +765,10 @@ function rbLanguage(lang, cc) {
 var FEATURED = [
   { id: 'fm:featured-radio-choklate', src: 'radio', featured: true, title: 'Radio Choklate 104 FM', artist: 'Bhubaneswar, Odisha, India', album: 'Live radio',
     url: '', art: '', tags: 'odia,music,bollywood,bhubaneswar', cc: 'IN', lang: 'odia', codec: '', bitrate: 0, home: 'http://www.radiochoklateonline.com/', dur: 0,
-    find: /choklate|chocolate\s*104/i, fallback: ['https://radio.garden/api/ara/content/listen/gzyFUkBQ/channel.mp3'] }
+    find: /choklate|chocolate\s*104/i,
+    // stream addresses published by the station (radiochoklateonline.com "live url") and a directory listing for Bhubaneswar
+    known: ['https://stream.zeno.fm/cuxmkpgdceruv', 'https://stream.zeno.fm/9qt2b4ndceruv'],
+    fallback: ['https://radio.garden/api/ara/content/listen/gzyFUkBQ/channel.mp3'] }
 ];
 FEATURED.forEach(function (f) { FM[f.id] = f; });
 ['fmFav', 'fmRecent'].forEach(function (k) {
@@ -881,10 +884,12 @@ function recName(t) {
 function extFor(type) { type = (type || '').toLowerCase(); return /aac|mp4|m4a/.test(type) ? '.aac' : /ogg|opus/.test(type) ? '.ogg' : /flac/.test(type) ? '.flac' : '.mp3'; }
 function recStart() {
   var t = T(P.queue[P.i]); if (!t || t.src !== 'radio') return;
-  if (/\.m3u8(\?|$)/i.test(t.url)) return toast('This station uses a format Dhun can’t record');
+  var surl = t.featured || !t.url ? (P.loadedId === t.id ? au.currentSrc || au.src : '') : t.url;
+  if (!surl) return toast('Start playing the station first, then record');
+  if (/\.m3u8(\?|$)/i.test(surl)) return toast('This station uses a format Dhun can’t record');
   var name = recName(t);
   if (window.DhunAndroid && DhunAndroid.recordStart) {
-    var err = DhunAndroid.recordStart(t.url, name);
+    var err = DhunAndroid.recordStart(surl, name);
     if (err) return toast('Couldn’t start recording: ' + err);
     REC = { station: t, start: Date.now(), native: true }; updateRec(); toast('Recording “' + t.title + '”');
     return;
@@ -892,7 +897,7 @@ function recStart() {
   if (!window.ReadableStream || !window.AbortController) return toast('This browser can’t record radio');
   var ctl = new AbortController(), r = { station: t, start: Date.now(), bytes: 0, parts: [], ctl: ctl, type: 'audio/mpeg', name: name };
   REC = r; updateRec(); toast('Recording “' + t.title + '”');
-  fetch(t.url, { signal: ctl.signal, cache: 'no-store' }).then(function (res) {
+  fetch(surl, { signal: ctl.signal, cache: 'no-store' }).then(function (res) {
     if (!res.ok || !res.body) throw new Error('HTTP ' + res.status);
     r.type = (res.headers.get('content-type') || 'audio/mpeg').split(';')[0];
     if (/mpegurl|text|html|xml/i.test(r.type)) throw new Error('not audio');
@@ -1036,6 +1041,17 @@ function loadAt(i, autoplay, seek) {
   var got;
   if (t.src === 'gen') { E.protect(id); got = E.get(t).then(function (r) { P.vis = r; return r.url; }); }
   else if (t.src === 'up') got = idb('readonly', function (st) { return st.get(id); }).then(function (rec) { if (!rec) throw new Error('missing'); if (P.upUrl) URL.revokeObjectURL(P.upUrl); P.upUrl = URL.createObjectURL(rec.blob); return P.upUrl; });
+  else if (t.src === 'radio' && t.featured && t.known && t.known.length) {
+    // start right away with the station's own addresses; directory matches join the backup list while it plays
+    P.alts = t.known.slice(1).concat(t.fallback);
+    resolveFeatured(t).then(function (urls) {
+      if (tok !== P.token || !P.alts) return;
+      var extra = urls.filter(function (u) { return t.known.indexOf(u) < 0 && t.fallback.indexOf(u) < 0 && P.alts.indexOf(u) < 0; });
+      var fb = P.alts.filter(function (u) { return t.fallback.indexOf(u) >= 0; });
+      P.alts = P.alts.filter(function (u) { return t.fallback.indexOf(u) < 0; }).concat(extra, fb);
+    });
+    got = Promise.resolve(t.known[0]);
+  }
   else if (t.src === 'radio' && t.featured) got = resolveFeatured(t).then(function (urls) { if (!urls.length) throw new Error('no stream'); P.alts = urls.slice(1); return urls[0]; });
   else got = Promise.resolve(t.url);
   got.then(function (url) {
