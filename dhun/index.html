@@ -769,6 +769,14 @@ var FEATURED = [
     // stream addresses published by the station (radiochoklateonline.com "live url") and a directory listing for Bhubaneswar
     known: ['https://stream.zeno.fm/cuxmkpgdceruv', 'https://stream.zeno.fm/9qt2b4ndceruv'],
     fallback: ['https://radio.garden/api/ara/content/listen/gzyFUkBQ/channel.mp3'] },
+  { id: 'fm:featured-sidharth-fm', src: 'radio', featured: true, title: '91.9 Sidharth FM', artist: 'Cuttack, Odisha, India', album: 'Live radio',
+    url: '', art: '', tags: 'odia,music,news', cc: 'IN', lang: 'odia', codec: '', bitrate: 0, home: 'http://www.sidharthfm.com/', dur: 0,
+    find: /sidharth|sarthak\s*fm/i, search: ['sidharth', 'sarthak'],
+    // listed by a radio directory; the station's own webcast is "Sarthak FM"
+    known: ['https://uk23freenew.listen2myradio.com/live.mp3?typeportmount=ice_3543_stream_208306078'], fallback: [] },
+  { id: 'fm:featured-big-fm-odisha', src: 'radio', featured: true, title: 'BIG FM 92.7 (Odisha)', artist: 'Bhubaneswar, Odisha, India', album: 'Live radio',
+    url: '', art: '', tags: 'odia,bollywood,music', cc: 'IN', lang: 'odia,hindi', codec: '', bitrate: 0, home: 'https://bigfmindia.com/', dur: 0,
+    find: /big\s*fm|big\s*92\.?7|92\.7\s*big/i, search: ['big fm', 'big 92.7'], prefer: /bhubaneswar|odisha|odia|oriya|cuttack/i, fallback: [] },
   // Odia devotional
   { id: 'fm:featured-radio-bhakti', src: 'radio', featured: true, devotional: true, title: 'Radio Bhakti (Radio Choklate)', artist: 'Odisha, India', album: 'Live radio',
     url: '', art: '', tags: 'devotional,bhakti,odia', cc: 'IN', lang: 'odia', codec: '', bitrate: 0, home: 'https://radiochoklateonline.com/radio-bhakti/', dur: 0,
@@ -794,9 +802,12 @@ function withFeatured(list, test) {
   return feat.concat(list.filter(function (x) { return !isFeaturedDup(x) && feat.indexOf(x) < 0; }));
 }
 function resolveFeatured(t) {
-  return rbStations({ name: t.search }).catch(function () { return []; }).then(function (list) {
-    var hits = list.filter(function (x) { return t.find.test(x.title) && !x.featured; });
-    hits.sort(function (a, b) { return (/bhubaneswar|odisha|104/i.test(b.title + b.artist) - /bhubaneswar|odisha|104/i.test(a.title + a.artist)) || (a.upgraded - b.upgraded); });
+  var names = [].concat(t.search), pref = t.prefer || /bhubaneswar|odisha|cuttack|104/i;
+  return Promise.all(names.map(function (n) { return rbStations({ name: n }).catch(function () { return []; }); })).then(function (ls) {
+    var seen = {}, hits = [];
+    ls.forEach(function (l) { l.forEach(function (x) { if (!seen[x.id] && !x.featured && t.find.test(x.title)) { seen[x.id] = 1; hits.push(x); } }); });
+    var key = function (x) { return x.title + ' ' + x.artist + ' ' + x.tags + ' ' + x.lang; };
+    hits.sort(function (a, b) { return (pref.test(key(b)) - pref.test(key(a))) || (a.upgraded - b.upgraded) || (b.clicks - a.clicks); });
     if (hits[0]) { if (!t.art && hits[0].art) t.art = hits[0].art; if (hits[0].codec) { t.codec = hits[0].codec; t.bitrate = hits[0].bitrate; } }
     var urls = hits.map(function (x) { return x.url; }).concat(t.fallback), seen = {};
     return urls.filter(function (u) { if (seen[u]) return false; seen[u] = 1; return true; });
