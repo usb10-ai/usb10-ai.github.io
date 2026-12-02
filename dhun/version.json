@@ -1,12 +1,12 @@
 {
-  "versionCode": 16,
-  "versionName": "1.0.16",
+  "versionCode": 18,
+  "versionName": "1.0.18",
   "apk": "Dhun.apk",
   "date": "2026-12-02",
   "notes": [
+    "Odia devotional stations",
     "play Radio Choklate from its published streams",
     "add Radio Choklate 104 FM Bhubaneswar",
-    "volume bar on every screen size",
-    "in-app updates and a Settings page"
+    "volume bar on every screen size"
   ]
 }
