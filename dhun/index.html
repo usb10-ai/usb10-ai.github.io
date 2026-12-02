@@ -531,7 +531,8 @@ var view = $('#view'), main = $('#main');
 /* ================= storage ================= */
 var LS = 'dhun.v1';
 var S = (function () { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } })();
-S.likes = S.likes || []; S.fmFav = S.fmFav || []; S.fmRecent = S.fmRecent || []; S.playlists = S.playlists || []; S.history = S.history || []; S.ext = S.ext || {};
+S.likes = S.likes || []; S.fmFav = S.fmFav || [];
+if (!S.fmFeatSeen) { S.fmFeatSeen = 1; S.fmFav.unshift({ id: 'fm:featured-radio-choklate' }); } S.fmRecent = S.fmRecent || []; S.playlists = S.playlists || []; S.history = S.history || []; S.ext = S.ext || {};
 if (S.vol == null) S.vol = 0.9; if (S.autoplay == null) S.autoplay = true; S.repeat = S.repeat || 'off';
 var saveT = 0;
 function save() { clearTimeout(saveT); saveT = setTimeout(saveNow, 150); }
@@ -759,12 +760,39 @@ function rbLanguage(lang, cc) {
     return out.slice(0, 80);
   });
 }
+/* Featured stations: always listed, even when the directory is slow or spells them differently.
+   The live stream address is looked up when you press play, with fallbacks tried in order. */
+var FEATURED = [
+  { id: 'fm:featured-radio-choklate', src: 'radio', featured: true, title: 'Radio Choklate 104 FM', artist: 'Bhubaneswar, Odisha, India', album: 'Live radio',
+    url: '', art: '', tags: 'odia,music,bollywood,bhubaneswar', cc: 'IN', lang: 'odia', codec: '', bitrate: 0, home: 'http://www.radiochoklateonline.com/', dur: 0,
+    find: /choklate|chocolate\s*104/i, fallback: ['https://radio.garden/api/ara/content/listen/gzyFUkBQ/channel.mp3'] }
+];
+FEATURED.forEach(function (f) { FM[f.id] = f; });
+['fmFav', 'fmRecent'].forEach(function (k) {
+  S[k] = S[k].map(function (x) { return x && FM[x.id] && FM[x.id].featured ? FM[x.id] : x; }).filter(function (x) { return x && x.title; });
+});
+function isFeaturedDup(st) { return FEATURED.some(function (f) { return f !== st && f.find.test(st.title); }); }
+function withFeatured(list, test) {
+  var feat = FEATURED.filter(test || function () { return true; });
+  return feat.concat(list.filter(function (x) { return !isFeaturedDup(x) && feat.indexOf(x) < 0; }));
+}
+function resolveFeatured(t) {
+  return rbStations({ name: 'choklate' }).catch(function () { return []; }).then(function (list) {
+    var hits = list.filter(function (x) { return t.find.test(x.title) && !x.featured; });
+    hits.sort(function (a, b) { return (/bhubaneswar|odisha|104/i.test(b.title + b.artist) - /bhubaneswar|odisha|104/i.test(a.title + a.artist)) || (a.upgraded - b.upgraded); });
+    if (hits[0]) { if (!t.art && hits[0].art) t.art = hits[0].art; if (hits[0].codec) { t.codec = hits[0].codec; t.bitrate = hits[0].bitrate; } }
+    var urls = hits.map(function (x) { return x.url; }).concat(t.fallback), seen = {};
+    return urls.filter(function (u) { if (seen[u]) return false; seen[u] = 1; return true; });
+  });
+}
 function runFM() {
   var el = $('#fmRes'); if (!el) return;
   el.innerHTML = '<div class="spinner"></div>';
   var pr = !fmState.q && fmState.f.indexOf('lang:') === 0 ? rbLanguage(fmState.f.slice(5), fmState.cc) : rbStations(fmParams());
   pr.then(function (list) {
     if (!document.body.contains(el)) return;
+    if (!fmState.q && fmState.cc === 'IN' && (fmState.f === 'top' || fmState.f === 'lang:Odia')) list = withFeatured(list);
+    else list = list.filter(function (x) { return !isFeaturedDup(x); });
     el.innerHTML = list.length ? stationCards(list, false) : '<div class="empty"><b>No stations found</b>' + (fmState.q ? 'Try a different name.' : 'Try another language or category.') + '</div>';
   }).catch(function () { if (document.body.contains(el)) fmFail(el); });
 }
@@ -1000,7 +1028,7 @@ function loadAt(i, autoplay, seek) {
   if (i < 0 || i >= P.queue.length) return;
   P.i = i; var id = P.queue[i], t = T(id);
   if (!t) { P.queue.splice(i, 1); if (P.queue.length) loadAt(Math.min(i, P.queue.length - 1), autoplay); return; }
-  var tok = ++P.token;
+  var tok = ++P.token; P.alts = null;
   P.loadedId = null; P.vis = null; P.pendingSeek = t.src === 'radio' ? 0 : seek || 0;
   try { au.pause(); } catch (e) {}
   setLoading(true); updateNow(); renderQueueIfOpen(); markRows(); saveResume();
@@ -1008,6 +1036,7 @@ function loadAt(i, autoplay, seek) {
   var got;
   if (t.src === 'gen') { E.protect(id); got = E.get(t).then(function (r) { P.vis = r; return r.url; }); }
   else if (t.src === 'up') got = idb('readonly', function (st) { return st.get(id); }).then(function (rec) { if (!rec) throw new Error('missing'); if (P.upUrl) URL.revokeObjectURL(P.upUrl); P.upUrl = URL.createObjectURL(rec.blob); return P.upUrl; });
+  else if (t.src === 'radio' && t.featured) got = resolveFeatured(t).then(function (urls) { if (!urls.length) throw new Error('no stream'); P.alts = urls.slice(1); return urls[0]; });
   else got = Promise.resolve(t.url);
   got.then(function (url) {
     if (tok !== P.token) return;
@@ -1034,7 +1063,7 @@ function toggle() {
   if (P.i < 0) { if (S.resume && S.resume.queue && S.resume.queue.length) return resume(true); setQueue(mixTracks('supermix'), 0, { noShuffle: true }); return; }
   if (!P.loadedId) return loadAt(P.i, true, P.pendingSeek);
   // a live stream resumes at "now", not where it was paused
-  if (au.paused && isLive()) { au.src = T(P.queue[P.i]).url; setLoading(true); playAudio(); return; }
+  if (au.paused && isLive()) { var lt = T(P.queue[P.i]); if (lt.featured) return loadAt(P.i, true); au.src = lt.url; setLoading(true); playAudio(); return; }
   if (au.paused) playAudio(); else au.pause();
 }
 function next(auto) {
@@ -1124,6 +1153,8 @@ au.addEventListener('ended', function () {
 });
 au.addEventListener('error', function () {
   if (!au.getAttribute('src') || !P.loadedId) return;
+  var ft = T(P.queue[P.i]);
+  if (ft && ft.featured && P.alts && P.alts.length) { au.src = P.alts.shift(); playAudio(); return; }  // try the next stream address
   setLoading(false);
   var t = T(P.queue[P.i]);
   if (t && t.src === 'radio' && t.upgraded) toast('“' + t.title + '” only streams over http, which browsers block here — it plays in the Dhun Android app' + (P.i < P.queue.length - 1 ? '. Trying the next station' : ''));
@@ -1702,6 +1733,8 @@ var VIEWS = {
   radio: function () {
     var h = '<div class="fm-hero"><h1 class="page-title">Radio</h1><span class="src-badge live">LIVE</span></div>';
     h += '<form class="ia-search" id="fmForm"><label class="search"><svg class="ic sm"><use href="#i-search"/></svg><input id="fmQ" type="search" placeholder="Find a station, e.g. Vividh Bharati, Mirchi, BBC" value="' + esc(fmState.q) + '"></label><button class="btn primary" type="submit">Search</button></form>';
+    var featNew = FEATURED.filter(function (f) { return !isLiked(f.id); });
+    if (featNew.length) h += shelf('Featured stations', stationCards(featNew, true), { kicker: 'Odisha' });
     if (S.fmFav.length) h += shelf('Your stations', stationCards(S.fmFav, true));
     if (S.fmRecent.length) h += shelf('Recently played', stationCards(S.fmRecent, true));
     if (fmState.q) {
@@ -1758,10 +1791,10 @@ var AFTER = {
     if (fe) rbStations({ countrycode: fmState.cc }).then(function (list) {
       if (!document.body.contains(fe)) return;
       var favIds = {}; S.fmFav.forEach(function (x) { favIds[x.id] = 1; });
-      var all = S.fmFav.concat(list.filter(function (x) { return !favIds[x.id]; })).slice(0, 16);
+      var all = withFeatured(S.fmFav.concat(list.filter(function (x) { return !favIds[x.id]; })), function (f) { return !favIds[f.id]; }).slice(0, 16);
       fe.innerHTML = all.length ? stationCards(all, true) : '';
       if (!all.length) fe.closest('.shelf').style.display = 'none';
-    }).catch(function () { if (!document.body.contains(fe)) return; if (S.fmFav.length) fe.innerHTML = stationCards(S.fmFav, true); else fe.closest('.shelf').style.display = 'none'; });
+    }).catch(function () { if (!document.body.contains(fe)) return; var favIds = {}; S.fmFav.forEach(function (x) { favIds[x.id] = 1; }); fe.innerHTML = stationCards(withFeatured(S.fmFav, function (f) { return !favIds[f.id]; }), true); });
     var el = $('#iaHome'); if (!el) return;
     iaSearch('', 'netlabels').then(function (docs) { if (!document.body.contains(el)) return; el.innerHTML = docs.slice(0, 14).map(iaCard).join('') || '<p class="note">No results.</p>'; })
       .catch(function () { if (document.body.contains(el)) el.closest('.shelf').style.display = 'none'; });
@@ -1772,8 +1805,10 @@ var AFTER = {
   },
   search: function (q) {
     var fe = $('#fmSearchRes');
-    if (fe) rbStations({ name: q }).then(function (list) {
+    if (fe) rbStations({ name: q }).catch(function () { return []; }).then(function (list) {
       if (!document.body.contains(fe)) return;
+      var ql = q.toLowerCase();
+      list = withFeatured(list, function (f) { return f.find.test(q) || (f.title + ' ' + f.tags + ' ' + f.artist).toLowerCase().indexOf(ql) >= 0; });
       if (list.length) fe.innerHTML = stationCards(list.slice(0, 16), true); else fe.closest('.shelf').style.display = 'none';
     }).catch(function () { if (document.body.contains(fe)) fe.closest('.shelf').style.display = 'none'; });
     var el = $('#iaSearchRes'); if (!el) return;
