@@ -765,11 +765,25 @@ function rbLanguage(lang, cc) {
 var FEATURED = [
   { id: 'fm:featured-radio-choklate', src: 'radio', featured: true, title: 'Radio Choklate 104 FM', artist: 'Bhubaneswar, Odisha, India', album: 'Live radio',
     url: '', art: '', tags: 'odia,music,bollywood,bhubaneswar', cc: 'IN', lang: 'odia', codec: '', bitrate: 0, home: 'http://www.radiochoklateonline.com/', dur: 0,
-    find: /choklate|chocolate\s*104/i,
+    find: /choklate(?!.*bhakti)|chocolate\s*104/i, search: 'choklate',
     // stream addresses published by the station (radiochoklateonline.com "live url") and a directory listing for Bhubaneswar
     known: ['https://stream.zeno.fm/cuxmkpgdceruv', 'https://stream.zeno.fm/9qt2b4ndceruv'],
-    fallback: ['https://radio.garden/api/ara/content/listen/gzyFUkBQ/channel.mp3'] }
+    fallback: ['https://radio.garden/api/ara/content/listen/gzyFUkBQ/channel.mp3'] },
+  // Odia devotional
+  { id: 'fm:featured-radio-bhakti', src: 'radio', featured: true, devotional: true, title: 'Radio Bhakti (Radio Choklate)', artist: 'Odisha, India', album: 'Live radio',
+    url: '', art: '', tags: 'devotional,bhakti,odia', cc: 'IN', lang: 'odia', codec: '', bitrate: 0, home: 'https://radiochoklateonline.com/radio-bhakti/', dur: 0,
+    find: /radio\s*bhakti|choklate.*bhakti/i, search: 'bhakti', known: ['https://stream.zeno.fm/knkv5z8m4gruv'], fallback: [] },
+  { id: 'fm:featured-odia-bhakti', src: 'radio', featured: true, devotional: true, title: 'Odia Bhakti', artist: 'Odisha, India', album: 'Live radio',
+    url: '', art: '', tags: 'devotional,bhajan,odia', cc: 'IN', lang: 'odia', codec: '', bitrate: 0, home: 'https://zeno.fm/radio/odia-bhakti/', dur: 0,
+    find: /odia\s*bhakti/i, search: 'odia bhakti', fallback: [] },
+  { id: 'fm:featured-jay-jagannath', src: 'radio', featured: true, devotional: true, title: 'Jay Jagannath', artist: 'Puri, Odisha, India', album: 'Live radio',
+    url: '', art: '', tags: 'devotional,jagannath,bhajan,odia', cc: 'IN', lang: 'odia', codec: '', bitrate: 0, home: 'https://zeno.fm/radio/jay-jagannath/', dur: 0,
+    find: /jagannath/i, search: 'jagannath', fallback: [] },
+  { id: 'fm:featured-bhajana-sandhya', src: 'radio', featured: true, devotional: true, title: 'Bhajana Sandhya', artist: 'Odisha, India', album: 'Live radio',
+    url: '', art: '', tags: 'devotional,bhajan,odia', cc: 'IN', lang: 'odia', codec: '', bitrate: 0, home: '', dur: 0,
+    find: /bhajana?\s*sandhya/i, search: 'bhajana sandhya', fallback: [] }
 ];
+var DEVOTIONAL_RE = /devot|bhakt|bhaj|jagann|spiritual|relig|kirtan|mantra|temple|god/i;
 FEATURED.forEach(function (f) { FM[f.id] = f; });
 ['fmFav', 'fmRecent'].forEach(function (k) {
   S[k] = S[k].map(function (x) { return x && FM[x.id] && FM[x.id].featured ? FM[x.id] : x; }).filter(function (x) { return x && x.title; });
@@ -780,7 +794,7 @@ function withFeatured(list, test) {
   return feat.concat(list.filter(function (x) { return !isFeaturedDup(x) && feat.indexOf(x) < 0; }));
 }
 function resolveFeatured(t) {
-  return rbStations({ name: 'choklate' }).catch(function () { return []; }).then(function (list) {
+  return rbStations({ name: t.search }).catch(function () { return []; }).then(function (list) {
     var hits = list.filter(function (x) { return t.find.test(x.title) && !x.featured; });
     hits.sort(function (a, b) { return (/bhubaneswar|odisha|104/i.test(b.title + b.artist) - /bhubaneswar|odisha|104/i.test(a.title + a.artist)) || (a.upgraded - b.upgraded); });
     if (hits[0]) { if (!t.art && hits[0].art) t.art = hits[0].art; if (hits[0].codec) { t.codec = hits[0].codec; t.bitrate = hits[0].bitrate; } }
@@ -788,13 +802,24 @@ function resolveFeatured(t) {
     return urls.filter(function (u) { if (seen[u]) return false; seen[u] = 1; return true; });
   });
 }
+function odiaDevotional() {
+  var odia = rbLanguage('odia', 'IN').catch(function () { return []; }).then(function (l) { return l.filter(function (x) { return DEVOTIONAL_RE.test(x.title + ' ' + x.tags); }); });
+  var named = ['jagannath', 'odia bhakti', 'odia bhajan', 'bhajana'].map(function (n) { return rbStations({ name: n }).catch(function () { return []; }); });
+  return Promise.all([odia].concat(named)).then(function (ls) {
+    var seen = {}, out = [];
+    ls.forEach(function (l) { l.forEach(function (x) { if (!seen[x.id] && DEVOTIONAL_RE.test(x.title + ' ' + x.tags) && (/odia|oriya|odisha|orissa|jagannath|puri/i.test(x.title + ' ' + x.tags + ' ' + x.artist + ' ' + x.lang))) { seen[x.id] = 1; out.push(x); } }); });
+    return out;
+  });
+}
 function runFM() {
   var el = $('#fmRes'); if (!el) return;
   el.innerHTML = '<div class="spinner"></div>';
-  var pr = !fmState.q && fmState.f.indexOf('lang:') === 0 ? rbLanguage(fmState.f.slice(5), fmState.cc) : rbStations(fmParams());
+  var pr = fmState.f === 'odia-dev' && !fmState.q ? odiaDevotional()
+    : !fmState.q && fmState.f.indexOf('lang:') === 0 ? rbLanguage(fmState.f.slice(5), fmState.cc) : rbStations(fmParams());
   pr.then(function (list) {
     if (!document.body.contains(el)) return;
-    if (!fmState.q && fmState.cc === 'IN' && (fmState.f === 'top' || fmState.f === 'lang:Odia')) list = withFeatured(list);
+    if (fmState.f === 'odia-dev' && !fmState.q) list = withFeatured(list, function (f) { return f.devotional; });
+    else if (!fmState.q && fmState.cc === 'IN' && (fmState.f === 'top' || fmState.f === 'lang:Odia')) list = withFeatured(list);
     else list = list.filter(function (x) { return !isFeaturedDup(x); });
     el.innerHTML = list.length ? stationCards(list, false) : '<div class="empty"><b>No stations found</b>' + (fmState.q ? 'Try a different name.' : 'Try another language or category.') + '</div>';
   }).catch(function () { if (document.body.contains(el)) fmFail(el); });
@@ -1750,7 +1775,7 @@ var VIEWS = {
     var h = '<div class="fm-hero"><h1 class="page-title">Radio</h1><span class="src-badge live">LIVE</span></div>';
     h += '<form class="ia-search" id="fmForm"><label class="search"><svg class="ic sm"><use href="#i-search"/></svg><input id="fmQ" type="search" placeholder="Find a station, e.g. Vividh Bharati, Mirchi, BBC" value="' + esc(fmState.q) + '"></label><button class="btn primary" type="submit">Search</button></form>';
     var featNew = FEATURED.filter(function (f) { return !isLiked(f.id); });
-    if (featNew.length) h += shelf('Featured stations', stationCards(featNew, true), { kicker: 'Odisha' });
+    if (featNew.length) h += shelf('Featured stations', stationCards(featNew, true), { kicker: 'Odisha · music & devotional' });
     if (S.fmFav.length) h += shelf('Your stations', stationCards(S.fmFav, true));
     if (S.fmRecent.length) h += shelf('Recently played', stationCards(S.fmRecent, true));
     if (fmState.q) {
@@ -1758,7 +1783,7 @@ var VIEWS = {
     } else {
       h += '<div class="shelf-head" style="margin-top:8px"><div class="grow"><h2>Browse stations</h2></div></div>';
       h += '<div class="chips scroll tight">' + FM_COUNTRIES.map(function (c) { return '<button class="chip' + (fmState.cc === c[0] ? ' on' : '') + '" data-fmcc="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>';
-      var fl = [['top', 'Popular']].concat((FM_LANGS[fmState.cc] || []).map(function (l) { return ['lang:' + l, l]; }), FM_TAGS.map(function (t) { return ['tag:' + t[0], t[1]]; }));
+      var fl = [['top', 'Popular']].concat(fmState.cc === 'IN' ? [['odia-dev', 'Odia devotional']] : [],(FM_LANGS[fmState.cc] || []).map(function (l) { return ['lang:' + l, l]; }), FM_TAGS.map(function (t) { return ['tag:' + t[0], t[1]]; }));
       h += '<div class="chips scroll">' + fl.map(function (f) { return '<button class="chip' + (fmState.f === f[0] ? ' on' : '') + '" data-fmf="' + esc(f[0]) + '">' + esc(f[1]) + '</button>'; }).join('') + '</div>';
     }
     h += '<div id="fmRes"><div class="spinner"></div></div>';
