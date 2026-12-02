@@ -1,12 +1,12 @@
 {
-  "versionCode": 11,
-  "versionName": "1.0.11",
+  "versionCode": 14,
+  "versionName": "1.0.14",
   "apk": "Dhun.apk",
-  "date": "2026-11-30",
+  "date": "2026-12-02",
   "notes": [
+    "add Radio Choklate 104 FM Bhubaneswar",
     "volume bar on every screen size",
     "in-app updates and a Settings page",
-    "record live radio",
-    "find Odia and other Indian stations reliably"
+    "record live radio"
   ]
 }
