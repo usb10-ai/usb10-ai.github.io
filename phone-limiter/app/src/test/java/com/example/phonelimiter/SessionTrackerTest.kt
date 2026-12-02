@@ -70,4 +70,11 @@ class SessionTrackerTest {
         assertFalse(Restriction.shouldBlock("com.example.phonelimiter", "com.whatsapp", null, "com.example.phonelimiter"))
         assertFalse(Restriction.shouldBlock("com.android.systemui", "com.whatsapp", null, "x"))
     }
+
+    @Test fun timeInOwnAppIsNotCounted() {
+        val t = tracker(); t.onScreenOn(0)
+        t.exclude(5 * min)                 // 5 minutes spent in Phone Limiter
+        assertFalse(t.shouldNudge(20 * min))
+        assertTrue(t.shouldNudge(25 * min))
+    }
 }

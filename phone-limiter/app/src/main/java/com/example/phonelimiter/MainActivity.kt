@@ -19,7 +19,7 @@ class MainActivity : Activity() {
         override fun run() { summaryHook?.invoke(); ui.postDelayed(this, 60_000L) }
     }
     private var habitsHook: (() -> Unit)? = null
-    override fun onResume() { super.onResume(); refreshAllowedHook?.invoke(); syncSteps(); ui.postDelayed(periodic, 60_000L) }
+    override fun onResume() { super.onResume(); Japa.ownScreensOpen++; refreshAllowedHook?.invoke(); syncSteps(); ui.postDelayed(periodic, 60_000L) }
     /** Pull today's steps from Samsung Health (via Health Connect), then auto-tick step habits. */
     private fun syncSteps() {
         if (!Steps.hasStepHabit(this)) return
@@ -61,7 +61,7 @@ class MainActivity : Activity() {
             .setNegativeButton("Cancel", null).show()
     }
 
-    override fun onPause() { ui.removeCallbacks(periodic); UsageService.refresh(this); super.onPause() }
+    override fun onPause() { Japa.ownScreensOpen = (Japa.ownScreensOpen - 1).coerceAtLeast(0); ui.removeCallbacks(periodic); UsageService.refresh(this); super.onPause() }
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)

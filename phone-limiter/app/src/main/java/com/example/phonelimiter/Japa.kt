@@ -10,6 +10,10 @@ object Japa {
     /** True while the counter screen is open, so break reminders leave you alone. */
     @Volatile var counting = false
 
+    /** How many Phone Limiter screens are open right now (its own use doesn't count). */
+    @Volatile var ownScreensOpen = 0
+    val ownAppInUse get() = ownScreensOpen > 0
+
     /** "16 MM" / "16 mahamantra" / "16 japa" -> 16 rounds; null if the habit isn't a japa habit. */
     fun goalOf(habitName: String): Int? =
         Regex("""(\d+)\s*(mm|mahamantra|japa)\b""", RegexOption.IGNORE_CASE).find(habitName)

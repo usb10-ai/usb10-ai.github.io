@@ -17,6 +17,7 @@ class UsageService : Service() {
     private val detector by lazy { ForegroundDetector(this) }
     private var overlayIsRestriction = false
     private var lastAccrue = 0L
+    private var lastTick = 0L
 
     /** Adds screen-on time since the last call to today's total. */
     private fun accrue() {
@@ -27,8 +28,14 @@ class UsageService : Service() {
     private val tick = object : Runnable {
         override fun run() {
             accrue(); ensureStepListener()
-            // Chanting on the counter screen is a break from the phone: no prompts, fresh session after.
-            if (Japa.counting) tracker.restart(now()) else { check(); enforce() }
+            val t = now(); val dt = if (lastTick > 0) (t - lastTick).coerceIn(0L, 10_000L) else 0L; lastTick = t
+            when {
+                // Chanting on the counter screen is a break from the phone: fresh session after.
+                Japa.counting -> tracker.restart(t)
+                // Time in Phone Limiter itself doesn't count, and it never prompts or blocks itself.
+                Japa.ownAppInUse -> tracker.exclude(dt)
+                else -> { check(); enforce() }
+            }
             if (++ticks % 10 == 0) updateStatus()
             // every ~5 minutes of screen-on time, line steps up with Samsung Health
             if (ticks % 100 == 0 && Steps.hasStepHabit(this@UsageService)) syncHealth()
@@ -39,7 +46,7 @@ class UsageService : Service() {
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             when (i.action) {
-                Intent.ACTION_SCREEN_ON -> { lastAccrue = now(); tracker.onScreenOn(now()); updateStatus(); startTicking(); handler.postDelayed({ check() }, 1_500L) }
+                Intent.ACTION_SCREEN_ON -> { lastAccrue = now(); lastTick = now(); tracker.onScreenOn(now()); updateStatus(); startTicking(); handler.postDelayed({ check() }, 1_500L) }
                 Intent.ACTION_SCREEN_OFF -> { accrue(); lastAccrue = 0L; tracker.onScreenOff(now()); handler.removeCallbacks(tick) }
             }
         }
@@ -129,6 +136,7 @@ class UsageService : Service() {
     private fun startTicking() { handler.removeCallbacks(tick); handler.postDelayed(tick, 3_000L) }
 
     private fun check() {
+        if (Japa.ownAppInUse || Japa.counting) return
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         if (Prefs.nightOn(this) &&
             tracker.shouldNightNudge(now(), hour, Prefs.nightStart(this), Prefs.nightEnd(this))) {

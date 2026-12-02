@@ -151,6 +151,6 @@ class CounterActivity : Activity() {
         return super.onKeyDown(keyCode, event)
     }
 
-    override fun onResume() { super.onResume(); Japa.counting = true }
-    override fun onPause() { Japa.counting = false; UsageService.refresh(this); super.onPause() }
+    override fun onResume() { super.onResume(); Japa.counting = true; Japa.ownScreensOpen++ }
+    override fun onPause() { Japa.counting = false; Japa.ownScreensOpen = (Japa.ownScreensOpen - 1).coerceAtLeast(0); UsageService.refresh(this); super.onPause() }
 }

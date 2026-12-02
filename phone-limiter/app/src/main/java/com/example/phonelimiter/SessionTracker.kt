@@ -21,6 +21,9 @@ class SessionTracker(var limitMs: Long, var breakMs: Long, var nagIntervalMs: Lo
         lastNightNudge = null // at night, every unlock gets a prompt
     }
 
+    /** Don't count [ms] of the current session (time spent in Phone Limiter itself). */
+    fun exclude(ms: Long) { sessionStart = sessionStart?.plus(ms) }
+
     /** Start a fresh continuous-use session now (e.g. while chanting). */
     fun restart(now: Long) { sessionStart = now; screenOffAt = null; lastNudge = null; snoozeUntil = 0L }
 
