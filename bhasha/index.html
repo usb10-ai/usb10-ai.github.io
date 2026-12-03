@@ -354,6 +354,9 @@ main.has-nav{padding-bottom:96px}
 .bdg{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:6px 10px;font-size:1.6rem;display:flex;flex-direction:column;align-items:center;min-width:76px}
 .bdg small{font-size:.68rem;font-weight:800;color:var(--ink-soft)}
 .bdg.on{border-color:var(--ok);background:var(--ok-soft)}
+.unitbadge{position:relative;width:150px;height:150px;margin:0 auto;border-radius:40px;background:var(--c);display:grid;place-items:center;box-shadow:0 8px 0 color-mix(in srgb,var(--c) 65%,#000);animation:hop 1.2s ease-in-out infinite}
+.unitbadge span{font-size:5rem;line-height:1}
+.unitbadge b{position:absolute;right:-14px;bottom:-14px;font-size:3rem;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:.9rem;z-index:20;max-width:calc(100% - 32px)}
 </style>
 </head>
@@ -488,6 +491,12 @@ const SFX = {
   complete: () => { [523, 659, 784].forEach((f, i) => tone(f, i * .12, .22, { type: "triangle", vol: .2 })); tone(1047, .38, .6, { vol: .22 }); tone(1319, .38, .6, { vol: .12 }); tone(1568, .38, .6, { vol: .08 }); },
   fail: () => [392, 330, 262].forEach((f, i) => tone(f, i * .18, .3, { type: "triangle", vol: .16 })),
   sparkle: () => [1319, 1568, 1976, 2637, 3136].forEach((f, i) => tone(f, i * .05, .18, { vol: .09 })),
+  unit: () => {
+    for (let i = 0; i < 8; i++) tone(110 + i * 6, i * .045, .05, { type: "square", vol: .035 });
+    [[523, .4], [659, .52], [784, .64], [1047, .76], [784, .92], [1047, 1.04]].forEach(([f, t]) => tone(f, t, .16, { type: "triangle", vol: .2 }));
+    [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 1.22, 1.3, { type: i ? "sine" : "triangle", vol: i ? .09 : .18 }));
+    tone(523, 1.22, 1.3, { type: "triangle", vol: .12 });
+  },
   milestone: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .1, .3, { type: "triangle", vol: .18 })); [1047, 1319, 1568].forEach(f => tone(f, .45, .9, { vol: .1 })); }
 };
 function sfx(name) { if (!S.sound) return; try { SFX[name](); } catch (e) {} }
@@ -1073,6 +1082,7 @@ function finish(passed) {
       <div style="display:grid;gap:12px;margin-top:10px"><button class="btn" data-retry>Try again</button><button class="btn ghost" data-back>Continue</button></div></div></div>`;
     return;
   }
+  const unitDoneNow = m.kind === "lesson" && m.l === lessonCount(course().units[m.u]) - 1 && !(P().unitsDone || {})[course().units[m.u].id];
   const base = m.kind === "letters" ? 5 : 10, perfect = R.mistakes === 0 ? 5 : 0, comboBonus = Math.min(5, Math.floor(R.best / 5));
   const xp = base + perfect + comboBonus;
   if (m.kind === "lesson") { const u = course().units[m.u]; P().done[u.id] = Math.max(unitDone(u), m.l + 1); }
@@ -1087,9 +1097,9 @@ function finish(passed) {
   const ml = crossed(LESSON_MILESTONES, st.lessons - 1, st.lessons); if (ml && ml > 1) R.after.push(() => showMilestone(ml, `lessons completed in ${course().name}!`));
   if (R.piece && R.piece % PIECES === 0) { const ev = eventNow(), r = ev.rewards[R.piece / PIECES - 1]; R.after.push(() => showBadge(r, ev)); }
   if (R.streakUp) R.after.push(showStreak);
+  if (unitDoneNow) R.after.unshift(() => showUnitDone(m.u));
   setTimeout(() => sfx("complete"), 150);
   const speedy = secs / Math.max(1, R.total) <= 7;
-  const unitDoneNow = m.kind === "lesson" && m.l === lessonCount(course().units[m.u]) - 1;
   const [head, cls, sub] =
     R.best >= 10 ? ["Look at that combo!", "", `${R.best} right answers in a row? Keep it up!`] :
     perfect ? ["Perfect lesson!", "gold", "Not a single mistake. Amazing!"] :
@@ -1109,6 +1119,22 @@ function finish(passed) {
     ${R.piece ? `<p class="piece-note">🧩 +1 puzzle piece for ${esc(eventNow().name)} <b>(${eventNow().today}/${DAILY_PIECES} today)</b></p>` : ""}
     <div style="display:grid;gap:12px;margin-top:14px"><button class="btn sky" data-claim>Claim XP</button></div></div></div>`;
   countUp($("#xpv"), xp);
+}
+function showUnitDone(ui) {
+  view = "result"; sfx("unit");
+  const u = course().units[ui], color = UNIT_COLORS[ui % UNIT_COLORS.length], next = course().units[ui + 1];
+  P().unitsDone = P().unitsDone || {}; P().unitsDone[u.id] = today(); save();
+  const nDone = Object.keys(P().unitsDone).length;
+  app.innerHTML = `<div class="wrap"><div class="celebrate">${confetti(48)}
+    <div class="unitbadge" style="--c:${color}"><span>${u.icon}</span><b>🏆</b></div>
+    <h1 class="gold">Unit ${ui + 1} complete!</h1>
+    <p>You finished <b>${esc(u.title)}</b> and learned ${u.items.length} words and ${(u.sentences || []).length} phrases.</p>
+    <div class="cstats" style="grid-template-columns:1fr 1fr">
+      <div class="cstat" style="--c:${color}"><div class="k">Units done</div><div class="v">${nDone} / ${course().units.length}</div></div>
+      <div class="cstat" style="--c:var(--gold)"><div class="k">Reward</div><div class="v">🎁 Chest</div></div>
+    </div>
+    <p style="font-size:.95rem">${next ? `A treasure chest is waiting on the path, and <b>${esc(next.title)}</b> is unlocked.` : `That was the last unit in ${esc(course().name)}. Amazing work!`}</p>
+    <div style="display:grid;gap:12px;margin-top:14px"><button class="btn gold" data-next>Continue</button></div></div></div>`;
 }
 function showMilestone(n, label) {
   view = "result"; sfx("milestone");
