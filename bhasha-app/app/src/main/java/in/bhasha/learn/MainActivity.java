@@ -8,6 +8,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.net.Uri;
@@ -19,13 +20,17 @@ import android.speech.tts.Voice;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import org.json.JSONObject;
 
+import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
+import java.io.InputStreamReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -46,6 +51,9 @@ import java.util.Set;
 public class MainActivity extends Activity {
     private static final String SITE = "https://usb10-ai.github.io/bhasha/";
     private static final String ACTION_INSTALL_STATUS = "in.bhasha.learn.INSTALL_STATUS";
+    private static final String ASSET_WWW = "file:///android_asset/www/";
+    /* Files that make up the web app; a "quick update" replaces these without reinstalling the APK. */
+    private static final String[] WEB_FILES = { "index.html", "courses.js", "stories.js" };
 
     private WebView web;
     private TextToSpeech tts;
@@ -53,6 +61,7 @@ public class MainActivity extends Activity {
     private volatile boolean downloading = false;
     private boolean checkedOnLaunch = false;
     private File pendingApk; // downloaded, waiting for "install unknown apps" permission
+    private volatile boolean hotDownloading = false;
 
     private final BroadcastReceiver installStatus = new BroadcastReceiver() {
         @Override
@@ -97,6 +106,21 @@ public class MainActivity extends Activity {
                 if (url.startsWith("file:///android_asset/")) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) { }
                 return true;
+            }
+
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest req) {
+                String u = req.getUrl().toString();
+                if (!u.startsWith(ASSET_WWW)) return null;
+                String name = u.substring(ASSET_WWW.length());
+                int q = name.indexOf('?');
+                if (q >= 0) name = name.substring(0, q);
+                File f = hotFile(name);
+                if (f == null) return null;
+                try {
+                    String mime = name.endsWith(".html") ? "text/html" : name.endsWith(".js") ? "application/javascript" : "text/plain";
+                    return new WebResourceResponse(mime, "UTF-8", new FileInputStream(f));
+                } catch (Exception e) { return null; }
             }
 
             @Override
@@ -191,6 +215,72 @@ public class MainActivity extends Activity {
         catch (Exception e) { return "?"; }
     }
 
+    /* ---------- Quick updates: new web files without reinstalling ---------- */
+    private SharedPreferences prefs() { return getSharedPreferences("bhasha", MODE_PRIVATE); }
+    private File hotDir() { return new File(getFilesDir(), "www"); }
+    /** Version code of the downloaded web files, if they are newer than the installed APK; else 0. */
+    private long hotCode() {
+        long c = prefs().getLong("webCode", 0);
+        return c > installedCode() ? c : 0;
+    }
+    private File hotFile(String name) {
+        if (hotCode() == 0) return null;
+        for (String w : WEB_FILES) if (w.equals(name)) { File f = new File(hotDir(), name); return f.exists() ? f : null; }
+        return null;
+    }
+    /** Fingerprint of the native (Java) part this APK was built with; written into the assets by the build. */
+    private String nativeId() {
+        try {
+            BufferedReader r = new BufferedReader(new InputStreamReader(getAssets().open("www/native.txt")));
+            String line = r.readLine();
+            r.close();
+            return line == null ? "" : line.trim();
+        } catch (Exception e) { return ""; }
+    }
+    /** Download the new web files into a temporary folder, then swap them in. */
+    private void downloadHot(final JSONObject v) {
+        if (hotDownloading) return;
+        hotDownloading = true;
+        new Thread(new Runnable() {
+            public void run() {
+                File tmp = new File(getFilesDir(), "www-new");
+                try {
+                    deleteDir(tmp);
+                    tmp.mkdirs();
+                    for (String name : WEB_FILES) {
+                        HttpURLConnection c = open(SITE + name + "?t=" + System.currentTimeMillis());
+                        if (c.getResponseCode() != 200) throw new Exception(name + ": server replied " + c.getResponseCode());
+                        InputStream in = c.getInputStream();
+                        OutputStream os = new FileOutputStream(new File(tmp, name));
+                        byte[] b = new byte[65536];
+                        int n;
+                        long total = 0;
+                        while ((n = in.read(b)) > 0) { os.write(b, 0, n); total += n; }
+                        os.close();
+                        in.close();
+                        if (total < 100) throw new Exception(name + " looks empty");
+                    }
+                    File dir = hotDir();
+                    deleteDir(dir);
+                    if (!tmp.renameTo(dir)) throw new Exception("could not save the update");
+                    prefs().edit().putLong("webCode", v.optLong("code", 0)).putString("webName", v.optString("name", "")).apply();
+                    jsRaw("onHotReady", v.toString());
+                } catch (Exception e) {
+                    deleteDir(tmp);
+                    js("onError", "Couldn't download the update: " + e.getMessage());
+                } finally {
+                    hotDownloading = false;
+                }
+            }
+        }).start();
+    }
+    private static void deleteDir(File d) {
+        if (d == null || !d.exists()) return;
+        File[] kids = d.listFiles();
+        if (kids != null) for (File k : kids) { if (k.isDirectory()) deleteDir(k); else k.delete(); }
+        d.delete();
+    }
+
     private static HttpURLConnection open(String url) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(15000);
@@ -214,7 +304,12 @@ public class MainActivity extends Activity {
                     while ((n = in.read(b)) > 0) buf.write(b, 0, n);
                     in.close();
                     JSONObject v = new JSONObject(buf.toString("UTF-8"));
-                    if (v.optLong("code", 0) > installedCode()) jsRaw("onAvailable", v.toString());
+                    long code = v.optLong("code", 0);
+                    long have = Math.max(installedCode(), prefs().getLong("webCode", 0));
+                    String nat = nativeId();
+                    boolean quick = !nat.isEmpty() && nat.equals(v.optString("native", ""));
+                    if (code > have && quick) { v.put("quick", true); jsRaw("onAvailable", v.toString()); downloadHot(v); }
+                    else if (code > installedCode() && !quick) { v.put("quick", false); jsRaw("onAvailable", v.toString()); }
                     else if (manual) jsRaw("onNone", "null");
                 } catch (Exception e) {
                     if (manual) js("onError", "Couldn't check for updates. Are you online?");
@@ -306,7 +401,13 @@ public class MainActivity extends Activity {
     }
 
     private class AppBridge {
-        @JavascriptInterface public String versionName() { return installedName(); }
+        @JavascriptInterface public String versionName() {
+            String w = prefs().getString("webName", "");
+            return hotCode() > 0 && !w.isEmpty() ? w : installedName();
+        }
+        @JavascriptInterface public void reload() {
+            runOnUiThread(new Runnable() { public void run() { web.clearCache(false); web.reload(); } });
+        }
         @JavascriptInterface public String versionCode() { return String.valueOf(installedCode()); }
         @JavascriptInterface public void checkUpdate() { checkForUpdate(true); }
         @JavascriptInterface public void installUpdate(String apkName) { downloadUpdate(apkName); }

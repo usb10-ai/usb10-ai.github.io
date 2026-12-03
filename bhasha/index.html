@@ -210,6 +210,8 @@ select{font:inherit;border:2px solid var(--line);border-radius:10px;padding:6px 
 .upd .t small{color:var(--ink-soft)}
 .upd .bar{width:100%;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
 .upd .bar i{display:block;height:100%;background:var(--ok);transition:width .2s}
+.upd .bar i.indet{width:35%;animation:indet 1.1s ease-in-out infinite}
+@keyframes indet{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
 .upd.err{border-color:var(--bad);background:var(--bad-soft)}
 .upd.err .t b{color:var(--bad)}
 /* Stories */
@@ -433,23 +435,33 @@ function refreshVoices() {
 }
 /* ---------- App updates (Android app only) ---------- */
 const APP = window.AndroidApp || null;
-const UPD = { info: null, pct: null, msg: "", err: false, later: false, checking: false };
+const UPD = { info: null, pct: null, msg: "", err: false, later: false, checking: false, ready: false };
 const updRender = () => { if (view === "home") render(); };
 window.bhashaUpdate = {
-  onAvailable(info) { UPD.info = info; UPD.checking = false; UPD.msg = ""; UPD.err = false; updRender(); },
+  onAvailable(info) { UPD.info = info; UPD.checking = false; UPD.msg = ""; UPD.err = false; UPD.ready = false; updRender(); },
+  // quick update downloaded: new lessons/screens apply with a refresh, no reinstall
+  onHotReady(info) { UPD.info = info; UPD.ready = true; UPD.err = false; UPD.msg = ""; if (view === "home") render(); else toast("✨ Version " + (info.name || "") + " is ready — refresh from the Learn screen"); },
   onNone() { UPD.checking = false; UPD.err = false; UPD.msg = "✓ You have the latest version."; updRender(); },
   onProgress(p) { UPD.pct = p; UPD.err = false; UPD.msg = ""; updRender(); },
   onStatus(m) { UPD.msg = m; UPD.err = false; updRender(); },
   onError(m) { UPD.checking = false; UPD.pct = null; UPD.msg = m; UPD.err = true; updRender(); }
 };
 function updateBanner() {
-  if (!APP || !UPD.info || (UPD.later && UPD.pct == null)) return "";
+  if (!APP || !UPD.info || (UPD.later && UPD.pct == null && !UPD.ready)) return "";
+  const notes = esc(UPD.info.notes || "New lessons and improvements.");
+  if (UPD.info.quick) {
+    if (UPD.err) return `<div class="upd err"><div class="t"><b>Update didn't finish</b><small>${esc(UPD.msg)}</small></div><button class="btn ok" data-act="updCheck" style="padding:10px 16px">Try again</button></div>`;
+    if (!UPD.ready) return `<div class="upd"><div class="t"><b>⬇ Getting version ${esc(UPD.info.name || "")}…</b><small>${notes}</small></div><div class="bar"><i class="indet"></i></div></div>`;
+    return `<div class="upd"><div class="t"><b>✨ Version ${esc(UPD.info.name || "")} is ready</b><small>${notes}</small></div>
+      <button class="btn ok" data-act="hotReload" style="padding:10px 16px">Refresh now</button>
+      <button class="btn ghost" data-act="updLater" style="padding:10px 14px">Later</button></div>`;
+  }
   const busy = UPD.pct != null && !UPD.err;
   return `<div class="upd ${UPD.err ? "err" : ""}"><div class="t">
       <b>${UPD.err ? "Update didn't finish" : busy ? (UPD.pct >= 100 || UPD.pct < 0 ? "Downloading update…" : `Downloading update… ${UPD.pct}%`) : `🎉 New version ${esc(UPD.info.name || "")} is ready`}</b>
       <small>${esc(UPD.err || UPD.msg ? UPD.msg : UPD.info.notes || "New lessons and improvements.")}</small></div>
     ${busy ? `<div class="bar"><i style="width:${Math.max(3, UPD.pct)}%"></i></div>` :
-      `<button class="btn ok" data-act="updNow" style="padding:10px 16px">${UPD.err ? "Try again" : "Update now"}</button>
+      `<button class="btn ok" data-act="updNow" style="padding:10px 16px">${UPD.err ? "Try again" : "Install update"}</button>
        ${UPD.err ? "" : `<button class="btn ghost" data-act="updLater" style="padding:10px 14px">Later</button>`}`}
   </div>`;
 }
@@ -699,7 +711,7 @@ function topBar() {
     ${c ? `<button class="langbtn" data-act="pick" title="Change language"><span class="${S.lang}" lang="${S.lang}">${esc(c.native)}</span></button>` : ""}
     <span class="stat fire" title="Day streak">🔥 ${liveStreak()}</span>
     ${c ? `<span class="stat xp" title="Total XP">⚡ ${P().xp}</span>` : ""}
-    ${APP && UPD.info && UPD.pct == null ? `<button class="btn ok" data-act="updNow" style="padding:6px 10px;font-size:.72rem;box-shadow:0 3px 0 var(--ok-dark)" title="Install version ${esc(UPD.info.name || "")}">⬆ Update</button>` : ""}
+    ${APP && UPD.info && (UPD.info.quick ? UPD.ready : UPD.pct == null) ? `<button class="btn ok" data-act="${UPD.info.quick ? "hotReload" : "updNow"}" style="padding:6px 10px;font-size:.72rem;box-shadow:0 3px 0 var(--ok-dark)" title="Version ${esc(UPD.info.name || "")}">⬆ Update</button>` : ""}
   </div></header>`;
 }
 
@@ -887,8 +899,8 @@ function renderHome() {
       <div class="row"><span><b>Show transliteration</b><br><small style="color:var(--ink-soft)">Roman letters under ${esc(c.name)} words</small></span><input type="checkbox" data-set="translit" ${S.translit?"checked":""} style="width:22px;height:22px"></div>
       <div class="row"><span><b>Sound effects</b></span><input type="checkbox" data-set="sound" ${S.sound?"checked":""} style="width:22px;height:22px"></div>
       <div class="row"><span><b>Voice for ${esc(c.name)}</b><br><small style="color:var(--ink-soft)">${canSpeak(S.lang) ? esc(voices[S.lang].name) : "None found on this device — listening drills are skipped"}</small></span>${IN_APP && !canSpeak(S.lang) ? `<button class="btn ghost" data-act="ttsSettings" style="padding:8px 14px;font-size:.8rem">Get voice</button>` : ""}</div>
-      ${APP ? `<div class="row"><span><b>App version ${esc(APP.versionName())}</b><br><small style="color:var(--ink-soft)">${UPD.info && UPD.pct == null ? "Version " + esc(UPD.info.name) + " is available" : UPD.checking ? "Checking…" : esc(UPD.msg)}</small></span>
-        ${UPD.info && UPD.pct == null ? `<button class="btn ok" data-act="updNow" style="padding:8px 14px;font-size:.8rem">Update now</button>` : `<button class="btn ghost" data-act="updCheck" style="padding:8px 14px;font-size:.8rem">Check for updates</button>`}</div>` : ""}
+      ${APP ? `<div class="row"><span><b>App version ${esc(APP.versionName())}</b><br><small style="color:var(--ink-soft)">${UPD.info && UPD.info.quick ? (UPD.ready ? "Version " + esc(UPD.info.name) + " is ready to use" : "Downloading version " + esc(UPD.info.name) + "…") : UPD.info && UPD.pct == null ? "Version " + esc(UPD.info.name) + " is available" : UPD.checking ? "Checking…" : esc(UPD.msg)}</small></span>
+        ${UPD.info && UPD.info.quick && UPD.ready ? `<button class="btn ok" data-act="hotReload" style="padding:8px 14px;font-size:.8rem">Refresh now</button>` : UPD.info && !UPD.info.quick && UPD.pct == null ? `<button class="btn ok" data-act="updNow" style="padding:8px 14px;font-size:.8rem">Install update</button>` : `<button class="btn ghost" data-act="updCheck" style="padding:8px 14px;font-size:.8rem">Check for updates</button>`}</div>` : ""}
       <div class="row"><span><b>Reset ${esc(c.name)} progress</b></span><button class="btn bad" data-act="reset" style="padding:8px 14px;font-size:.8rem">Reset</button></div>
     </div>`;
   }
@@ -920,6 +932,7 @@ app.addEventListener("click", e => {
   else if (act === "home") { view = S.lang ? "home" : "pick"; render(); }
   else if (act === "practice") { const ex = buildPractice(); if (!ex) toast("Finish your first lesson to unlock practice."); else startLesson(ex, { kind: "practice" }); }
   else if (act === "updNow") { UPD.later = false; UPD.err = false; UPD.msg = ""; UPD.pct = 0; render(); try { APP.installUpdate((UPD.info && UPD.info.apk) || "Bhasha.apk"); } catch (e) {} }
+  else if (act === "hotReload") { sfx("sparkle"); try { APP.reload(); } catch (e) { location.reload(); } }
   else if (act === "updLater") { UPD.later = true; render(); }
   else if (act === "updCheck") { UPD.checking = true; UPD.msg = ""; UPD.err = false; render(); try { APP.checkUpdate(); } catch (e) {} }
   else if (act === "ttsSettings") { try { NATIVE.openSettings(); } catch (e) {} }

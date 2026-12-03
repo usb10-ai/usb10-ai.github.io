@@ -22,6 +22,13 @@ jobs:
         with: { gradle-version: "8.7" }
       - name: Bundle the web app into assets
         run: mkdir -p app/src/main/assets/www && cp ../bhasha/index.html ../bhasha/courses.js ../bhasha/stories.js app/src/main/assets/www/
+      - name: Fingerprint the native (Java/Android) part
+        # Same fingerprint as the installed app = only web files changed, so the app can update itself
+        # in place (quick update). A different fingerprint means a full APK install is needed.
+        run: |
+          find app/src/main app/build.gradle.kts build.gradle.kts settings.gradle.kts -type f -not -path '*/assets/*' | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -c1-16 > native.id
+          cp native.id app/src/main/assets/www/native.txt
+          echo "native fingerprint: $(cat native.id)"
       - run: gradle assembleDebug
       - run: cp app/build/outputs/apk/debug/app-debug.apk Bhasha.apk
       - uses: actions/upload-artifact@v4
@@ -37,7 +44,8 @@ jobs:
           notes = subprocess.check_output(["git", "log", "-1", "--format=%s"]).decode().strip()
           notes = re.sub(r"^Bhasha( app| APK)?:\s*", "", notes, flags=re.I)
           notes = notes[:1].upper() + notes[1:]
-          json.dump({"code": n, "name": f"1.0.{n}", "notes": notes, "apk": "Bhasha.apk"},
+          native = open("native.id").read().strip()
+          json.dump({"code": n, "name": f"1.0.{n}", "notes": notes, "apk": "Bhasha.apk", "native": native},
                     open("../bhasha/version.json", "w"), ensure_ascii=False)
           PYEOF
           cd ..
