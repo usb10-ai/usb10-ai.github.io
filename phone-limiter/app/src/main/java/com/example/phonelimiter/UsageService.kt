@@ -138,6 +138,9 @@ class UsageService : Service() {
 
     private fun check() {
         if (Japa.ownAppInUse || Japa.counting || Prefs.isPaused(this)) return
+        // With "allow only one app" set, the restriction screen takes over: it leaves the
+        // allowed app usable and offers an "Open <app>" button, so no general break prompt.
+        if (restrictionActive()) return
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         if (Prefs.nightOn(this) &&
             tracker.shouldNightNudge(now(), hour, Prefs.nightStart(this), Prefs.nightEnd(this))) {
@@ -170,6 +173,9 @@ class UsageService : Service() {
         overlay = null; overlayIsRestriction = false
     }
 
+    private fun restrictionActive() = Prefs.allowedPkg(this) != null &&
+        Settings.canDrawOverlays(this) && Restriction.usageAccessGranted(this)
+
     /** One-app restriction: when limited (or at night), cover every app except the allowed one. */
     private fun enforce() {
         if (Prefs.isPaused(this)) { if (overlayIsRestriction) dismissOverlay(); return }
@@ -197,6 +203,9 @@ class UsageService : Service() {
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.OPAQUE)
         runCatching { wm.addView(v, lp); overlay = v; overlayIsRestriction = true }
+        ScreenTime.addReminder(this)
+        (getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+            .vibrate(VibrationEffect.createWaveform(longArrayOf(0, 300, 150, 300), -1))
     }
 
     /** Drawn straight on top of every app (YouTube included) — no activity launch needed. */

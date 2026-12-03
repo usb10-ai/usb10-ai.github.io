@@ -111,7 +111,7 @@ object BreakView {
             Ui.text(c, s, size, color, bold).apply { gravity = Gravity.CENTER; setPadding(0, 0, 0, Ui.dp(c, 16)) }
         root.addView(centered(if (night) "🌙" else "🔒", 64f))
         root.addView(centered("Only $appLabel is allowed", 26f, bold = true))
-        root.addView(centered(if (night) "It's night time. Put the phone down." else "You've had your 20-minute limit. Take a break.", 17f, Ui.MUTED))
+        root.addView(centered(if (night) "It's night time. Put the phone down." else "You've had your ${Prefs.limitMin(c)}-minute limit. Take a break.", 17f, Ui.MUTED))
         addPriorities(root, c)
         addHabits(root, c)
         root.addView(Ui.button(c, "Open $appLabel").apply { setOnClickListener { onOpenAllowed() } })
