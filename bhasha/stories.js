@@ -267,115 +267,6 @@ window.STORIES = {
         { q: "What does Bapi say at the end?", native: true, o: ["ରଥଯାତ୍ରାର ଶୁଭେଚ୍ଛା!", "ଶୁଭ ରାତ୍ରି!", "ମୁଁ ଜାଣେ ନାହିଁ।"] }
       ] }
   ],
-  /*LANG ta*/
-  ta: [
-    {"id": "friend", "after": "greet", "icon": "🏫", "title": {"n": "புதிய தோழி", "t": "pudhiya thōzhi", "e": "A New Friend"}, "cast": {"ravi": {"name": "Ravi", "emoji": "👦"}, "sita": {"name": "Sita", "emoji": "👧"}}, "lines": [
-        {"s": "n", "n": "இது ஒரு புதிய பள்ளி. ரவி ஒரு பெண்ணைப் பார்க்கிறான்.", "t": "idhu oru pudhiya paḷḷi. Ravi oru peṇṇaip pārkkiṟān.", "e": "This is a new school. Ravi sees a girl."},
-        {"s": "ravi", "n": "வணக்கம்! என் பெயர் ரவி.", "t": "vaṇakkam! en peyar Ravi.", "e": "Hello! My name is Ravi."},
-        {"s": "sita", "n": "வணக்கம் ரவி! என் பெயர் சீதா.", "t": "vaṇakkam Ravi! en peyar Sītā.", "e": "Hello Ravi! My name is Sita."},
-        {"q": "What is the girl's name?", "o": ["Sita", "Ravi", "Amma"]},
-        {"s": "ravi", "n": "நீ எப்படி இருக்கிறாய்?", "t": "nī eppaḍi irukkiṟāy?", "e": "How are you?"},
-        {"s": "sita", "n": "நான் நன்றாக இருக்கிறேன். நீ?", "t": "nān nandrāga irukkiṟēn. nī?", "e": "I am fine. And you?"},
-        {"s": "ravi", "n": "நானும் நன்றாக இருக்கிறேன்.", "t": "nānum nandrāga irukkiṟēn.", "e": "I am fine too."},
-        {"q": "How is Sita?", "o": ["She is fine", "She is sad", "She is hungry"]},
-        {"s": "n", "n": "பள்ளி மணி அடிக்கிறது.", "t": "paḷḷi maṇi aḍikkiṟadhu.", "e": "The school bell rings."},
-        {"s": "sita", "n": "ரவி, நாம் நண்பர்கள், சரியா?", "t": "Ravi, nām naṇbargaḷ, sariyā?", "e": "Ravi, we are friends, okay?"},
-        {"s": "ravi", "n": "சரி! எனக்கு மிகவும் மகிழ்ச்சி.", "t": "sari! enakku migavum magizhchchi.", "e": "Okay! I'm very happy."},
-        {"q": "What did Ravi say at the end?", "o": ["சரி! எனக்கு மிகவும் மகிழ்ச்சி.", "எனக்குப் பசிக்கிறது.", "நாளை சந்திப்போம்."], "native": true}
-      ] },
-    {"id": "photo", "after": "family", "icon": "📷", "title": {"n": "குடும்பப் புகைப்படம்", "t": "kuḍumbap pugaippaḍam", "e": "The Family Photo"}, "cast": {"anu": {"name": "Anu", "emoji": "👧"}, "kiran": {"name": "Kiran", "emoji": "🧒"}}, "lines": [
-        {"s": "n", "n": "அனு கிரணுக்கு ஒரு புகைப்படம் காட்டுகிறாள்.", "t": "Anu Kiraṇukku oru pugaippaḍam kāṭṭugiṟāḷ.", "e": "Anu shows Kiran a photo."},
-        {"s": "anu", "n": "இது என் குடும்பம்.", "t": "idhu en kuḍumbam.", "e": "This is my family."},
-        {"s": "kiran", "n": "இவர் யார்?", "t": "ivar yār?", "e": "Who is he?"},
-        {"s": "anu", "n": "இவர் என் அப்பா. அவர் ஒரு ஆசிரியர்.", "t": "ivar en appā. avar oru āsiriyar.", "e": "He is my father. He is a teacher."},
-        {"q": "What does Anu's father do?", "o": ["He is a teacher", "He is a doctor", "He is a farmer"]},
-        {"s": "kiran", "n": "இந்தச் சின்னப் பையன் யார்?", "t": "indhach chinnap paiyan yār?", "e": "Who is this little boy?"},
-        {"s": "anu", "n": "அவன் என் தம்பி, ராமு.", "t": "avan en thambi, Rāmu.", "e": "He is my younger brother, Ramu."},
-        {"q": "Who is Ramu?", "o": ["Anu's younger brother", "Anu's father", "Kiran's friend"]},
-        {"s": "kiran", "n": "உன் குடும்பம் மிகவும் பெரியது!", "t": "un kuḍumbam migavum periyadhu!", "e": "Your family is very big!"},
-        {"s": "anu", "n": "ஆமாம்! என் பாட்டியும் தாத்தாவும் கூட இருக்கிறார்கள்.", "t": "āmām! en pāṭṭiyum thāththāvum kūḍa irukkiṟārgaḷ.", "e": "Yes! My grandmother and grandfather are in it too."},
-        {"q": "Is Anu's family big?", "o": ["Yes, very big", "No, it is small", "Anu doesn't say"]}
-      ] },
-    {"id": "headache", "after": "body", "icon": "🤕", "title": {"n": "அப்பாவுக்குத் தலைவலி", "t": "appāvukkuth thalaivali", "e": "Dad's Headache"}, "cast": {"priya": {"name": "Priya", "emoji": "👧"}, "dad": {"name": "Dad", "emoji": "👨"}}, "lines": [
-        {"s": "n", "n": "ஞாயிற்றுக்கிழமை காலை. அப்பா இன்னும் படுக்கையில் இருக்கிறார்.", "t": "nyāyiṟṟukkizhamai kālai. appā innum paḍukkaiyil irukkiṟār.", "e": "It's Sunday morning. Dad is still in bed."},
-        {"s": "priya", "n": "அப்பா, எழுந்திருங்கள்!", "t": "appā, ezhundhirungaḷ!", "e": "Dad, get up!"},
-        {"s": "dad", "n": "பிரியா, எனக்குத் தலைவலிக்கிறது.", "t": "Piriyā, enakkuth thalaivalikkiṟadhu.", "e": "Priya, I have a headache."},
-        {"q": "What is wrong with Dad?", "o": ["He has a headache", "His leg hurts", "He is hungry"]},
-        {"s": "priya", "n": "ஐயோ! நான் தண்ணீர் கொண்டு வருகிறேன்.", "t": "aiyō! nān thaṇṇīr koṇḍu varugiṟēn.", "e": "Oh no! I'll bring water."},
-        {"s": "n", "n": "பிரியா தண்ணீரும் தேநீரும் கொண்டு வருகிறாள்.", "t": "Piriyā thaṇṇīrum thēnīrum koṇḍu varugiṟāḷ.", "e": "Priya brings water and tea."},
-        {"s": "dad", "n": "நன்றி, கண்ணு.", "t": "nandri, kaṇṇu.", "e": "Thank you, dear."},
-        {"q": "What does Priya bring?", "o": ["Water and tea", "Milk and rice", "Coffee and fruit"]},
-        {"s": "n", "n": "ஒரு மணி நேரம் கழித்து...", "t": "oru maṇi nēram kazhiththu...", "e": "One hour later..."},
-        {"s": "dad", "n": "இப்போது நான் நன்றாக இருக்கிறேன்! வா, விளையாடலாம்.", "t": "ippōdhu nān nandrāga irukkiṟēn! vā, viḷaiyāḍalām.", "e": "Now I'm fine! Come on, let's play."},
-        {"s": "priya", "n": "ஹையா!", "t": "haiyā!", "e": "Hooray!"},
-        {"q": "How does Dad feel at the end?", "o": ["He feels fine", "He is still sick", "He is angry"]}
-      ] },
-    {"id": "station", "after": "place", "icon": "🚉", "title": {"n": "நிலையம் எங்கே?", "t": "nilaiyam engē?", "e": "Where Is the Station?"}, "cast": {"arjun": {"name": "Arjun", "emoji": "🧑‍🦱"}, "shop": {"name": "Shopkeeper", "emoji": "👳"}}, "lines": [
-        {"s": "n", "n": "அர்ஜுன் ஒரு புதிய நகரத்தில் இருக்கிறான்.", "t": "Arjun oru pudhiya nagaraththil irukkiṟān.", "e": "Arjun is in a new city."},
-        {"s": "arjun", "n": "ஐயா, ரயில் நிலையம் எங்கே இருக்கிறது?", "t": "aiyā, rayil nilaiyam engē irukkiṟadhu?", "e": "Excuse me, where is the station?"},
-        {"s": "shop", "n": "நேராகச் செல்லுங்கள். பிறகு வலது பக்கம் திரும்புங்கள்.", "t": "nērāgach sellungaḷ. piṟagu valadhu pakkam thirumbungaḷ.", "e": "Go straight. Then turn right."},
-        {"q": "Which way should Arjun turn?", "o": ["Right", "Left", "He shouldn't turn"]},
-        {"s": "arjun", "n": "நிலையம் தூரமா?", "t": "nilaiyam thūramā?", "e": "Is the station far?"},
-        {"s": "shop", "n": "இல்லை, அருகில்தான். பத்து நிமிடம்.", "t": "illai, arugildhān. paththu nimiḍam.", "e": "No, it's near. Ten minutes."},
-        {"q": "How far is the station?", "o": ["Ten minutes", "Two hours", "Very far"]},
-        {"s": "arjun", "n": "ரயில் எப்போது வரும்?", "t": "rayil eppōdhu varum?", "e": "When does the train come?"},
-        {"s": "shop", "n": "மாலை ஆறு மணிக்கு.", "t": "mālai āṟu maṇikku.", "e": "At six in the evening."},
-        {"s": "arjun", "n": "மிக்க நன்றி!", "t": "mikka nandri!", "e": "Thank you very much!"},
-        {"q": "When does the train come?", "o": ["At six in the evening", "In the morning", "At midnight"]}
-      ] },
-    {"id": "market", "after": "shop", "icon": "🥭", "title": {"n": "சந்தையில்", "t": "sandhaiyil", "e": "At the Market"}, "cast": {"lakshmi": {"name": "Lakshmi", "emoji": "👩"}, "seller": {"name": "Seller", "emoji": "🧔"}}, "lines": [
-        {"s": "n", "n": "லட்சுமி சந்தைக்குப் போகிறாள்.", "t": "Laṭchumi sandhaikkup pōgiṟāḷ.", "e": "Lakshmi goes to the market."},
-        {"s": "lakshmi", "n": "மாம்பழம் எவ்வளவு?", "t": "māmbazham evvaḷavu?", "e": "How much are the mangoes?"},
-        {"s": "seller", "n": "கிலோ நூறு ரூபாய்.", "t": "kilō nūṟu rūbāy.", "e": "A hundred rupees a kilo."},
-        {"q": "How much are the mangoes?", "o": ["100 rupees a kilo", "10 rupees a kilo", "50 rupees a kilo"]},
-        {"s": "lakshmi", "n": "ஐயோ, ரொம்ப விலை! கொஞ்சம் குறைத்துக் கொடுங்கள்.", "t": "aiyō, romba vilai! konjam kuṟaiththuk koḍungaḷ.", "e": "Oh, that's too expensive! Reduce it a little."},
-        {"s": "seller", "n": "சரி, எண்பது ரூபாய்.", "t": "sari, eṇbadhu rūbāy.", "e": "Okay, eighty rupees."},
-        {"q": "What price do they agree on?", "o": ["Eighty rupees", "A hundred rupees", "Twenty rupees"]},
-        {"s": "lakshmi", "n": "சரி, இரண்டு கிலோ கொடுங்கள்.", "t": "sari, iraṇḍu kilō koḍungaḷ.", "e": "Okay, give me two kilos."},
-        {"s": "seller", "n": "இதோ. வேறு ஏதாவது வேண்டுமா?", "t": "idhō. vēṟu ēdhāvadhu vēṇḍumā?", "e": "Here you are. Do you need anything else?"},
-        {"s": "lakshmi", "n": "வேண்டாம், போதும். நன்றி!", "t": "vēṇḍām, pōdhum. nandri!", "e": "No, that's enough. Thank you!"},
-        {"q": "How many kilos does Lakshmi buy?", "o": ["Two", "One", "Five"]}
-      ] },
-    {"id": "key", "after": "home", "icon": "🔑", "title": {"n": "சாவி எங்கே?", "t": "sāvi engē?", "e": "The Lost Key"}, "cast": {"amma": {"name": "Mother", "emoji": "👩"}, "ramu": {"name": "Ramu", "emoji": "👦"}}, "lines": [
-        {"s": "n", "n": "அம்மா வெளியே போக வேண்டும். ஆனால் சாவியைக் காணவில்லை!", "t": "ammā veḷiyē pōga vēṇḍum. ānāl sāviyaik kāṇavillai!", "e": "Mother has to go out. But she can't find the key!"},
-        {"s": "amma", "n": "ராமு, சாவி எங்கே?", "t": "Rāmu, sāvi engē?", "e": "Ramu, where is the key?"},
-        {"s": "ramu", "n": "எனக்குத் தெரியாது, அம்மா.", "t": "enakkuth theriyādhu, ammā.", "e": "I don't know, Mother."},
-        {"q": "What is missing?", "o": ["The key", "The bag", "The book"]},
-        {"s": "amma", "n": "மேசை மேல் பார்.", "t": "mēsai mēl pār.", "e": "Look on the table."},
-        {"s": "ramu", "n": "மேசை மேல் இல்லை. கட்டிலுக்குக் கீழேயும் இல்லை.", "t": "mēsai mēl illai. kaṭṭilukkuk kīzhēyum illai.", "e": "It's not on the table. It's not under the bed either."},
-        {"q": "Where did Ramu look?", "o": ["On the table and under the bed", "In the kitchen", "In the bag"]},
-        {"s": "n", "n": "அப்போது ராமு சிரிக்கிறான்.", "t": "appōdhu Rāmu sirikkiṟān.", "e": "Then Ramu laughs."},
-        {"s": "ramu", "n": "அம்மா, சாவி உங்கள் கையிலேயே இருக்கிறது!", "t": "ammā, sāvi ungaḷ kaiyilēyē irukkiṟadhu!", "e": "Mother, the key is in your hand!"},
-        {"s": "amma", "n": "ஐயோ! எனக்கு எவ்வளவு மறதி!", "t": "aiyō! enakku evvaḷavu maṟadhi!", "e": "Oh no! How forgetful I am!"},
-        {"q": "Where was the key?", "o": ["In Mother's hand", "On the table", "Under the bed"]}
-      ] },
-    {"id": "rain", "after": "weather", "icon": "🌧️", "title": {"n": "மழை நாள்", "t": "mazhai nāḷ", "e": "A Rainy Day"}, "cast": {"sita": {"name": "Sita", "emoji": "👧"}, "nanamma": {"name": "Grandma", "emoji": "👵"}}, "lines": [
-        {"s": "n", "n": "வெளியே மழை பெய்கிறது.", "t": "veḷiyē mazhai peygiṟadhu.", "e": "It is raining outside."},
-        {"s": "sita", "n": "பாட்டி, நான் வெளியே விளையாடலாமா?", "t": "pāṭṭi, nān veḷiyē viḷaiyāḍalāmā?", "e": "Grandma, can I play outside?"},
-        {"s": "nanamma", "n": "வேண்டாம். குளிர்ந்த காற்று வீசுகிறது.", "t": "vēṇḍām. kuḷirndha kāṭṟu vīsugiṟadhu.", "e": "No. A cold wind is blowing."},
-        {"q": "Why can't Sita go outside?", "o": ["It's raining and windy", "It is night", "She is sick"]},
-        {"s": "sita", "n": "அப்படியென்றால் நான் என்ன செய்வது?", "t": "appaḍiyendrāl nān enna seyvadhu?", "e": "Then what should I do?"},
-        {"s": "nanamma", "n": "வா, நான் உனக்கு ஒரு கதை சொல்கிறேன்.", "t": "vā, nān unakku oru kadhai solgiṟēn.", "e": "Come, I'll tell you a story."},
-        {"q": "What will Grandma do?", "o": ["Tell a story", "Cook food", "Go outside"]},
-        {"s": "n", "n": "பாட்டி சூடான பாலும் கொடுக்கிறார்.", "t": "pāṭṭi sūḍāna pālum koḍukkiṟār.", "e": "Grandma gives her hot milk too."},
-        {"s": "sita", "n": "மழை நாள் ரொம்ப நல்லா இருக்கு!", "t": "mazhai nāḷ romba nallā irukku!", "e": "A rainy day is really nice!"},
-        {"q": "What does Grandma give Sita?", "o": ["Hot milk", "Cold water", "A mango"]}
-      ] },
-    {"id": "festival", "after": "fest", "icon": "🪔", "title": {"n": "தீபாவளிப் பண்டிகை", "t": "dhīpāvaḷip paṇḍigai", "e": "The Diwali Festival"}, "cast": {"anu": {"name": "Anu", "emoji": "👧"}, "amma": {"name": "Mother", "emoji": "👩"}}, "lines": [
-        {"s": "n", "n": "இன்று தீபாவளி. எல்லோரும் மகிழ்ச்சியாக இருக்கிறார்கள்.", "t": "indru dhīpāvaḷi. ellōrum magizhchchiyāga irukkiṟārgaḷ.", "e": "Today is Diwali. Everyone is happy."},
-        {"s": "amma", "n": "அனு, எழுந்திரு! கோலம் போட வேண்டும்.", "t": "Anu, ezhundhiru! kōlam pōḍa vēṇḍum.", "e": "Anu, get up! We have to draw the rangoli."},
-        {"s": "anu", "n": "சரி அம்மா! நான் வண்ணங்கள் கொண்டு வருகிறேன்.", "t": "sari ammā! nān vaṇṇangaḷ koṇḍu varugiṟēn.", "e": "Okay, Mother! I'll bring the colours."},
-        {"q": "What will Anu and her mother draw?", "o": ["A rangoli (floor art)", "A map", "A picture of a tree"]},
-        {"s": "n", "n": "பிறகு எல்லோரும் புதுத் துணி அணிகிறார்கள்.", "t": "piṟagu ellōrum pudhuth thuṇi aṇigiṟārgaḷ.", "e": "Then everyone wears new clothes."},
-        {"s": "anu", "n": "அம்மா, என் புதுத் துணி நன்றாக இருக்கிறதா?", "t": "ammā, en pudhuth thuṇi nandrāga irukkiṟadhā?", "e": "Mother, do my new clothes look nice?"},
-        {"s": "amma", "n": "மிகவும் அழகாக இருக்கிறது!", "t": "migavum azhagāga irukkiṟadhu!", "e": "They are very beautiful!"},
-        {"q": "What does everyone wear?", "o": ["New clothes", "Old clothes", "Raincoats"]},
-        {"s": "n", "n": "மாலையில் எல்லோரும் விளக்கு ஏற்றி இனிப்பு சாப்பிடுகிறார்கள்.", "t": "mālaiyil ellōrum viḷakku ēṭṟi inippu sāppiḍugiṟārgaḷ.", "e": "In the evening, everyone lights lamps and eats sweets."},
-        {"s": "anu", "n": "தீபாவளி வாழ்த்துகள்!", "t": "dhīpāvaḷi vāzhththugaḷ!", "e": "Happy Diwali!"},
-        {"q": "What does Anu say at the end?", "o": ["தீபாவளி வாழ்த்துகள்!", "இனிய இரவு!", "எனக்குத் தெரியாது."], "native": true}
-      ] }
-  ]
-  /*END ta*/,
   /*LANG kn*/
   kn: [
     {"id": "friend", "after": "greet", "icon": "🏫", "title": {"n": "ಹೊಸ ಗೆಳತಿ", "t": "hosa geḷati", "e": "A New Friend"}, "cast": {"ravi": {"name": "Ravi", "emoji": "👦"}, "sita": {"name": "Sita", "emoji": "👧"}}, "lines": [
@@ -482,6 +373,19 @@ window.STORIES = {
         {"s": "n", "n": "ಸಂಜೆ ಎಲ್ಲರೂ ದೀಪ ಹಚ್ಚಿ ಸಿಹಿ ತಿನ್ನುತ್ತಾರೆ.", "t": "sanje ellarū dīpa hachchi sihi tinnuttāre.", "e": "In the evening, everyone lights lamps and eats sweets."},
         {"s": "anu", "n": "ದೀಪಾವಳಿಯ ಶುಭಾಶಯಗಳು!", "t": "dīpāvaḷiya śubhāśayagaḷu!", "e": "Happy Diwali!"},
         {"q": "What does Anu say at the end?", "o": ["ದೀಪಾವಳಿಯ ಶುಭಾಶಯಗಳು!", "ಶುಭ ರಾತ್ರಿ!", "ನನಗೆ ಗೊತ್ತಿಲ್ಲ."], "native": true}
+      ] },
+    {"id": "dasara", "after": "fest", "icon": "🐘", "title": {"n": "ಮೈಸೂರು ದಸರಾ", "t": "maisūru dasarā", "e": "Mysuru Dasara"}, "cast": {"chinnu": {"name": "Chinnu", "emoji": "👦"}, "appa": {"name": "Dad", "emoji": "👨"}}, "lines": [
+        {"s": "n", "n": "ಇಂದು ವಿಜಯದಶಮಿ. ಚಿನ್ನು ಅಪ್ಪನ ಜೊತೆ ಮೈಸೂರಿಗೆ ಬಂದಿದ್ದಾನೆ.", "t": "indu vijayadaśami. Chinnu appana jote maisūrige bandiddāne.", "e": "Today is Vijayadashami. Chinnu has come to Mysuru with his dad."},
+        {"s": "chinnu", "n": "ಅಪ್ಪಾ, ಅರಮನೆ ಎಷ್ಟು ಸುಂದರವಾಗಿದೆ!", "t": "appā, aramane eshṭu sundaravāgide!", "e": "Dad, how beautiful the palace is!"},
+        {"s": "appa", "n": "ರಾತ್ರಿ ಸಾವಿರಾರು ದೀಪಗಳು ಬೆಳಗುತ್ತವೆ.", "t": "rātri sāvirāru dīpagaḷu beḷaguttave.", "e": "At night thousands of lights shine."},
+        {"q": "What lights up the palace at night?", "o": ["Thousands of lights", "The sun", "Nothing"]},
+        {"s": "n", "n": "ಜಂಬೂ ಸವಾರಿ ಶುರುವಾಗುತ್ತದೆ. ಆನೆಗಳು ನಡೆಯುತ್ತವೆ.", "t": "jambū savāri śuruvāguttade. ānegaḷu naḍeyuttave.", "e": "The Jamboo Savari procession begins. The elephants walk."},
+        {"s": "chinnu", "n": "ನೋಡು ಅಪ್ಪಾ! ಆನೆಯ ಮೇಲೆ ಚಿನ್ನದ ಅಂಬಾರಿ!", "t": "nōḍu appā! āneya mēle chinnada ambāri!", "e": "Look, Dad! A golden howdah on the elephant!"},
+        {"s": "appa", "n": "ಅದರಲ್ಲಿ ಚಾಮುಂಡೇಶ್ವರಿ ದೇವಿ ಇದ್ದಾರೆ.", "t": "adaralli chāmuṇḍēśvari dēvi iddāre.", "e": "Goddess Chamundeshwari is in it."},
+        {"q": "What carries the golden howdah?", "o": ["An elephant", "A horse", "A bus"]},
+        {"s": "n", "n": "ಎಲ್ಲರೂ ಕುಣಿಯುತ್ತಾರೆ, ಹಾಡುತ್ತಾರೆ.", "t": "ellarū kuṇiyuttāre, hāḍuttāre.", "e": "Everyone dances and sings."},
+        {"s": "chinnu", "n": "ದಸರಾ ಹಬ್ಬದ ಶುಭಾಶಯಗಳು!", "t": "dasarā habbada śubhāśayagaḷu!", "e": "Happy Dasara!"},
+        {"q": "Which city is famous for this Dasara?", "o": ["Mysuru", "Chennai", "Kolkata"]}
       ] }
   ]
   /*END kn*/,
@@ -591,6 +495,19 @@ window.STORIES = {
         {"s": "n", "n": "संध्याकाळी सगळे दिवे लावतात आणि फराळ खातात.", "t": "sandhyākāḷī sagaḷe dive lāvtāt āṇi pharāḷ khātāt.", "e": "In the evening, everyone lights lamps and eats sweets."},
         {"s": "anu", "n": "दिवाळीच्या शुभेच्छा!", "t": "divāḷīchyā shubhechchhā!", "e": "Happy Diwali!"},
         {"q": "What does Anu say at the end?", "o": ["दिवाळीच्या शुभेच्छा!", "शुभ रात्री!", "मला माहीत नाही."], "native": true}
+      ] },
+    {"id": "ganpati", "after": "fest", "icon": "🐘", "title": {"n": "गणपती बाप्पा मोरया!", "t": "gaṇpatī bāppā moryā!", "e": "Ganpati Bappa Morya!"}, "cast": {"sai": {"name": "Sai", "emoji": "👦"}, "aai": {"name": "Mother", "emoji": "👩"}}, "lines": [
+        {"s": "n", "n": "आज गणेश चतुर्थी आहे. घरी गणपती बाप्पा येणार आहेत.", "t": "āj gaṇesh chaturthī āhe. gharī gaṇpatī bāppā yeṇār āhet.", "e": "Today is Ganesh Chaturthi. Lord Ganpati is coming home."},
+        {"s": "sai", "n": "आई, मी फुलांची सजावट करतो!", "t": "āī, mī phulānchī sajāvaṭ karto!", "e": "Mother, I'll decorate with flowers!"},
+        {"s": "aai", "n": "छान! मी मोदक बनवते.", "t": "chhān! mī modak banavte.", "e": "Lovely! I'll make modaks."},
+        {"q": "What sweet does Mother make?", "o": ["Modak", "Cake", "Ice cream"]},
+        {"s": "n", "n": "सगळे मिळून आरती करतात.", "t": "sagaḷe miḷūn āratī kartāt.", "e": "Everyone does the aarti together."},
+        {"s": "sai", "n": "गणपती बाप्पा मोरया!", "t": "gaṇpatī bāppā moryā!", "e": "Ganpati Bappa Morya!"},
+        {"s": "aai", "n": "मंगलमूर्ती मोरया!", "t": "maṅgalmūrtī moryā!", "e": "Mangalmurti Morya!"},
+        {"q": "What do they do together?", "o": ["The aarti (a prayer with lamps)", "A cricket match", "Homework"]},
+        {"s": "n", "n": "दहा दिवसांनी बाप्पाचे विसर्जन होते.", "t": "dahā divasānnī bāppāche visarjan hote.", "e": "After ten days, the Ganpati idol is immersed in water."},
+        {"s": "sai", "n": "पुढच्या वर्षी लवकर या!", "t": "puḍhchyā varshī lavkar yā!", "e": "Come back soon next year!"},
+        {"q": "What does Sai say at the end?", "o": ["पुढच्या वर्षी लवकर या!", "शुभ रात्री!", "मला माहीत नाही."], "native": true}
       ] }
   ]
   /*END mr*/,
@@ -700,7 +617,154 @@ window.STORIES = {
         {"s": "n", "n": "വൈകുന്നേരം എല്ലാവരും വിളക്ക് കത്തിച്ച് മധുരം കഴിക്കുന്നു.", "t": "vaikunnēram ellāvarum viḷakku kattichchu madhuram kazhikkunnu.", "e": "In the evening, everyone lights lamps and eats sweets."},
         {"s": "anu", "n": "ദീപാവലി ആശംസകൾ!", "t": "dīpāvali āśaṁsakaḷ!", "e": "Happy Diwali!"},
         {"q": "What does Anu say at the end?", "o": ["ദീപാവലി ആശംസകൾ!", "ശുഭരാത്രി!", "എനിക്കറിയില്ല."], "native": true}
+      ] },
+    {"id": "pongala", "after": "fest", "icon": "🏺", "title": {"n": "ആറ്റുകാൽ പൊങ്കാല", "t": "āṟṟukāl poṅkāla", "e": "Attukal Pongala"}, "cast": {"lakshmi": {"name": "Lakshmi", "emoji": "👧"}, "amma": {"name": "Mother", "emoji": "👩"}}, "lines": [
+        {"s": "n", "n": "ഇന്ന് ആറ്റുകാൽ പൊങ്കാലയാണ്. തിരുവനന്തപുരത്തെ വഴികളിലെല്ലാം സ്ത്രീകൾ.", "t": "innu āṟṟukāl poṅkālayāṇu. tiruvanantapurattē vazhikaḷilellām strīkaḷ.", "e": "Today is Attukal Pongala. There are women on every road in Thiruvananthapuram."},
+        {"s": "lakshmi", "n": "അമ്മേ, എന്തിനാണ് ഇത്രയും അടുപ്പുകൾ?", "t": "ammē, entināṇu itrayum aṭuppukaḷ?", "e": "Mother, why are there so many stoves?"},
+        {"s": "amma", "n": "എല്ലാവരും ദേവിക്ക് പൊങ്കാല ഇടുന്നു.", "t": "ellāvarum dēvikku poṅkāla iṭunnu.", "e": "Everyone is offering pongala to the goddess."},
+        {"q": "What are the women doing?", "o": ["Cooking pongala for the goddess", "Selling fish", "Going to school"]},
+        {"s": "n", "n": "മൺകലത്തിൽ അരിയും ശർക്കരയും തേങ്ങയും ഇടുന്നു.", "t": "maṇkalattil ariyum śarkkarayum tēṅṅayum iṭunnu.", "e": "They put rice, jaggery and coconut into a clay pot."},
+        {"s": "lakshmi", "n": "അമ്മേ, പൊങ്കാല തിളയ്ക്കുന്നു!", "t": "ammē, poṅkāla tiḷaykkunnu!", "e": "Mother, the pongala is boiling!"},
+        {"s": "amma", "n": "ദേവി എല്ലാവരെയും അനുഗ്രഹിക്കട്ടെ.", "t": "dēvi ellāvareyum anugrahikkaṭṭe.", "e": "May the goddess bless everyone."},
+        {"q": "What goes into the clay pot?", "o": ["Rice, jaggery and coconut", "Fish and salt", "Tea and milk"]},
+        {"s": "n", "n": "പൊങ്കാല കഴിഞ്ഞ് എല്ലാവരും പായസം പങ്കിടുന്നു.", "t": "poṅkāla kazhiññu ellāvarum pāyasam paṅkiṭunnu.", "e": "After the pongala, everyone shares sweet payasam."},
+        {"s": "lakshmi", "n": "അടുത്ത വർഷവും വരാം, അമ്മേ!", "t": "aṭutta varshavum varām, ammē!", "e": "Let's come again next year, Mother!"},
+        {"q": "Where does Attukal Pongala take place?", "o": ["Thiruvananthapuram", "Mumbai", "Puri"]}
+      ] },
+    {"id": "onam", "after": "fest", "icon": "🌼", "title": {"n": "ഓണം വന്നേ", "t": "ōṇam vannē", "e": "Onam Is Here"}, "cast": {"appu": {"name": "Appu", "emoji": "👦"}, "ammoomma": {"name": "Grandma", "emoji": "👵"}}, "lines": [
+        {"s": "n", "n": "ഇന്ന് തിരുവോണം. മുറ്റത്ത് ഒരു വലിയ പൂക്കളം.", "t": "innu tiruvōṇam. muṟṟattu oru valiya pūkkaḷam.", "e": "Today is Thiruvonam. There is a big pookalam in the courtyard."},
+        {"s": "appu", "n": "അമ്മൂമ്മേ, ആരാണ് മാവേലി?", "t": "ammūmmē, ārāṇu māvēli?", "e": "Grandma, who is Maveli?"},
+        {"s": "ammoomma", "n": "നല്ലവനായ ഒരു രാജാവ്. എല്ലാ വർഷവും ഓണത്തിന് നമ്മളെ കാണാൻ വരും.", "t": "nallavanāya oru rājāvu. ellā varshavum ōṇattinu nammaḷe kāṇān varum.", "e": "A good king. Every year at Onam he comes to see us."},
+        {"q": "Who is Maveli?", "o": ["A good king who visits at Onam", "A fisherman", "A teacher"]},
+        {"s": "n", "n": "ഉച്ചയ്ക്ക് വാഴയിലയിൽ ഓണസദ്യ.", "t": "uchchaykku vāzhayilayil ōṇasadya.", "e": "At noon there is the Onam feast on banana leaves."},
+        {"s": "appu", "n": "എത്ര കറികൾ! പായസം എനിക്ക് ഏറ്റവും ഇഷ്ടം.", "t": "etra kaṟikaḷ! pāyasam enikku ēṟṟavum ishṭam.", "e": "So many curries! I like payasam the most."},
+        {"q": "What is the Onam feast served on?", "o": ["Banana leaves", "Paper plates", "Newspapers"]},
+        {"s": "n", "n": "വൈകുന്നേരം എല്ലാവരും ഊഞ്ഞാലാടുന്നു.", "t": "vaikunnēram ellāvarum ūññālāṭunnu.", "e": "In the evening everyone plays on the swing."},
+        {"s": "appu", "n": "ഓണാശംസകൾ!", "t": "ōṇāśaṁsakaḷ!", "e": "Happy Onam!"},
+        {"q": "What does Appu say at the end?", "o": ["ഓണാശംസകൾ!", "ശുഭരാത്രി!", "എനിക്കറിയില്ല."], "native": true}
       ] }
   ]
-  /*END ml*/
+  /*END ml*/,
+  /*LANG ta*/
+  ta: [
+    {"id": "friend", "after": "greet", "icon": "🏫", "title": {"n": "புதிய தோழி", "t": "pudhiya thōzhi", "e": "A New Friend"}, "cast": {"ravi": {"name": "Ravi", "emoji": "👦"}, "sita": {"name": "Sita", "emoji": "👧"}}, "lines": [
+        {"s": "n", "n": "இது ஒரு புதிய பள்ளி. ரவி ஒரு பெண்ணைப் பார்க்கிறான்.", "t": "idhu oru pudhiya paḷḷi. Ravi oru peṇṇaip pārkkiṟān.", "e": "This is a new school. Ravi sees a girl."},
+        {"s": "ravi", "n": "வணக்கம்! என் பெயர் ரவி.", "t": "vaṇakkam! en peyar Ravi.", "e": "Hello! My name is Ravi."},
+        {"s": "sita", "n": "வணக்கம் ரவி! என் பெயர் சீதா.", "t": "vaṇakkam Ravi! en peyar Sītā.", "e": "Hello Ravi! My name is Sita."},
+        {"q": "What is the girl's name?", "o": ["Sita", "Ravi", "Amma"]},
+        {"s": "ravi", "n": "நீ எப்படி இருக்கிறாய்?", "t": "nī eppaḍi irukkiṟāy?", "e": "How are you?"},
+        {"s": "sita", "n": "நான் நன்றாக இருக்கிறேன். நீ?", "t": "nān nandrāga irukkiṟēn. nī?", "e": "I am fine. And you?"},
+        {"s": "ravi", "n": "நானும் நன்றாக இருக்கிறேன்.", "t": "nānum nandrāga irukkiṟēn.", "e": "I am fine too."},
+        {"q": "How is Sita?", "o": ["She is fine", "She is sad", "She is hungry"]},
+        {"s": "n", "n": "பள்ளி மணி அடிக்கிறது.", "t": "paḷḷi maṇi aḍikkiṟadhu.", "e": "The school bell rings."},
+        {"s": "sita", "n": "ரவி, நாம் நண்பர்கள், சரியா?", "t": "Ravi, nām naṇbargaḷ, sariyā?", "e": "Ravi, we are friends, okay?"},
+        {"s": "ravi", "n": "சரி! எனக்கு மிகவும் மகிழ்ச்சி.", "t": "sari! enakku migavum magizhchchi.", "e": "Okay! I'm very happy."},
+        {"q": "What did Ravi say at the end?", "o": ["சரி! எனக்கு மிகவும் மகிழ்ச்சி.", "எனக்குப் பசிக்கிறது.", "நாளை சந்திப்போம்."], "native": true}
+      ] },
+    {"id": "photo", "after": "family", "icon": "📷", "title": {"n": "குடும்பப் புகைப்படம்", "t": "kuḍumbap pugaippaḍam", "e": "The Family Photo"}, "cast": {"anu": {"name": "Anu", "emoji": "👧"}, "kiran": {"name": "Kiran", "emoji": "🧒"}}, "lines": [
+        {"s": "n", "n": "அனு கிரணுக்கு ஒரு புகைப்படம் காட்டுகிறாள்.", "t": "Anu Kiraṇukku oru pugaippaḍam kāṭṭugiṟāḷ.", "e": "Anu shows Kiran a photo."},
+        {"s": "anu", "n": "இது என் குடும்பம்.", "t": "idhu en kuḍumbam.", "e": "This is my family."},
+        {"s": "kiran", "n": "இவர் யார்?", "t": "ivar yār?", "e": "Who is he?"},
+        {"s": "anu", "n": "இவர் என் அப்பா. அவர் ஒரு ஆசிரியர்.", "t": "ivar en appā. avar oru āsiriyar.", "e": "He is my father. He is a teacher."},
+        {"q": "What does Anu's father do?", "o": ["He is a teacher", "He is a doctor", "He is a farmer"]},
+        {"s": "kiran", "n": "இந்தச் சின்னப் பையன் யார்?", "t": "indhach chinnap paiyan yār?", "e": "Who is this little boy?"},
+        {"s": "anu", "n": "அவன் என் தம்பி, ராமு.", "t": "avan en thambi, Rāmu.", "e": "He is my younger brother, Ramu."},
+        {"q": "Who is Ramu?", "o": ["Anu's younger brother", "Anu's father", "Kiran's friend"]},
+        {"s": "kiran", "n": "உன் குடும்பம் மிகவும் பெரியது!", "t": "un kuḍumbam migavum periyadhu!", "e": "Your family is very big!"},
+        {"s": "anu", "n": "ஆமாம்! என் பாட்டியும் தாத்தாவும் கூட இருக்கிறார்கள்.", "t": "āmām! en pāṭṭiyum thāththāvum kūḍa irukkiṟārgaḷ.", "e": "Yes! My grandmother and grandfather are in it too."},
+        {"q": "Is Anu's family big?", "o": ["Yes, very big", "No, it is small", "Anu doesn't say"]}
+      ] },
+    {"id": "headache", "after": "body", "icon": "🤕", "title": {"n": "அப்பாவுக்குத் தலைவலி", "t": "appāvukkuth thalaivali", "e": "Dad's Headache"}, "cast": {"priya": {"name": "Priya", "emoji": "👧"}, "dad": {"name": "Dad", "emoji": "👨"}}, "lines": [
+        {"s": "n", "n": "ஞாயிற்றுக்கிழமை காலை. அப்பா இன்னும் படுக்கையில் இருக்கிறார்.", "t": "nyāyiṟṟukkizhamai kālai. appā innum paḍukkaiyil irukkiṟār.", "e": "It's Sunday morning. Dad is still in bed."},
+        {"s": "priya", "n": "அப்பா, எழுந்திருங்கள்!", "t": "appā, ezhundhirungaḷ!", "e": "Dad, get up!"},
+        {"s": "dad", "n": "பிரியா, எனக்குத் தலைவலிக்கிறது.", "t": "Piriyā, enakkuth thalaivalikkiṟadhu.", "e": "Priya, I have a headache."},
+        {"q": "What is wrong with Dad?", "o": ["He has a headache", "His leg hurts", "He is hungry"]},
+        {"s": "priya", "n": "ஐயோ! நான் தண்ணீர் கொண்டு வருகிறேன்.", "t": "aiyō! nān thaṇṇīr koṇḍu varugiṟēn.", "e": "Oh no! I'll bring water."},
+        {"s": "n", "n": "பிரியா தண்ணீரும் தேநீரும் கொண்டு வருகிறாள்.", "t": "Piriyā thaṇṇīrum thēnīrum koṇḍu varugiṟāḷ.", "e": "Priya brings water and tea."},
+        {"s": "dad", "n": "நன்றி, கண்ணு.", "t": "nandri, kaṇṇu.", "e": "Thank you, dear."},
+        {"q": "What does Priya bring?", "o": ["Water and tea", "Milk and rice", "Coffee and fruit"]},
+        {"s": "n", "n": "ஒரு மணி நேரம் கழித்து...", "t": "oru maṇi nēram kazhiththu...", "e": "One hour later..."},
+        {"s": "dad", "n": "இப்போது நான் நன்றாக இருக்கிறேன்! வா, விளையாடலாம்.", "t": "ippōdhu nān nandrāga irukkiṟēn! vā, viḷaiyāḍalām.", "e": "Now I'm fine! Come on, let's play."},
+        {"s": "priya", "n": "ஹையா!", "t": "haiyā!", "e": "Hooray!"},
+        {"q": "How does Dad feel at the end?", "o": ["He feels fine", "He is still sick", "He is angry"]}
+      ] },
+    {"id": "station", "after": "place", "icon": "🚉", "title": {"n": "நிலையம் எங்கே?", "t": "nilaiyam engē?", "e": "Where Is the Station?"}, "cast": {"arjun": {"name": "Arjun", "emoji": "🧑‍🦱"}, "shop": {"name": "Shopkeeper", "emoji": "👳"}}, "lines": [
+        {"s": "n", "n": "அர்ஜுன் ஒரு புதிய நகரத்தில் இருக்கிறான்.", "t": "Arjun oru pudhiya nagaraththil irukkiṟān.", "e": "Arjun is in a new city."},
+        {"s": "arjun", "n": "ஐயா, ரயில் நிலையம் எங்கே இருக்கிறது?", "t": "aiyā, rayil nilaiyam engē irukkiṟadhu?", "e": "Excuse me, where is the station?"},
+        {"s": "shop", "n": "நேராகச் செல்லுங்கள். பிறகு வலது பக்கம் திரும்புங்கள்.", "t": "nērāgach sellungaḷ. piṟagu valadhu pakkam thirumbungaḷ.", "e": "Go straight. Then turn right."},
+        {"q": "Which way should Arjun turn?", "o": ["Right", "Left", "He shouldn't turn"]},
+        {"s": "arjun", "n": "நிலையம் தூரமா?", "t": "nilaiyam thūramā?", "e": "Is the station far?"},
+        {"s": "shop", "n": "இல்லை, அருகில்தான். பத்து நிமிடம்.", "t": "illai, arugildhān. paththu nimiḍam.", "e": "No, it's near. Ten minutes."},
+        {"q": "How far is the station?", "o": ["Ten minutes", "Two hours", "Very far"]},
+        {"s": "arjun", "n": "ரயில் எப்போது வரும்?", "t": "rayil eppōdhu varum?", "e": "When does the train come?"},
+        {"s": "shop", "n": "மாலை ஆறு மணிக்கு.", "t": "mālai āṟu maṇikku.", "e": "At six in the evening."},
+        {"s": "arjun", "n": "மிக்க நன்றி!", "t": "mikka nandri!", "e": "Thank you very much!"},
+        {"q": "When does the train come?", "o": ["At six in the evening", "In the morning", "At midnight"]}
+      ] },
+    {"id": "market", "after": "shop", "icon": "🥭", "title": {"n": "சந்தையில்", "t": "sandhaiyil", "e": "At the Market"}, "cast": {"lakshmi": {"name": "Lakshmi", "emoji": "👩"}, "seller": {"name": "Seller", "emoji": "🧔"}}, "lines": [
+        {"s": "n", "n": "லட்சுமி சந்தைக்குப் போகிறாள்.", "t": "Laṭchumi sandhaikkup pōgiṟāḷ.", "e": "Lakshmi goes to the market."},
+        {"s": "lakshmi", "n": "மாம்பழம் எவ்வளவு?", "t": "māmbazham evvaḷavu?", "e": "How much are the mangoes?"},
+        {"s": "seller", "n": "கிலோ நூறு ரூபாய்.", "t": "kilō nūṟu rūbāy.", "e": "A hundred rupees a kilo."},
+        {"q": "How much are the mangoes?", "o": ["100 rupees a kilo", "10 rupees a kilo", "50 rupees a kilo"]},
+        {"s": "lakshmi", "n": "ஐயோ, ரொம்ப விலை! கொஞ்சம் குறைத்துக் கொடுங்கள்.", "t": "aiyō, romba vilai! konjam kuṟaiththuk koḍungaḷ.", "e": "Oh, that's too expensive! Reduce it a little."},
+        {"s": "seller", "n": "சரி, எண்பது ரூபாய்.", "t": "sari, eṇbadhu rūbāy.", "e": "Okay, eighty rupees."},
+        {"q": "What price do they agree on?", "o": ["Eighty rupees", "A hundred rupees", "Twenty rupees"]},
+        {"s": "lakshmi", "n": "சரி, இரண்டு கிலோ கொடுங்கள்.", "t": "sari, iraṇḍu kilō koḍungaḷ.", "e": "Okay, give me two kilos."},
+        {"s": "seller", "n": "இதோ. வேறு ஏதாவது வேண்டுமா?", "t": "idhō. vēṟu ēdhāvadhu vēṇḍumā?", "e": "Here you are. Do you need anything else?"},
+        {"s": "lakshmi", "n": "வேண்டாம், போதும். நன்றி!", "t": "vēṇḍām, pōdhum. nandri!", "e": "No, that's enough. Thank you!"},
+        {"q": "How many kilos does Lakshmi buy?", "o": ["Two", "One", "Five"]}
+      ] },
+    {"id": "key", "after": "home", "icon": "🔑", "title": {"n": "சாவி எங்கே?", "t": "sāvi engē?", "e": "The Lost Key"}, "cast": {"amma": {"name": "Mother", "emoji": "👩"}, "ramu": {"name": "Ramu", "emoji": "👦"}}, "lines": [
+        {"s": "n", "n": "அம்மா வெளியே போக வேண்டும். ஆனால் சாவியைக் காணவில்லை!", "t": "ammā veḷiyē pōga vēṇḍum. ānāl sāviyaik kāṇavillai!", "e": "Mother has to go out. But she can't find the key!"},
+        {"s": "amma", "n": "ராமு, சாவி எங்கே?", "t": "Rāmu, sāvi engē?", "e": "Ramu, where is the key?"},
+        {"s": "ramu", "n": "எனக்குத் தெரியாது, அம்மா.", "t": "enakkuth theriyādhu, ammā.", "e": "I don't know, Mother."},
+        {"q": "What is missing?", "o": ["The key", "The bag", "The book"]},
+        {"s": "amma", "n": "மேசை மேல் பார்.", "t": "mēsai mēl pār.", "e": "Look on the table."},
+        {"s": "ramu", "n": "மேசை மேல் இல்லை. கட்டிலுக்குக் கீழேயும் இல்லை.", "t": "mēsai mēl illai. kaṭṭilukkuk kīzhēyum illai.", "e": "It's not on the table. It's not under the bed either."},
+        {"q": "Where did Ramu look?", "o": ["On the table and under the bed", "In the kitchen", "In the bag"]},
+        {"s": "n", "n": "அப்போது ராமு சிரிக்கிறான்.", "t": "appōdhu Rāmu sirikkiṟān.", "e": "Then Ramu laughs."},
+        {"s": "ramu", "n": "அம்மா, சாவி உங்கள் கையிலேயே இருக்கிறது!", "t": "ammā, sāvi ungaḷ kaiyilēyē irukkiṟadhu!", "e": "Mother, the key is in your hand!"},
+        {"s": "amma", "n": "ஐயோ! எனக்கு எவ்வளவு மறதி!", "t": "aiyō! enakku evvaḷavu maṟadhi!", "e": "Oh no! How forgetful I am!"},
+        {"q": "Where was the key?", "o": ["In Mother's hand", "On the table", "Under the bed"]}
+      ] },
+    {"id": "rain", "after": "weather", "icon": "🌧️", "title": {"n": "மழை நாள்", "t": "mazhai nāḷ", "e": "A Rainy Day"}, "cast": {"sita": {"name": "Sita", "emoji": "👧"}, "nanamma": {"name": "Grandma", "emoji": "👵"}}, "lines": [
+        {"s": "n", "n": "வெளியே மழை பெய்கிறது.", "t": "veḷiyē mazhai peygiṟadhu.", "e": "It is raining outside."},
+        {"s": "sita", "n": "பாட்டி, நான் வெளியே விளையாடலாமா?", "t": "pāṭṭi, nān veḷiyē viḷaiyāḍalāmā?", "e": "Grandma, can I play outside?"},
+        {"s": "nanamma", "n": "வேண்டாம். குளிர்ந்த காற்று வீசுகிறது.", "t": "vēṇḍām. kuḷirndha kāṭṟu vīsugiṟadhu.", "e": "No. A cold wind is blowing."},
+        {"q": "Why can't Sita go outside?", "o": ["It's raining and windy", "It is night", "She is sick"]},
+        {"s": "sita", "n": "அப்படியென்றால் நான் என்ன செய்வது?", "t": "appaḍiyendrāl nān enna seyvadhu?", "e": "Then what should I do?"},
+        {"s": "nanamma", "n": "வா, நான் உனக்கு ஒரு கதை சொல்கிறேன்.", "t": "vā, nān unakku oru kadhai solgiṟēn.", "e": "Come, I'll tell you a story."},
+        {"q": "What will Grandma do?", "o": ["Tell a story", "Cook food", "Go outside"]},
+        {"s": "n", "n": "பாட்டி சூடான பாலும் கொடுக்கிறார்.", "t": "pāṭṭi sūḍāna pālum koḍukkiṟār.", "e": "Grandma gives her hot milk too."},
+        {"s": "sita", "n": "மழை நாள் ரொம்ப நல்லா இருக்கு!", "t": "mazhai nāḷ romba nallā irukku!", "e": "A rainy day is really nice!"},
+        {"q": "What does Grandma give Sita?", "o": ["Hot milk", "Cold water", "A mango"]}
+      ] },
+    {"id": "festival", "after": "fest", "icon": "🪔", "title": {"n": "தீபாவளிப் பண்டிகை", "t": "dhīpāvaḷip paṇḍigai", "e": "The Diwali Festival"}, "cast": {"anu": {"name": "Anu", "emoji": "👧"}, "amma": {"name": "Mother", "emoji": "👩"}}, "lines": [
+        {"s": "n", "n": "இன்று தீபாவளி. எல்லோரும் மகிழ்ச்சியாக இருக்கிறார்கள்.", "t": "indru dhīpāvaḷi. ellōrum magizhchchiyāga irukkiṟārgaḷ.", "e": "Today is Diwali. Everyone is happy."},
+        {"s": "amma", "n": "அனு, எழுந்திரு! கோலம் போட வேண்டும்.", "t": "Anu, ezhundhiru! kōlam pōḍa vēṇḍum.", "e": "Anu, get up! We have to draw the rangoli."},
+        {"s": "anu", "n": "சரி அம்மா! நான் வண்ணங்கள் கொண்டு வருகிறேன்.", "t": "sari ammā! nān vaṇṇangaḷ koṇḍu varugiṟēn.", "e": "Okay, Mother! I'll bring the colours."},
+        {"q": "What will Anu and her mother draw?", "o": ["A rangoli (floor art)", "A map", "A picture of a tree"]},
+        {"s": "n", "n": "பிறகு எல்லோரும் புதுத் துணி அணிகிறார்கள்.", "t": "piṟagu ellōrum pudhuth thuṇi aṇigiṟārgaḷ.", "e": "Then everyone wears new clothes."},
+        {"s": "anu", "n": "அம்மா, என் புதுத் துணி நன்றாக இருக்கிறதா?", "t": "ammā, en pudhuth thuṇi nandrāga irukkiṟadhā?", "e": "Mother, do my new clothes look nice?"},
+        {"s": "amma", "n": "மிகவும் அழகாக இருக்கிறது!", "t": "migavum azhagāga irukkiṟadhu!", "e": "They are very beautiful!"},
+        {"q": "What does everyone wear?", "o": ["New clothes", "Old clothes", "Raincoats"]},
+        {"s": "n", "n": "மாலையில் எல்லோரும் விளக்கு ஏற்றி இனிப்பு சாப்பிடுகிறார்கள்.", "t": "mālaiyil ellōrum viḷakku ēṭṟi inippu sāppiḍugiṟārgaḷ.", "e": "In the evening, everyone lights lamps and eats sweets."},
+        {"s": "anu", "n": "தீபாவளி வாழ்த்துகள்!", "t": "dhīpāvaḷi vāzhththugaḷ!", "e": "Happy Diwali!"},
+        {"q": "What does Anu say at the end?", "o": ["தீபாவளி வாழ்த்துகள்!", "இனிய இரவு!", "எனக்குத் தெரியாது."], "native": true}
+      ] },
+    {"id": "pongal", "after": "fest", "icon": "🍲", "title": {"n": "பொங்கல் திருநாள்", "t": "pongal thirunāḷ", "e": "The Pongal Festival"}, "cast": {"meena": {"name": "Meena", "emoji": "👧"}, "paati": {"name": "Grandma", "emoji": "👵"}}, "lines": [
+        {"s": "n", "n": "இன்று தைப்பொங்கல். வீட்டு முன் பெரிய கோலம்.", "t": "indru thaippongal. vīṭṭu mun periya kōlam.", "e": "Today is Thai Pongal. There is a big kolam in front of the house."},
+        {"s": "meena", "n": "பாட்டி, இன்று என்ன சமைக்கிறோம்?", "t": "pāṭṭi, indru enna samaikkiṟōm?", "e": "Grandma, what are we cooking today?"},
+        {"s": "paati", "n": "புதுப் பானையில் பொங்கல் வைக்கிறோம்.", "t": "pudhup pānaiyil pongal vaikkiṟōm.", "e": "We are cooking pongal in a new pot."},
+        {"q": "What do they cook in the new pot?", "o": ["Pongal (sweet rice)", "Fish curry", "Tea"]},
+        {"s": "n", "n": "அரிசி, வெல்லம், பால் எல்லாம் பானையில் போடுகிறார்கள்.", "t": "arisi, vellam, pāl ellām pānaiyil pōḍugiṟārgaḷ.", "e": "They put rice, jaggery and milk into the pot."},
+        {"s": "meena", "n": "பாட்டி, பால் பொங்குகிறது!", "t": "pāṭṭi, pāl pongugiṟadhu!", "e": "Grandma, the milk is boiling over!"},
+        {"s": "paati", "n": "பொங்கலோ பொங்கல்!", "t": "pongalō pongal!", "e": "Pongalo Pongal! (the festival cheer)"},
+        {"q": "What does Grandma shout when the milk boils over?", "o": ["பொங்கலோ பொங்கல்!", "இனிய இரவு!", "எனக்குத் தெரியாது."], "native": true},
+        {"s": "n", "n": "மறுநாள் மாட்டுப் பொங்கல். மாடுகளுக்கு மாலை போடுகிறார்கள்.", "t": "maṟunāḷ māṭṭup pongal. māḍugaḷukku mālai pōḍugiṟārgaḷ.", "e": "The next day is Mattu Pongal. They put garlands on the cows."},
+        {"s": "meena", "n": "நன்றி, சூரியனே! நன்றி, மாடுகளே!", "t": "nandri, sūriyanē! nandri, māḍugaḷē!", "e": "Thank you, Sun! Thank you, cows!"},
+        {"q": "Who does Meena thank?", "o": ["The sun and the cows", "The teacher", "The shopkeeper"]}
+      ] }
+  ]
+  /*END ta*/
 };
