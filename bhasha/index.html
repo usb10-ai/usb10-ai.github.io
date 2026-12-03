@@ -291,7 +291,10 @@ main.has-nav{padding-bottom:96px}
 .celebrate h1.gold{color:var(--gold-dark)} .celebrate h1.fire{color:var(--accent)}
 .celebrate p{margin:0;color:var(--ink-soft);font-size:1.05rem}
 .cstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0}
-.cstat{border:3px solid var(--c);border-radius:18px;overflow:hidden;background:var(--surface)}
+.cstat{border:3px solid var(--c);border-radius:18px;overflow:hidden;background:var(--surface);animation:popin .45s cubic-bezier(.3,1.6,.5,1) backwards}
+.cstat:nth-child(1){animation-delay:1.3s}.cstat:nth-child(2){animation-delay:1.55s}.cstat:nth-child(3){animation-delay:1.8s}
+@keyframes popin{from{opacity:0;transform:scale(.4) translateY(20px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.cstat{animation:none}}
 .cstat .k{background:var(--c);color:#fff;font-size:.72rem;font-weight:900;text-transform:uppercase;letter-spacing:.07em;padding:5px 2px}
 .cstat .v{font-size:1.4rem;font-weight:900;padding:12px 2px;color:var(--c);white-space:nowrap}
 .btn.sky{background:var(--sky);box-shadow:0 4px 0 var(--sky-dark);color:#fff}
@@ -500,7 +503,16 @@ const SFX = {
   select: () => tone(1200, 0, .05, { type: "triangle", vol: .08 }),
   pair: () => { tone(988, 0, .1, { vol: .16 }); tone(1319, .06, .16, { vol: .14 }); },
   combo: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .07, .2, { vol: .16 })),
-  complete: () => { [523, 659, 784].forEach((f, i) => tone(f, i * .12, .22, { type: "triangle", vol: .2 })); tone(1047, .38, .6, { vol: .22 }); tone(1319, .38, .6, { vol: .12 }); tone(1568, .38, .6, { vol: .08 }); },
+  complete: () => {
+    // a short cheerful tune: G C E G | E G C(high), with a soft harmony and a held chord
+    [[392, 0, .14], [523, .13, .14], [659, .26, .14], [784, .39, .2], [659, .6, .12], [784, .72, .12]].forEach(([f, t, d]) => { tone(f, t, d, { type: "triangle", vol: .2 }); tone(f / 2, t, d, { vol: .06 }); });
+    [1047, 1319, 1568].forEach((f, i) => tone(f, .88, .9, { type: i ? "sine" : "triangle", vol: i ? .09 : .2 }));
+    tone(262, .88, .9, { type: "triangle", vol: .1 });
+  },
+  tick: () => tone(1800 + Math.random() * 300, 0, .04, { type: "triangle", vol: .05 }),
+  pop: () => { tone(500, 0, .08, { vol: .14, to: 1100 }); tone(1400, .05, .06, { type: "triangle", vol: .05 }); },
+  coins: () => [0, .07, .14, .21, .3].forEach((t, i) => { tone(1976 + i * 120, t, .09, { type: "square", vol: .03 }); tone(2637 + i * 160, t + .03, .12, { vol: .07 }); }),
+  whoosh: () => { tone(180, 0, .45, { type: "sawtooth", vol: .05, to: 900 }); tone(260, .05, .4, { type: "triangle", vol: .06, to: 1300 }); [523, 659, 784, 1047].forEach((f, i) => tone(f, .35 + i * .09, .25, { type: "triangle", vol: .15 })); },
   fail: () => [392, 330, 262].forEach((f, i) => tone(f, i * .18, .3, { type: "triangle", vol: .16 })),
   sparkle: () => [1319, 1568, 1976, 2637, 3136].forEach((f, i) => tone(f, i * .05, .18, { vol: .09 })),
   unit: () => {
@@ -1080,7 +1092,7 @@ function confetti(n = 36) {
 const mmss = secs => `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
 function countUp(el, to) {
   if (!el) return; let v = 0; const step = Math.max(1, Math.round(to / 20));
-  const t = setInterval(() => { v = Math.min(to, v + step); el.textContent = "⚡ " + v; if (v >= to) clearInterval(t); }, 40);
+  const t = setInterval(() => { v = Math.min(to, v + step); el.textContent = "⚡ " + v; sfx("tick"); if (v >= to) clearInterval(t); }, 55);
 }
 function finish(passed) {
   view = "result";
@@ -1131,7 +1143,8 @@ function finish(passed) {
     <p style="font-size:.85rem">${parts.join(" · ")} · accuracy ${acc}%</p>
     ${R.piece ? `<p class="piece-note">🧩 +1 puzzle piece for ${esc(eventNow().name)} <b>(${eventNow().today}/${DAILY_PIECES} today)</b></p>` : ""}
     <div style="display:grid;gap:12px;margin-top:14px"><button class="btn sky" data-claim>Claim XP</button></div></div></div>`;
-  countUp($("#xpv"), xp);
+  [400, 650, 900].forEach(ms => setTimeout(() => sfx("pop"), ms + 900));
+  setTimeout(() => countUp($("#xpv"), xp), 1700);
 }
 function showUnitDone(ui) {
   view = "result"; sfx("unit");
@@ -1172,7 +1185,7 @@ function nextAfter() {
   if (f) f(); else { R = null; view = "home"; render._scrolled = false; render(); }
 }
 function showStreak() {
-  view = "result";
+  view = "result"; setTimeout(() => sfx("whoosh"), 250);
   const days = [...Array(7)].map((_, i) => dayOffset(i - 6));
   app.innerHTML = `<div class="wrap"><div class="celebrate">${confetti(24)}
     <div><span class="hero-emoji" aria-hidden="true">🔥</span></div>
@@ -1187,7 +1200,7 @@ document.addEventListener("click", e => {
   if (!R || (view !== "lesson" && view !== "result")) return;
   const t = e.target.closest("button"); if (!t) return;
   if (view === "result") {
-    if (t.hasAttribute("data-claim")) { if (R.goalHit) toast("🎯 Daily goal reached!"); nextAfter(); }
+    if (t.hasAttribute("data-claim")) { sfx("coins"); if (R.goalHit) toast("🎯 Daily goal reached!"); nextAfter(); }
     else if (t.hasAttribute("data-next")) nextAfter();
     else if (t.hasAttribute("data-back")) { R = null; view = "home"; render._scrolled = false; render(); }
     else if (t.hasAttribute("data-retry")) { const m = R.meta; if (m.kind === "lesson") startLesson(buildLesson(m.u, m.l), m); else render(); }
@@ -1333,7 +1346,7 @@ function storyFinish() {
 }
 document.addEventListener("click", e => {
   if (!ST || (view !== "story" && view !== "storyEnd")) return;
-  if (view === "storyEnd") { if (e.target.closest("[data-st-back]")) { ST = null; view = "home"; render(); } return; }
+  if (view === "storyEnd") { if (e.target.closest("[data-st-back]")) { sfx("coins"); ST = null; view = "home"; render(); } return; }
   const t = e.target.closest("button,[data-st-tr]"); if (!t) return;
   if (t.hasAttribute("data-st-quit")) { if (ST.step < 1 || confirm("Close this story? You can read it again any time.")) { ST = null; view = "home"; render(); } return; }
   if (t.id === "stGo") { storyNext(); return; }
