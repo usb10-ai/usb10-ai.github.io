@@ -306,6 +306,54 @@ main.has-nav{padding-bottom:96px}
 .modal .big{font-size:4.5rem;line-height:1;animation:hop 1.1s ease-in-out infinite}
 .modal h2{margin:0;font-size:1.6rem;font-weight:900;color:var(--gold-dark)}
 @media (max-width:400px){.brand .bname{display:none}}
+.mascot-wrap{position:relative;display:inline-block;line-height:1}
+.mascot-wrap .acc{position:absolute;right:-.1em;top:-.15em;font-size:.48em;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.prompt.read{align-items:flex-start}
+.prompt.read .reader{font-size:3.2rem;line-height:1;flex:none}
+.prompt.read .bubble{flex:1}
+.piece-note{background:color-mix(in srgb,var(--gold) 18%,var(--surface));border-radius:12px;padding:8px 12px;font-size:.9rem!important;color:var(--ink)!important}
+.btn.gold{background:var(--gold);box-shadow:0 4px 0 var(--gold-dark);color:#2b2208}
+.milestone{min-height:100dvh;display:flex;align-items:center;text-align:center;position:relative;overflow:hidden;background:var(--bg)}
+.milestone .glow{position:absolute;left:-20%;right:-20%;top:-30%;height:60%;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--gold) 55%,transparent),transparent 70%)}
+.milestone .orb{width:190px;height:190px;margin:0 auto 26px;border-radius:50%;display:grid;place-items:center;font-size:6rem;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--gold) 45%,var(--surface)),color-mix(in srgb,var(--gold) 15%,var(--surface)));box-shadow:0 0 0 10px color-mix(in srgb,var(--gold) 25%,transparent),0 0 60px color-mix(in srgb,var(--gold) 50%,transparent);animation:hop 1.4s ease-in-out infinite}
+.milestone .big{font-size:5.2rem;font-weight:900;line-height:1;color:var(--gold-dark);letter-spacing:-.02em}
+.milestone .lbl{font-size:1.5rem;font-weight:900;margin:8px 0 40px;color:var(--ink)}
+.spk{position:absolute;color:var(--gold);font-size:1.6rem;animation:twinkle 1.6s ease-in-out infinite}
+.spk.s1{top:9%;left:48%}.spk.s2{top:16%;left:18%;animation-delay:.3s}.spk.s3{top:14%;right:16%;animation-delay:.6s}.spk.s4{top:26%;left:10%;font-size:1rem;animation-delay:.9s}.spk.s5{top:28%;right:12%;font-size:1.1rem;animation-delay:1.2s}
+@keyframes twinkle{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+.evchip{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:18px;padding:10px 14px;margin:12px 0 0;color:#fff;background:var(--sky);box-shadow:0 5px 0 color-mix(in srgb,var(--sky) 65%,#000)}
+.evchip .art{font-size:2.2rem;width:50px;height:50px;display:grid;place-items:center;background:rgba(255,255,255,.2);border-radius:14px;flex:none}
+.evchip .tt{flex:1;min-width:0}.evchip small{display:block;font-weight:900;font-size:.72rem;letter-spacing:.06em;color:#ffe27a}
+.evchip b{display:block;font-size:1.05rem}.evchip .tt span{display:block;font-size:.82rem;opacity:.95}
+.evhead{background:var(--sky);color:#fff;padding-bottom:0;overflow:hidden}
+.evhead .days{text-align:center;font-weight:900;color:#ffe27a;margin:6px 0 10px;letter-spacing:.06em}
+.parade{display:flex;justify-content:center;align-items:flex-end;gap:6px;font-size:3rem;padding:6px 0 0}
+.parade .mascot-wrap{font-size:4.4rem}
+.parade span{animation:floaty 3s ease-in-out infinite}.parade span:nth-child(2n){animation-delay:.5s}
+.sect{display:flex;justify-content:space-between;font-weight:900;color:var(--ink-faint);letter-spacing:.06em;font-size:.85rem;margin-top:20px}
+.evh{margin:6px 0 14px;font-size:1.3rem;font-weight:900}
+.daily{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dcard{border:2px solid var(--line);border-radius:18px;overflow:hidden;text-align:center;background:var(--surface)}
+.dcard .pc{font-size:2.6rem;padding:14px 0;filter:grayscale(1);opacity:.45}
+.dcard.got .pc{filter:none;opacity:1}
+.dcard .ck{background:var(--surface-2);height:40px;display:grid;place-items:center}
+.dcard.got .ck{color:#fff;font-weight:900}.dcard.got .ck::before{content:"";position:absolute}
+.dcard.got .ck{background:var(--sky)}
+.daily.lbls{margin-top:6px;text-align:center;font-weight:800;color:var(--ink-soft)}
+.puzzles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.puz{border:2px solid var(--line);border-radius:18px;padding:12px;text-align:center;background:var(--surface);display:grid;gap:6px;justify-items:center}
+.puz.done{border-color:var(--gold)}
+.puz small{color:var(--ink-soft);font-size:.78rem}
+.pz{position:relative;width:110px;height:110px;border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--sky) 15%,var(--surface));display:grid;place-items:center}
+.pz .pa{font-size:5.4rem;line-height:1}
+.grid9{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:0}
+.grid9 i{background:color-mix(in srgb,var(--sky) 35%,var(--surface-2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sky) 55%,var(--surface));transition:opacity .4s;display:grid;place-items:center}
+.grid9 i:not(.open)::after{content:"?";font-style:normal;font-weight:900;color:color-mix(in srgb,var(--sky) 70%,var(--ink-faint));font-size:.9rem}
+.grid9 i.open{opacity:0}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.bdg{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:6px 10px;font-size:1.6rem;display:flex;flex-direction:column;align-items:center;min-width:76px}
+.bdg small{font-size:.68rem;font-weight:800;color:var(--ink-soft)}
+.bdg.on{border-color:var(--ok);background:var(--ok-soft)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:.9rem;z-index:20;max-width:calc(100% - 32px)}
 </style>
 </head>
@@ -417,21 +465,33 @@ function speak(text, lang = S.lang, slow) {
     speechSynthesis.speak(u);
   } catch (e) {}
 }
+/* Sound effects, synthesised with Web Audio (no files needed). */
 let actx = null;
-function chime(good) {
-  if (!S.sound) return;
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    const notes = good ? [660, 880] : [300, 220];
-    notes.forEach((f, i) => {
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.type = good ? "sine" : "triangle"; o.frequency.value = f;
-      const t = actx.currentTime + i * .11;
-      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.18, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .18);
-      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + .2);
-    });
-  } catch (e) {}
+function audio() {
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  if (actx.state === "suspended") actx.resume();
+  return actx;
 }
+function tone(f, start, dur, { type = "sine", vol = .22, to = null } = {}) {
+  const a = audio(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime + start;
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02);
+}
+const SFX = {
+  correct: () => { tone(784, 0, .16, { vol: .2 }); tone(1047, .09, .32, { vol: .22 }); tone(1568, .09, .32, { type: "triangle", vol: .05 }); },
+  wrong: () => { tone(220, 0, .16, { type: "square", vol: .07, to: 196 }); tone(165, .12, .3, { type: "square", vol: .07, to: 130 }); },
+  select: () => tone(1200, 0, .05, { type: "triangle", vol: .08 }),
+  pair: () => { tone(988, 0, .1, { vol: .16 }); tone(1319, .06, .16, { vol: .14 }); },
+  combo: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .07, .2, { vol: .16 })),
+  complete: () => { [523, 659, 784].forEach((f, i) => tone(f, i * .12, .22, { type: "triangle", vol: .2 })); tone(1047, .38, .6, { vol: .22 }); tone(1319, .38, .6, { vol: .12 }); tone(1568, .38, .6, { vol: .08 }); },
+  fail: () => [392, 330, 262].forEach((f, i) => tone(f, i * .18, .3, { type: "triangle", vol: .16 })),
+  sparkle: () => [1319, 1568, 1976, 2637, 3136].forEach((f, i) => tone(f, i * .05, .18, { vol: .09 })),
+  milestone: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .1, .3, { type: "triangle", vol: .18 })); [1047, 1319, 1568].forEach(f => tone(f, .45, .9, { vol: .1 })); }
+};
+function sfx(name) { if (!S.sound) return; try { SFX[name](); } catch (e) {} }
+function chime(good) { sfx(good ? "correct" : "wrong"); }
 function toast(msg) {
   const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
   document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
@@ -453,6 +513,48 @@ function addXp(n) {
   save();
   return extended;
 }
+
+/* ---------- Stats & milestones ---------- */
+const stats = () => (P().stats = P().stats || { correct: 0, lessons: 0, perfect: 0 });
+function countCorrect() { stats().correct++; }
+const MILESTONES = [10, 25, 50, 100, 200, 300, 500, 750, 1000, 1250, 1500, 2000, 2500, 3000, 4000, 5000, 7500, 10000];
+const LESSON_MILESTONES = [1, 5, 10, 25, 50, 75, 100, 150, 200, 300];
+const crossed = (list, before, after) => list.filter(m => before < m && after >= m).pop();
+
+/* ---------- Monthly event: daily lessons earn puzzle pieces; finished puzzles earn badges ---------- */
+const EVENTS = [
+  { name: "Sankranti Kites", sky: "#2e86c1", art: ["🪁", "🐄", "🌾", "🍬"], rewards: [["kite", "🪁", "Kite"], ["sugarcane", "🎋", "Sugarcane stick"], ["bell", "🔔", "Bull's bell"], ["pot", "🏺", "Clay pot"]] },
+  { name: "Spring Blossoms", sky: "#c0398b", art: ["🌸", "🦋", "🐝", "🌷"], rewards: [["flower", "🌸", "Flower crown"], ["butterfly", "🦋", "Butterfly"], ["bee", "🐝", "Bee buddy"], ["tulip", "🌷", "Tulip"]] },
+  { name: "Holi Colours", sky: "#9b59b6", art: ["🎨", "🌈", "💦", "🎉"], rewards: [["palette", "🎨", "Paint palette"], ["rainbow", "🌈", "Rainbow"], ["splash", "💦", "Colour splash"], ["party", "🎉", "Party popper"]] },
+  { name: "Ugadi New Year", sky: "#3f9b3a", art: ["🥭", "🌿", "🪔", "📜"], rewards: [["mango", "🥭", "Mango"], ["leaf", "🌿", "Mango leaves"], ["lamp", "🪔", "Oil lamp"], ["scroll", "📜", "Almanac"]] },
+  { name: "Summer Mangoes", sky: "#e8742a", art: ["☀️", "🥭", "🍉", "🕶️"], rewards: [["sun", "☀️", "Sunshine"], ["shades", "🕶️", "Sunglasses"], ["melon", "🍉", "Watermelon"], ["cap", "🧢", "Cap"]] },
+  { name: "Rath Yatra", sky: "#d64545", art: ["🛕", "🎡", "🥁", "🚩"], rewards: [["temple", "🛕", "Temple"], ["drum", "🥁", "Drum"], ["flag", "🚩", "Flag"], ["wheel", "🎡", "Chariot wheel"]] },
+  { name: "Monsoon Days", sky: "#0e7c86", art: ["🌧️", "☔", "🐸", "🌊"], rewards: [["umbrella", "☔", "Umbrella"], ["frog", "🐸", "Frog friend"], ["cloud", "🌧️", "Rain cloud"], ["wave", "🌊", "Wave"]] },
+  { name: "Independence Day", sky: "#16a085", art: ["🇮🇳", "🎆", "🕊️", "🎈"], rewards: [["flagin", "🇮🇳", "Tricolour"], ["dove", "🕊️", "Dove"], ["balloon", "🎈", "Balloon"], ["fireworks", "🎆", "Fireworks"]] },
+  { name: "Bathukamma Flowers", sky: "#c99400", art: ["🌼", "🌻", "💐", "🎶"], rewards: [["daisy", "🌼", "Marigold"], ["sunflower", "🌻", "Sunflower"], ["bouquet", "💐", "Bouquet"], ["music", "🎶", "Folk song"]] },
+  { name: "Diwali Lights", sky: "#8e5a2b", art: ["🪔", "🎇", "🍬", "✨"], rewards: [["diya", "🪔", "Diya"], ["sparkler", "🎇", "Sparkler"], ["sweets", "🍬", "Sweets"], ["sparkles", "✨", "Sparkles"]] },
+  { name: "Harvest Fair", sky: "#5d6d7e", art: ["🌾", "🚜", "🍚", "🐂"], rewards: [["paddy", "🌾", "Paddy sheaf"], ["tractor", "🚜", "Tractor"], ["rice", "🍚", "Rice bowl"], ["ox", "🐂", "Ox"]] },
+  { name: "Winter Fair", sky: "#2e86c1", art: ["❄️", "☃️", "🧣", "🎁"], rewards: [["scarf", "🧣", "Woolly scarf"], ["snowman", "☃️", "Snowman"], ["gift", "🎁", "Gift box"], ["crown", "👑", "Winter crown"]] }
+];
+const PIECES = 9, DAILY_PIECES = 3;
+function eventNow() {
+  const d = new Date(), key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, ev = EVENTS[d.getMonth()];
+  const end = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+  S.ev = S.ev && S.ev.m === key ? S.ev : { m: key, pieces: 0, days: {} };
+  return { ...ev, key, daysLeft: Math.ceil((end - d) / 864e5), today: S.ev.days[today()] || 0, pieces: S.ev.pieces, total: PIECES * ev.art.length };
+}
+/* Call when a lesson, practice or story is finished. Returns the new piece number, or 0 if today's pieces are used up. */
+function earnPiece() {
+  const ev = eventNow(), t = today();
+  if ((S.ev.days[t] || 0) >= DAILY_PIECES || S.ev.pieces >= ev.total) return 0;
+  S.ev.days[t] = (S.ev.days[t] || 0) + 1; S.ev.pieces++;
+  const done = Math.floor(S.ev.pieces / PIECES);
+  if (S.ev.pieces % PIECES === 0) { S.badges = S.badges || {}; const r = ev.rewards[done - 1]; S.badges[r[0]] = { emoji: r[1], name: r[2], month: ev.key }; if (!S.wear) S.wear = r[0]; }
+  save();
+  return S.ev.pieces;
+}
+const wornBadge = () => (S.wear && S.badges && S.badges[S.wear]) || null;
+function mascot(cls = "") { const b = wornBadge(); return `<span class="mascot-wrap ${cls}" aria-hidden="true">🦚${b ? `<span class="acc">${b.emoji}</span>` : ""}</span>`; }
 
 /* ---------- Exercise generation ---------- */
 const L = () => S.lang;
@@ -499,6 +601,13 @@ function buildToEnglish(s, sentPool) {
   return { type: "build", qtype: "Translate this sentence", title: "", sentence: s, target: "e",
     bank: shuffle([...ans, ...extra]), answer: s.e, reveal: s.e };
 }
+const READERS = ["👩‍🏫", "🧔", "👵", "🧑‍🌾", "👨‍🍳", "🧕", "👴", "🧒"];
+function readRespond(s, pool) {
+  const others = shuffle(pool.filter(x => x.e !== s.e && x.n !== s.n)).slice(0, 2);
+  const opts = shuffle([s, ...others]);
+  return { type: "mcq", qtype: "Read and respond", title: "", item: s, mode: "read", who: READERS[Math.random() * READERS.length | 0],
+    options: opts.map(o => ({ html: esc(o.e), key: o.e })), answer: s.e, reveal: s.e };
+}
 function matchPairs(items) {
   return { type: "match", qtype: "Tap the matching pairs", title: "", pairs: pick(items, Math.min(5, items.length)) };
 }
@@ -530,11 +639,13 @@ function buildLesson(unitIdx, lessonIdx) {
       ex.push(buildToEnglish(s, prior));
     }
     for (const s of pick(sents, Math.min(4, sents.length))) ex.push(buildToNative(s, prior, items));
+    for (const s of pick(sents, 2)) ex.push(readRespond(s, prior));
   } else {
     for (const it of pick(items, 5)) ex.push(mcqTranslate(it, pool));
     for (const it of pick(items, 3)) ex.push(listen ? mcqListen(it, items) : mcqMeaning(it, pool));
     ex.push(matchPairs(items));
     for (const s of pick(sents, 4)) ex.push(Math.random() < .6 ? buildToNative(s, prior, items) : buildToEnglish(s, prior));
+    if (sents.length) ex.push(readRespond(pick(sents, 1)[0], prior));
   }
   return ex;
 }
@@ -547,6 +658,7 @@ function buildPractice() {
   for (const it of pick(items, 3)) ex.push(canSpeak(L()) ? mcqListen(it, items) : mcqMeaning(it, pool));
   ex.push(matchPairs(items));
   for (const s of pick(sents, 3)) ex.push(Math.random() < .5 ? buildToNative(s, sents, items) : buildToEnglish(s, sents));
+  for (const s of pick(sents, 2)) ex.push(readRespond(s, sents));
   return shuffle(ex.filter(e => e.type !== "match")).concat(ex.filter(e => e.type === "match"));
 }
 function buildLetterQuiz(kind) {
@@ -585,6 +697,7 @@ function topBar() {
 function render() {
   if (view === "pick") return renderPick();
   if (view === "guide") return renderGuide();
+  if (view === "event") return renderEvent();
   if (view === "home") return renderHome();
 }
 
@@ -629,12 +742,49 @@ function openChest(uid) {
   if (P().chests[uid]) return;
   const xp = 5 + Math.floor(Math.random() * 11); // 5–15 XP
   P().chests[uid] = xp;
-  addXp(xp); chime(true);
+  addXp(xp); sfx("sparkle");
   render();
   document.body.insertAdjacentHTML("beforeend", `<div class="modal-bg" role="dialog" aria-label="Treasure chest"><div class="modal">
     <div class="big">🎁</div><h2>+${xp} XP</h2><p style="margin:0;color:var(--ink-soft)">You opened the treasure chest for finishing the unit!</p>
     <button class="btn wide" data-claim-chest>Claim</button></div></div>`);
   document.querySelector("[data-claim-chest]").onclick = () => { const m = $(".modal-bg"); if (m) m.remove(); render(); };
+}
+function eventChip() {
+  const ev = eventNow();
+  return `<button class="evchip" data-act="event" style="--sky:${ev.sky}">
+    <span class="art">${ev.art[Math.min(ev.art.length - 1, Math.floor(ev.pieces / PIECES))]}</span>
+    <span class="tt"><small>⏱ ${ev.daysLeft} days left</small><b>${esc(ev.name)}</b><span>🧩 ${ev.today}/${DAILY_PIECES} pieces today · ${ev.pieces}/${ev.total} collected</span></span>
+    <span style="font-size:1.3rem">›</span></button>`;
+}
+function renderEvent() {
+  const ev = eventNow();
+  const now = new Date(), mid = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1), hrs = Math.ceil((mid - now) / 36e5);
+  const badges = S.badges || {};
+  app.innerHTML = `<div class="evhead" style="--sky:${ev.sky}"><div class="wrap">
+      <div style="display:flex;align-items:center;gap:10px;padding-top:12px"><button class="x" data-act="eventBack" aria-label="Close" style="color:#fff">✕</button>
+        <h1 style="flex:1;text-align:center;margin:0;font-size:1.45rem">${esc(ev.name)}</h1><span style="width:30px"></span></div>
+      <p class="days">⏱ ${ev.daysLeft} DAYS</p>
+      <div class="parade">${mascot()}${ev.art.map(a => `<span>${a}</span>`).join("")}</div></div></div>
+    <main class="wrap">
+      <div class="sect"><span>DAILY REWARDS</span><span>⏱ NEXT IN ${hrs}H</span></div>
+      <h2 class="evh">Do lessons to earn puzzle pieces</h2>
+      <div class="daily">${[1, 2, 3].map(n => `<div class="dcard ${ev.today >= n ? "got" : ""}"><div class="pc">🧩</div><div class="ck">${ev.today >= n ? "✓" : ""}</div></div>`).join("")}</div>
+      <div class="daily lbls">${[1, 2, 3].map(n => `<span>${n} lesson${n > 1 ? "s" : ""}</span>`).join("")}</div>
+      <button class="btn ghost wide" data-act="eventLesson" style="margin:14px 0 6px">${ev.today >= DAILY_PIECES ? "Come back tomorrow for more pieces" : "Start a lesson"}</button>
+      <div class="sect" style="margin-top:22px"><span>YOUR PUZZLES</span><span>${ev.pieces}/${ev.total}</span></div>
+      <h2 class="evh">Finish each puzzle to earn a badge</h2>
+      <div class="puzzles">${ev.art.map((a, i) => {
+        const have = Math.max(0, Math.min(PIECES, ev.pieces - i * PIECES)), r = ev.rewards[i], got = !!badges[r[0]] && have >= PIECES;
+        return `<div class="puz ${got ? "done" : ""}"><div class="pz"><span class="pa">${a}</span>
+          <div class="grid9">${[...Array(PIECES)].map((_, k) => `<i class="${k < have ? "open" : ""}"></i>`).join("")}</div></div>
+          <b>${got ? r[1] + " " + esc(r[2]) : `${have}/${PIECES} pieces`}</b>
+          ${got ? `<button class="btn ${S.wear === r[0] ? "ok" : "ghost"}" data-wear="${r[0]}" style="padding:6px 10px;font-size:.72rem">${S.wear === r[0] ? "Wearing" : "Wear"}</button>` : `<small>Reward: ${r[1]} ${esc(r[2])}</small>`}</div>`;
+      }).join("")}</div>
+      ${Object.keys(badges).length ? `<div class="sect" style="margin-top:22px"><span>YOUR BADGES</span><span>${Object.keys(badges).length}</span></div>
+        <div class="badges">${Object.entries(badges).map(([id, b]) => `<button class="bdg ${S.wear === id ? "on" : ""}" data-wear="${id}" title="${esc(b.name)}">${b.emoji}<small>${esc(b.name)}</small></button>`).join("")}
+        <button class="bdg ${!S.wear ? "on" : ""}" data-wear="" title="No badge">🦚<small>None</small></button></div>` : ""}
+      <p class="foot-note">A new event starts every month. Pieces and badges are shared by Telugu and Odia.</p>
+    </main>`;
 }
 let guideUnit = 0;
 function renderGuide() {
@@ -659,6 +809,7 @@ function renderHome() {
   body += `<div style="height:6px"></div>`;
   if (tab === "learn") {
     body += updateBanner();
+    body += eventChip();
     body += `<div class="goal">${ring(xpToday / S.goal)}<div style="flex:1"><b>Daily goal: ${Math.min(xpToday, S.goal)} / ${S.goal} XP</b><small>${xpToday >= S.goal ? "Goal reached — nice work!" : "Finish a lesson to earn 10–15 XP."}</small></div>
       <button class="btn ghost" data-act="practice" style="padding:10px 14px">Practice</button></div>`;
     let currentFound = false;
@@ -716,6 +867,8 @@ function renderHome() {
       <div class="card"><div class="v">⚡ ${P().xp}</div><div class="k">${esc(c.name)} XP</div></div>
       <div class="card"><div class="v">📘 ${doneLessons(S.lang)}/${totalLessons(S.lang)}</div><div class="k">Lessons done</div></div>
       <div class="card"><div class="v">💬 ${words}</div><div class="k">Words learned</div></div>
+      <div class="card"><div class="v">✅ ${stats().correct.toLocaleString("en-IN")}</div><div class="k">Correct answers</div></div>
+      <div class="card"><div class="v">🏅 ${Object.keys(S.badges || {}).length}</div><div class="k">Badges</div></div>
     </div>
     <div class="card"><b>XP this week</b>
       <div class="week">${days.map(d => { const v = S.daily[d] || 0; return `<div class="bar" title="${d}: ${v} XP"><i style="height:${Math.round(v / max * 80)}%;${v >= S.goal ? "" : "opacity:.55"}"></i><span>${"SMTWTFS"[new Date(d + "T12:00").getDay()]}</span></div>`; }).join("")}</div>
@@ -743,6 +896,7 @@ app.addEventListener("click", e => {
   if (t.dataset.tab) { const same = tab === t.dataset.tab; tab = t.dataset.tab; render(); if (!same) window.scrollTo(0, 0); else if (tab === "learn") { const cur = $(".node.current"); if (cur) cur.scrollIntoView({ block: "center", behavior: "smooth" }); } return; }
   if (t.dataset.guide) { guideUnit = +t.dataset.guide; view = "guide"; renderGuide(); window.scrollTo(0, 0); return; }
   if (t.dataset.chest) { openChest(t.dataset.chest); return; }
+  if (t.dataset.wear != null) { S.wear = t.dataset.wear || null; save(); sfx("select"); renderEvent(); return; }
   if (t.dataset.claimChest != null) { const m = $(".modal-bg"); if (m) m.remove(); render(); return; }
   if (t.dataset.say) { speak(t.dataset.say); return; }
   if (t.dataset.quiz) { startLesson(buildLetterQuiz(t.dataset.quiz), { kind: "letters" }); return; }
@@ -750,6 +904,9 @@ app.addEventListener("click", e => {
   if (t.dataset.lesson) { const [u, l] = t.dataset.lesson.split(":").map(Number); startLesson(buildLesson(u, l), { kind: "lesson", u, l }); return; }
   const act = t.dataset.act;
   if (act === "pick") { view = "pick"; render(); }
+  else if (act === "event") { view = "event"; renderEvent(); window.scrollTo(0, 0); }
+  else if (act === "eventBack") { view = "home"; render(); }
+  else if (act === "eventLesson") { view = "home"; tab = "learn"; render._scrolled = false; render(); }
   else if (act === "guideBack") { view = "home"; render(); setTimeout(() => { const g = document.querySelector(`[data-guide="${guideUnit}"]`); if (g) g.closest("section").scrollIntoView({ block: "start" }); }, 0); }
   else if (act === "home") { view = S.lang ? "home" : "pick"; render(); }
   else if (act === "practice") { const ex = buildPractice(); if (!ex) toast("Finish your first lesson to unlock practice."); else startLesson(ex, { kind: "practice" }); }
@@ -767,7 +924,7 @@ app.addEventListener("change", e => {
 /* ---------- Lesson runner ---------- */
 let R = null; // runner state
 function startLesson(exercises, meta) {
-  R = { queue: exercises.slice(), total: exercises.length, done: 0, hearts: MAX_HEARTS, mistakes: 0, combo: 0, best: 0, meta, state: "ask", sel: null, built: [], start: Date.now() };
+  R = { queue: exercises.slice(), total: exercises.length, done: 0, hearts: MAX_HEARTS, mistakes: 0, combo: 0, best: 0, correct0: stats().correct, meta, state: "ask", sel: null, built: [], start: Date.now() };
   view = "lesson"; window.scrollTo(0, 0); showEx();
 }
 function current() { return R.queue[0]; }
@@ -789,11 +946,16 @@ function showEx() {
     if (ex.mode === "n2e" || ex.mode === "letter") {
       inner += `<div class="prompt"><div class="mascot">🦚</div>${sp ? `<button class="speak" data-speak="${esc(ex.item.n)}" aria-label="Play">🔊</button>` : ""}
         <div class="bubble">${nat(ex.item.n, "n")}${S.translit && ex.mode === "n2e" ? `<span class="t">${esc(ex.item.t)}</span>` : ""}</div></div>`;
+    } else if (ex.mode === "read") {
+      inner += `<div class="prompt read"><div class="reader">${ex.who}</div><div class="bubble">
+        ${sp ? `<button class="speak" data-speak="${esc(ex.item.n)}" aria-label="Play" style="float:left;margin:0 10px 4px 0;width:36px;height:36px">🔊</button>` : ""}
+        ${nat(ex.item.n, "n")}${S.translit ? `<span class="t">${esc(ex.item.t)}</span>` : ""}</div></div>
+        <p style="font-weight:900;font-size:1.1rem;margin:0 0 12px">What does this mean?</p>`;
     } else if (ex.mode === "listen") {
       inner += `<button class="speak big" data-speak="${esc(ex.item.n)}" aria-label="Play again">🔊</button>
         <div style="text-align:center;margin:-14px 0 20px"><button class="stat" data-speak-slow="${esc(ex.item.n)}" style="margin:auto;color:var(--sky)">🐢 slower</button></div>`;
     }
-    inner += `<div class="opts ${ex.grid || ex.options.every(o => o.key.length < 14) && ex.mode !== "n2e" ? "two" : ""}">${ex.options.map((o, i) =>
+    inner += `<div class="opts ${ex.grid || ex.options.every(o => o.key.length < 14) && ex.mode !== "n2e" && ex.mode !== "read" ? "two" : ""}">${ex.options.map((o, i) =>
       `<button class="opt" data-opt="${i}"><span class="k">${i + 1}</span><span>${o.html}</span></button>`).join("")}</div>`;
   } else if (ex.type === "build") {
     const s = ex.sentence, src = ex.target === "n" ? `<span>${esc(s.e)}</span>` : nat(s.n, "n") + (S.translit ? `<span class="t">${esc(s.t)}</span>` : "");
@@ -821,7 +983,7 @@ function showEx() {
       <div class="fb" id="fb">${ex.type === "match" ? `<span style="color:var(--ink-soft)">Tap ${/^[AEIOU]/.test(course().name) ? "an" : "a"} ${esc(course().name)} word, then its meaning.</span>` : ""}</div>
       ${ex.type === "match" ? "" : `<button class="btn" id="go" ${disabled}>${btnLabel}</button>`}
     </div></footer></div>`;
-  if ((ex.type === "intro" || ex.mode === "listen") && sp) setTimeout(() => speak(ex.item.n), 250);
+  if ((ex.type === "intro" || ex.mode === "listen" || ex.mode === "read") && sp) setTimeout(() => speak(ex.item.n), 250);
   if (ex.type === "build" && ex.target === "e" && sp) setTimeout(() => speak(ex.sentence.n), 250);
 }
 
@@ -860,8 +1022,9 @@ function bumpCombo(ok) {
 function feedback(ok) {
   const ex = current();
   R.state = "fb";
-  chime(ok);
   bumpCombo(ok);
+  sfx(ok && R.combo >= 5 && R.combo % 5 === 0 ? "combo" : ok ? "correct" : "wrong");
+  if (ok) countCorrect();
   const foot = $("#foot"), fb = $("#fb"), go = $("#go");
   foot.classList.add(ok ? "right" : "wrong");
   const isNat = ex.mode === "e2n" || ex.mode === "listen" || ex.target === "n";
@@ -876,7 +1039,7 @@ function feedback(ok) {
     $(".hearts").textContent = "❤️ " + R.hearts;
     $(".lbody .wrap").classList.add("shake");
   }
-  if (ok && canSpeak(L()) && (ex.mode === "e2n" || ex.target === "n")) speak(ex.answer);
+  if (ok && canSpeak(L()) && (ex.mode === "e2n" || ex.target === "n")) setTimeout(() => speak(ex.answer), 450);
   R.lastOk = ok;
 }
 
@@ -903,6 +1066,7 @@ function finish(passed) {
   const secs = Math.round((Date.now() - R.start) / 1000);
   const acc = Math.round(R.total / Math.max(1, R.total + R.mistakes) * 100);
   if (!passed) {
+    setTimeout(() => sfx("fail"), 100);
     app.innerHTML = `<div class="wrap"><div class="result fail">
       <div class="emoji">💔</div><h1>Out of hearts</h1>
       <p>Mistakes happen. Try the lesson again — you'll get it.</p>
@@ -916,6 +1080,14 @@ function finish(passed) {
   const before = S.daily[today()] || 0;
   R.streakUp = addXp(xp);
   R.goalHit = before < S.goal && before + xp >= S.goal;
+  const st = stats(); st.lessons++; if (perfect) st.perfect++;
+  R.piece = earnPiece();
+  R.after = [];
+  const mc = crossed(MILESTONES, (R.correct0 || 0), st.correct); if (mc) R.after.push(() => showMilestone(mc, `correct answers in ${course().name}!`));
+  const ml = crossed(LESSON_MILESTONES, st.lessons - 1, st.lessons); if (ml && ml > 1) R.after.push(() => showMilestone(ml, `lessons completed in ${course().name}!`));
+  if (R.piece && R.piece % PIECES === 0) { const ev = eventNow(), r = ev.rewards[R.piece / PIECES - 1]; R.after.push(() => showBadge(r, ev)); }
+  if (R.streakUp) R.after.push(showStreak);
+  setTimeout(() => sfx("complete"), 150);
   const speedy = secs / Math.max(1, R.total) <= 7;
   const unitDoneNow = m.kind === "lesson" && m.l === lessonCount(course().units[m.u]) - 1;
   const [head, cls, sub] =
@@ -926,7 +1098,7 @@ function finish(passed) {
     ["Lesson complete!", "gold", "Keep it up — every lesson counts."];
   const parts = [`+${base} lesson`].concat(perfect ? [`+${perfect} perfect`] : [], comboBonus ? [`+${comboBonus} combo`] : []);
   app.innerHTML = `<div class="wrap"><div class="celebrate">${confetti()}
-    <div><span class="hero-emoji" aria-hidden="true">🦚</span></div>
+    <div>${mascot("hero-emoji")}</div>
     <h1 class="${cls}">${head}</h1><p>${sub}</p>
     <div class="cstats">
       <div class="cstat" style="--c:var(--gold)"><div class="k">Total XP</div><div class="v" id="xpv">⚡ 0</div></div>
@@ -934,8 +1106,31 @@ function finish(passed) {
       <div class="cstat" style="--c:var(--ok)"><div class="k">${speedy ? "Speedy" : "Time"}</div><div class="v">⏱ ${mmss(secs)}</div></div>
     </div>
     <p style="font-size:.85rem">${parts.join(" · ")} · accuracy ${acc}%</p>
+    ${R.piece ? `<p class="piece-note">🧩 +1 puzzle piece for ${esc(eventNow().name)} <b>(${eventNow().today}/${DAILY_PIECES} today)</b></p>` : ""}
     <div style="display:grid;gap:12px;margin-top:14px"><button class="btn sky" data-claim>Claim XP</button></div></div></div>`;
   countUp($("#xpv"), xp);
+}
+function showMilestone(n, label) {
+  view = "result"; sfx("milestone");
+  app.innerHTML = `<div class="milestone">
+    <div class="glow"></div><span class="spk s1">✦</span><span class="spk s2">✦</span><span class="spk s3">✦</span><span class="spk s4">✦</span><span class="spk s5">✦</span>
+    <div class="wrap" style="position:relative">
+      <div class="orb">${mascot()}</div>
+      <div class="big">${n.toLocaleString("en-IN")}</div>
+      <p class="lbl">${esc(label)}</p>
+      <button class="btn gold wide" data-next>Continue</button></div></div>`;
+}
+function showBadge(r, ev) {
+  view = "result"; sfx("sparkle");
+  app.innerHTML = `<div class="wrap"><div class="celebrate">${confetti(30)}
+    <div><span class="hero-emoji" aria-hidden="true">${r[1]}</span></div>
+    <h1 class="gold">Puzzle complete!</h1>
+    <p>You earned the <b>${esc(r[2])}</b> badge from ${esc(ev.name)}. Your peacock is wearing it now — change it any time in Events.</p>
+    <div style="display:grid;gap:12px;margin-top:14px"><button class="btn gold" data-next>Continue</button></div></div></div>`;
+}
+function nextAfter() {
+  const f = R && R.after && R.after.shift();
+  if (f) f(); else { R = null; view = "home"; render._scrolled = false; render(); }
 }
 function showStreak() {
   view = "result";
@@ -946,14 +1141,15 @@ function showStreak() {
     <h1 class="fire">day streak!</h1>
     <p>${liveStreak() === 1 ? "You started a streak. Come back tomorrow to keep it going!" : "You practised today. Keep the flame alive tomorrow!"}</p>
     <div class="weekdots">${days.map(d => `<span><b class="${(S.daily[d] || 0) > 0 ? "on" : ""}">${(S.daily[d] || 0) > 0 ? "✓" : ""}</b>${"SMTWTFS"[new Date(d + "T12:00").getDay()]}</span>`).join("")}</div>
-    <div style="display:grid;gap:12px;margin-top:14px"><button class="btn" data-back>Continue</button></div></div></div>`;
+    <div style="display:grid;gap:12px;margin-top:14px"><button class="btn" data-next>Continue</button></div></div></div>`;
 }
 
 document.addEventListener("click", e => {
   if (!R || (view !== "lesson" && view !== "result")) return;
   const t = e.target.closest("button"); if (!t) return;
   if (view === "result") {
-    if (t.hasAttribute("data-claim")) { if (R.goalHit) toast("🎯 Daily goal reached!"); if (R.streakUp) { R.streakUp = false; showStreak(); } else { R = null; view = "home"; render._scrolled = false; render(); } }
+    if (t.hasAttribute("data-claim")) { if (R.goalHit) toast("🎯 Daily goal reached!"); nextAfter(); }
+    else if (t.hasAttribute("data-next")) nextAfter();
     else if (t.hasAttribute("data-back")) { R = null; view = "home"; render._scrolled = false; render(); }
     else if (t.hasAttribute("data-retry")) { const m = R.meta; if (m.kind === "lesson") startLesson(buildLesson(m.u, m.l), m); else render(); }
     return;
@@ -965,13 +1161,13 @@ document.addEventListener("click", e => {
   if (t.id === "go") { if (R.state === "ask") check(); else advance(R.lastOk); return; }
   if (R.state !== "ask") return;
   if (t.dataset.opt != null) {
-    R.sel = +t.dataset.opt;
+    R.sel = +t.dataset.opt; sfx("select");
     document.querySelectorAll("[data-opt]").forEach(b => b.classList.toggle("sel", b === t));
     $("#go").disabled = false;
     const o = ex.options[R.sel]; if (o.speak) speak(o.speak);
     return;
   }
-  if (t.dataset.tile != null) { R.built.push(+t.dataset.tile); if (ex.target === "n") speak(ex.bank[+t.dataset.tile]); updateBuildUI(); return; }
+  if (t.dataset.tile != null) { sfx("select"); R.built.push(+t.dataset.tile); if (ex.target === "n") speak(ex.bank[+t.dataset.tile]); updateBuildUI(); return; }
   if (t.dataset.unbuild != null) { R.built.splice(+t.dataset.unbuild, 1); updateBuildUI(); return; }
   if (t.dataset.m) {
     const side = t.dataset.m[0], idx = +t.dataset.m.slice(1);
@@ -984,9 +1180,9 @@ document.addEventListener("click", e => {
     if (a.idx === idx) {
       [a.el, t].forEach(b => { b.classList.remove("sel"); b.classList.add("right"); });
       setTimeout(() => [a.el, t].forEach(b => { b.classList.remove("right"); b.classList.add("gone"); }), 350);
-      R.matched.add(idx); chime(true);
+      R.matched.add(idx); sfx("pair");
       if (R.matched.size === ex.pairs.length) {
-        R.state = "fb"; R.lastOk = true; bumpCombo(true);
+        R.state = "fb"; R.lastOk = true; bumpCombo(true); sfx("correct"); countCorrect();
         const foot = $("#foot"); foot.classList.add("right");
         $("#fb").innerHTML = "<b>All matched!</b>";
         foot.querySelector(".wrap").insertAdjacentHTML("beforeend", `<button class="btn ok" id="go">Continue</button>`);
@@ -1080,6 +1276,7 @@ function storyFinish() {
   const st = ST.st, first = !storyRead(st);
   const xp = (first ? 10 : 5) + (ST.mistakes === 0 ? 5 : 0);
   P().stories = P().stories || {}; P().stories[st.id] = 1;
+  const piece = earnPiece(); sfx("complete");
   const before = S.daily[today()] || 0;
   addXp(xp);
   if (before < S.goal && before + xp >= S.goal) setTimeout(() => toast("🎯 Daily goal reached!"), 600);
@@ -1092,6 +1289,7 @@ function storyFinish() {
       <div class="rstat ok"><div class="k">Mistakes</div><div class="v">${ST.mistakes}</div></div>
       <div class="rstat fire"><div class="k">Streak</div><div class="v">🔥 ${liveStreak()}</div></div></div>
     <p style="font-size:.85rem">Time: ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}</p>
+    ${piece ? `<p class="piece-note">🧩 +1 puzzle piece for ${esc(eventNow().name)}</p>` : ""}
     <div style="display:grid;gap:12px;margin-top:10px"><button class="btn" data-st-back>Continue</button></div></div></div>`;
 }
 document.addEventListener("click", e => {
@@ -1107,7 +1305,7 @@ document.addEventListener("click", e => {
     if (ST.ans[i] != null) return;
     const ln = ST.st.lines[i];
     if (ln.native) speak(ln.o[k]);
-    if (k === 0) { ST.ans[i] = k; chime(true); renderStory(); }
+    if (k === 0) { ST.ans[i] = k; chime(true); countCorrect(); renderStory(); }
     else { ST.wrong[i] = (ST.wrong[i] || []).concat(k); ST.mistakes++; chime(false); renderStory(); const b = document.querySelector(`[data-st-opt="${i}:${k}"]`); if (b) b.classList.add("shake"); }
   }
 });
@@ -1119,7 +1317,8 @@ document.addEventListener("keydown", e => {
 
 window.bhashaBack = () => {
   if (view === "lesson") { const q = $("[data-quit]"); if (q) q.click(); return true; }
-  if (view === "result") { const b = $("[data-claim]") || $("[data-back]"); if (b) b.click(); return true; }
+  if (view === "result") { const b = $("[data-claim]") || $("[data-next]") || $("[data-back]"); if (b) b.click(); return true; }
+  if (view === "event") { view = "home"; render(); return true; }
   if (view === "guide") { const b = $('[data-act="guideBack"]'); if (b) b.click(); return true; }
   if (view === "story") { const q = $("[data-st-quit]"); if (q) q.click(); return true; }
   if (view === "storyEnd") { const b = $("[data-st-back]"); if (b) b.click(); return true; }
