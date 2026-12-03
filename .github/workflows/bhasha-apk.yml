@@ -5,6 +5,11 @@ on:
     paths: ["bhasha-app/**", "bhasha/index.html", "bhasha/courses.js", "bhasha/stories.js", ".github/workflows/bhasha-apk.yml"]
 permissions:
   contents: write
+# One build per branch at a time; a newer push cancels an older build, so the
+# published APK and version.json always come from the latest commit.
+concurrency:
+  group: bhasha-apk-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
