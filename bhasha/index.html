@@ -423,6 +423,8 @@ function load() {
     s.ver = 2;
   }
   s.sound = s.sound !== false;
+  s.music = s.music !== false;
+  s.lessonMusic = !!s.lessonMusic;
   return s;
 }
 let S = load();
@@ -482,6 +484,7 @@ if (NATIVE) refreshVoices();
 else if ("speechSynthesis" in window) { refreshVoices(); speechSynthesis.addEventListener?.("voiceschanged", () => { refreshVoices(); if (view === "home") render(); }); }
 const canSpeak = lang => !!voices[lang];
 function speak(text, lang = S.lang, slow) {
+  musicDuck(slow ? 2600 : 1800);
   if (!canSpeak(lang)) return;
   try {
     if (NATIVE) { NATIVE.speak(text, C[lang].speech, slow ? .6 : .85); return; }
@@ -532,6 +535,101 @@ const SFX = {
   milestone: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .1, .3, { type: "triangle", vol: .18 })); [1047, 1319, 1568].forEach(f => tone(f, .45, .9, { vol: .1 })); }
 };
 function sfx(name) { if (!S.sound) return; try { SFX[name](); } catch (e) {} }
+
+/* ---------- Background music: original 8-bit tunes (pulse lead, pulse arpeggio, triangle bass, noise drums) ----------
+   Melodies use Indian pentatonic scales: Mohanam (C D E G A) for the cheerful home tune,
+   and a minor pentatonic (A C D E G) for the faster action tune. One token = one eighth note;
+   "-" holds the previous note, "." is a rest. Each track is 8 bars, with one chord root per bar. */
+const TRACKS = {
+  home: { bpm: 132,
+    lead: "E5 G5 A5 G5 E5 D5 C5 D5 | E5 - G5 - E5 D5 C5 - | A4 C5 D5 E5 G5 E5 D5 C5 | D5 - - . . . . . | E5 G5 A5 C6 A5 G5 E5 G5 | A5 - G5 - E5 D5 E5 - | C5 D5 E5 G5 A5 G5 E5 D5 | C5 - - - . . G4 A4",
+    roots: ["C:maj", "C:maj", "A:min", "G:maj", "C:maj", "F:maj", "A:min", "G:maj"], drums: "K h S h K K S h" },
+  quest: { bpm: 152,
+    lead: "A4 . A4 C5 D5 . E5 . | G5 E5 D5 C5 D5 - - . | A4 . A4 C5 D5 . E5 G5 | A5 - G5 - E5 - D5 - | E5 . E5 G5 A5 . G5 E5 | D5 E5 D5 C5 A4 - - . | C5 D5 E5 G5 E5 D5 C5 D5 | A4 - - . E4 G4 A4 .",
+    roots: ["A:min", "A:min", "F:maj", "G:maj", "A:min", "D:min", "F:maj", "E:min"], drums: "K h S K K K S h" }
+};
+const noteHz = n => { const m = /^([A-G])(#?)(\d)$/.exec(n); const i = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] ? 1 : 0); return 440 * Math.pow(2, (i - 9) / 12 + (+m[3] - 4)); };
+const MUS = { track: null, step: 0, next: 0, timer: null, out: null, waves: {}, noise: null, duck: 1 };
+function musicOut() {
+  const a = audio();
+  if (!MUS.out) {
+    MUS.out = a.createGain(); MUS.out.gain.value = 0; MUS.out.connect(a.destination);
+    const pulse = duty => { const n = 32, re = new Float32Array(n), im = new Float32Array(n); for (let k = 1; k < n; k++) im[k] = 2 / (k * Math.PI) * Math.sin(k * Math.PI * duty); return a.createPeriodicWave(re, im); };
+    MUS.waves = { p50: pulse(.5), p25: pulse(.25), p12: pulse(.125) };
+    const len = a.sampleRate * .3, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    MUS.noise = buf;
+  }
+  return MUS.out;
+}
+function mTone(f, t, dur, wave, vol) {
+  const a = audio(), o = a.createOscillator(), g = a.createGain();
+  if (typeof wave === "string") o.type = wave; else o.setPeriodicWave(wave);
+  o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(vol, t); g.gain.setValueAtTime(vol, t + dur * .7); g.gain.linearRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(MUS.out); o.start(t); o.stop(t + dur + .02);
+}
+function mDrum(kind, t) {
+  const a = audio();
+  if (kind === "K") { const o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); g.gain.setValueAtTime(.55, t); g.gain.exponentialRampToValueAtTime(.001, t + .14); o.connect(g).connect(MUS.out); o.start(t); o.stop(t + .16); return; }
+  const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = MUS.noise; f.type = "highpass"; f.frequency.value = kind === "S" ? 1200 : 7000;
+  const len = kind === "S" ? .12 : .04, vol = kind === "S" ? .28 : .08;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  src.connect(f).connect(g).connect(MUS.out); src.start(t); src.stop(t + len + .02);
+}
+const CHORD = { maj: [0, 4, 7, 12], min: [0, 3, 7, 12] };
+function mStep(tr, step, t, eighth) {
+  const bar = Math.floor(step / 8) % 8, pos = step % 8;
+  // lead: hold "-" tokens by extending the note
+  const toks = tr.toks, i = step % toks.length, tok = toks[i];
+  if (tok !== "-" && tok !== ".") { let n = 1; while (toks[(i + n) % toks.length] === "-") n++; mTone(noteHz(tok), t, eighth * n * .92, MUS.waves.p25, .11); }
+  const [r, q] = tr.roots[bar].split(":"), root = noteHz(r + "3");
+  // bass: root / octave bounce on eighths
+  mTone(pos % 2 ? root : root / 2, t, eighth * .9, "triangle", .32);
+  // arpeggio: quiet chord tones
+  mTone(root * 2 * Math.pow(2, CHORD[q][pos % 4] / 12), t, eighth * .5, MUS.waves.p12, .035);
+  const dr = tr.drums.split(" ")[pos]; if (dr !== ".") mDrum(dr, t);
+}
+function musicTick() {
+  const tr = TRACKS[MUS.track]; if (!tr || !MUS.out) return;
+  const a = audio(), eighth = 60 / tr.bpm / 2;
+  while (MUS.next < a.currentTime + .15) { mStep(tr, MUS.step, MUS.next, eighth); MUS.next += eighth; MUS.step++; }
+}
+function musicPlay(name) {
+  if (MUS.track === name) return;
+  try {
+    const out = musicOut(), a = audio(), now = a.currentTime;
+    if (!TRACKS[name].toks) TRACKS[name].toks = TRACKS[name].lead.replace(/\|/g, " ").split(/\s+/).filter(Boolean);
+    MUS.track = name; MUS.step = 0; MUS.next = now + .08;
+    out.gain.cancelScheduledValues(now); out.gain.setValueAtTime(out.gain.value, now); out.gain.linearRampToValueAtTime(.16 * MUS.duck, now + .6);
+    clearInterval(MUS.timer); MUS.timer = setInterval(musicTick, 30); musicTick();
+  } catch (e) {}
+}
+function musicStop() {
+  if (!MUS.track) return;
+  MUS.track = null; clearInterval(MUS.timer); MUS.timer = null;
+  try { const now = audio().currentTime; MUS.out.gain.cancelScheduledValues(now); MUS.out.gain.setValueAtTime(MUS.out.gain.value, now); MUS.out.gain.linearRampToValueAtTime(0, now + .25); } catch (e) {}
+}
+// quieter for a moment while a word is spoken
+function musicDuck(ms = 1800) {
+  if (!MUS.out || !MUS.track) return;
+  try { const now = audio().currentTime, g = MUS.out.gain; g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(.03, now + .1); g.setValueAtTime(.03, now + ms / 1000); g.linearRampToValueAtTime(.16, now + ms / 1000 + .5); } catch (e) {}
+}
+let audioUnlocked = false, appHidden = false;
+function wantedTrack() {
+  if (!S.music || !audioUnlocked || appHidden) return null;
+  if (["home", "pick", "guide", "event"].includes(view)) return "home";
+  if (view === "lesson" && S.lessonMusic) return "quest";
+  return null;
+}
+function syncMusic() { const w = wantedTrack(); if (w) musicPlay(w); else musicStop(); }
+setInterval(syncMusic, 400);
+document.addEventListener("pointerdown", () => { if (!audioUnlocked) { audioUnlocked = true; try { audio(); } catch (e) {} syncMusic(); } }, { capture: true });
+function setHidden(h) { appHidden = h; try { if (h) { musicStop(); actx && actx.suspend(); } else { actx && actx.resume(); syncMusic(); } } catch (e) {} }
+document.addEventListener("visibilitychange", () => setHidden(document.hidden));
+window.bhashaAppPaused = () => setHidden(true);   // called by the Android app when it goes to the background
+window.bhashaAppResumed = () => setHidden(false);
 function chime(good) { sfx(good ? "correct" : "wrong"); }
 function toast(msg) {
   const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
@@ -920,6 +1018,8 @@ function renderHome() {
       <div class="row"><span><b>Daily goal</b></span><select data-set="goal">${[10,20,30,50].map(g => `<option value="${g}" ${S.goal===g?"selected":""}>${g} XP / day</option>`).join("")}</select></div>
       <div class="row"><span><b>Show transliteration</b><br><small style="color:var(--ink-soft)">Roman letters under ${esc(c.name)} words</small></span><input type="checkbox" data-set="translit" ${S.translit?"checked":""} style="width:22px;height:22px"></div>
       <div class="row"><span><b>Sound effects</b></span><input type="checkbox" data-set="sound" ${S.sound?"checked":""} style="width:22px;height:22px"></div>
+      <div class="row"><span><b>Background music</b><br><small style="color:var(--ink-soft)">Original 8-bit tunes on the home screens</small></span><input type="checkbox" data-set="music" ${S.music?"checked":""} style="width:22px;height:22px"></div>
+      <div class="row"><span><b>Music during lessons</b><br><small style="color:var(--ink-soft)">A faster action tune; it goes quiet when words are spoken</small></span><input type="checkbox" data-set="lessonMusic" ${S.lessonMusic?"checked":""} style="width:22px;height:22px"></div>
       <div class="row"><span><b>Voice for ${esc(c.name)}</b><br><small style="color:var(--ink-soft)">${canSpeak(S.lang) ? esc(voices[S.lang].name) : "None found on this device — listening drills are skipped"}</small></span>${IN_APP && !canSpeak(S.lang) ? `<button class="btn ghost" data-act="ttsSettings" style="padding:8px 14px;font-size:.8rem">Get voice</button>` : ""}</div>
       ${APP ? `<div class="row"><span><b>App version ${esc(APP.versionName())}</b><br><small style="color:var(--ink-soft)">${UPD.info && UPD.info.quick ? (UPD.ready ? "Version " + esc(UPD.info.name) + " is ready to use" : "Downloading version " + esc(UPD.info.name) + "…") : UPD.info && UPD.pct == null ? "Version " + esc(UPD.info.name) + " is available" : UPD.checking ? "Checking…" : esc(UPD.msg)}</small></span>
         ${UPD.info && UPD.info.quick && UPD.ready ? `<button class="btn ok" data-act="hotReload" style="padding:8px 14px;font-size:.8rem">Refresh now</button>` : UPD.info && !UPD.info.quick && UPD.pct == null ? `<button class="btn ok" data-act="updNow" style="padding:8px 14px;font-size:.8rem">Install update</button>` : `<button class="btn ghost" data-act="updCheck" style="padding:8px 14px;font-size:.8rem">Check for updates</button>`}</div>` : ""}
@@ -1389,7 +1489,7 @@ window.bhashaBack = () => {
   return false;
 };
 try { history.scrollRestoration = "manual"; } catch (e) {}
-window.__bhasha = { get runner() { return R; }, get story() { return ST; } };
+window.__bhasha = { get runner() { return R; }, get story() { return ST; }, get music() { return MUS; }, play: musicPlay, stop: musicStop };
 render();
 })();
 </script>

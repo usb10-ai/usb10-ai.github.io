@@ -166,9 +166,21 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** Pause the background music when the app goes to the background, and resume it after. */
+    private void appVisible(final boolean visible) {
+        if (web != null) web.evaluateJavascript(visible ? "window.bhashaAppResumed && window.bhashaAppResumed()" : "window.bhashaAppPaused && window.bhashaAppPaused()", null);
+    }
+
+    @Override
+    protected void onPause() {
+        appVisible(false);
+        super.onPause();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        appVisible(true);
         if (ttsReady) notifyVoices();
         // Back from the "install unknown apps" settings screen with permission granted: continue the update.
         if (pendingApk != null && canInstall()) {
