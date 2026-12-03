@@ -1,6 +1,6 @@
 # Bhasha (Android)
 
-Offline Android app for the Telugu & Odia course in `../bhasha/`.
+Offline Android app for the Bhasha course (Telugu, Odia, Tamil, Kannada, Marathi, Malayalam) in `../bhasha/`.
 The web app (`index.html`, `courses.js`, `stories.js`) is copied into the APK's assets at build time,
 so editing lessons in `bhasha/courses.js` and pushing produces an updated APK.
 

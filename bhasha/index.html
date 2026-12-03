@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bhasha — Learn Telugu &amp; Odia</title>
-<meta name="description" content="Learn Telugu and Odia with short, game-like lessons: vocabulary, sentence building, matching pairs, letters and pronunciation. Free, in the browser, progress saved on your device.">
+<title>Bhasha — Learn Indian Languages</title>
+<meta name="description" content="Learn Telugu, Odia, Tamil, Kannada, Marathi and Malayalam with short, game-like lessons: vocabulary, sentence building, matching pairs, letters and pronunciation. Free, in the browser, progress saved on your device.">
 <meta name="theme-color" content="#e8742a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Noto+Sans+Telugu:wght@500;700&family=Noto+Sans+Oriya:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Noto+Sans+Telugu:wght@500;700&family=Noto+Sans+Oriya:wght@500;700&family=Noto+Sans+Tamil:wght@500;700&family=Noto+Sans+Kannada:wght@500;700&family=Noto+Sans+Devanagari:wght@500;700&family=Noto+Sans+Malayalam:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#fbf8f3; --surface:#fff; --surface-2:#f3efe8; --ink:#2b2622; --ink-soft:#655d56; --ink-faint:#9a918a;
@@ -44,6 +44,10 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.45}
 .te{font-family:"Noto Sans Telugu",Nunito,sans-serif}
 .or{font-family:"Noto Sans Oriya",Nunito,sans-serif}
+.ta{font-family:"Noto Sans Tamil",Nunito,sans-serif}
+.kn{font-family:"Noto Sans Kannada",Nunito,sans-serif}
+.mr{font-family:"Noto Sans Devanagari",Nunito,sans-serif}
+.ml{font-family:"Noto Sans Malayalam",Nunito,sans-serif}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:var(--sky)}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
@@ -737,7 +741,7 @@ function render() {
 function renderPick() {
   app.innerHTML = topBar() + `<main class="wrap">
     <section class="hero">
-      <h1>Learn Telugu &amp; Odia,<br>five minutes a day</h1>
+      <h1>Learn an Indian language,<br>five minutes a day</h1>
       <p>Bite-sized lessons with words, sentences, letters and pronunciation. Pick a language to start — you can switch any time.</p>
     </section>
     <div class="langs">
@@ -816,7 +820,7 @@ function renderEvent() {
       ${Object.keys(badges).length ? `<div class="sect" style="margin-top:22px"><span>YOUR BADGES</span><span>${Object.keys(badges).length}</span></div>
         <div class="badges">${Object.entries(badges).map(([id, b]) => `<button class="bdg ${S.wear === id ? "on" : ""}" data-wear="${id}" title="${esc(b.name)}">${b.emoji}<small>${esc(b.name)}</small></button>`).join("")}
         <button class="bdg ${!S.wear ? "on" : ""}" data-wear="" title="No badge">🦚<small>None</small></button></div>` : ""}
-      <p class="foot-note">A new event starts every month. Pieces and badges are shared by Telugu and Odia.</p>
+      <p class="foot-note">A new event starts every month. Pieces and badges are shared by all your languages.</p>
     </main>`;
 }
 let guideUnit = 0;
@@ -916,7 +920,7 @@ function renderHome() {
       <div class="row"><span><b>Reset ${esc(c.name)} progress</b></span><button class="btn bad" data-act="reset" style="padding:8px 14px;font-size:.8rem">Reset</button></div>
     </div>`;
   }
-  app.innerHTML = topBar() + nav + `<main class="wrap has-nav">${body}<p class="foot-note">Bhasha · free practice for Telugu &amp; Odia · progress is stored only ${IN_APP ? "on this phone" : "in this browser"}${IN_APP ? "" : ` · <a href="Bhasha.apk" download>Get the Android app</a>`}</p></main>`;
+  app.innerHTML = topBar() + nav + `<main class="wrap has-nav">${body}<p class="foot-note">Bhasha · free practice for 6 Indian languages · progress is stored only ${IN_APP ? "on this phone" : "in this browser"}${IN_APP ? "" : ` · <a href="Bhasha.apk" download>Get the Android app</a>`}</p></main>`;
   if (tab === "learn" && !render._scrolled) {
     render._scrolled = true;
     requestAnimationFrame(() => { const cur = $(".node.current") || $(".node.chest.ready"); if (cur) cur.scrollIntoView({ block: "center" }); });
