@@ -148,8 +148,8 @@ select{font:inherit;border:2px solid var(--line);border-radius:10px;padding:6px 
 .qtype{font-size:.8rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:4px 0}
 .qtitle{font-size:1.5rem;font-weight:900;margin:0 0 18px;line-height:1.25}
 .prompt{display:flex;align-items:center;gap:14px;margin:6px 0 22px}
-.prompt .bubble{border:2px solid var(--line);border-radius:16px;padding:12px 16px;background:var(--surface);position:relative}
-.prompt .n{font-size:1.7rem;font-weight:700;display:block;line-height:1.35}
+.prompt .bubble{border:2px solid var(--line);border-radius:16px;padding:12px 16px;background:var(--surface);position:relative;min-width:0;flex:0 1 auto}
+.prompt .n{font-size:clamp(1.3rem,6.4vw,1.7rem);font-weight:700;display:block;line-height:1.35}
 .prompt .t{color:var(--ink-soft);font-size:.92rem}
 .mascot{width:64px;height:64px;flex:none;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center;font-size:2rem}
 .speak{flex:none;width:44px;height:44px;border-radius:12px;border:0;background:var(--sky);box-shadow:0 4px 0 var(--sky-dark);color:#fff;font-size:1.2rem;display:grid;place-items:center}
@@ -178,7 +178,7 @@ select{font:inherit;border:2px solid var(--line);border-radius:10px;padding:6px 
 .tile.used{background:var(--line);border-color:var(--line);color:transparent;pointer-events:none;box-shadow:none}
 
 .intro{text-align:center;padding:10px 0}
-.intro .n{font-size:3rem;font-weight:700;line-height:1.35;display:block;color:var(--accent)}
+.intro .n{font-size:clamp(1.8rem,10vw,3rem);font-weight:700;line-height:1.35;display:block;color:var(--accent)}
 .intro .t{font-size:1.1rem;color:var(--ink-soft);display:block}
 .intro .e{font-size:1.4rem;font-weight:900;display:block;margin-top:12px}
 
@@ -366,6 +366,10 @@ main.has-nav{padding-bottom:96px}
 .unitbadge{position:relative;width:150px;height:150px;margin:0 auto;border-radius:40px;background:var(--c);display:grid;place-items:center;box-shadow:0 8px 0 color-mix(in srgb,var(--c) 65%,#000);animation:hop 1.2s ease-in-out infinite}
 .unitbadge span{font-size:5rem;line-height:1}
 .unitbadge b{position:absolute;right:-14px;bottom:-14px;font-size:3rem;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
+.n,.nt,.opt,.tile,.bubble,.intro,.qtitle,.gb-row .tx,.storycard .tt b,.fb .ans,.letter .g{overflow-wrap:anywhere;word-break:normal}
+.opt>span{min-width:0}
+.mascot{flex:none}
+@media (max-width:360px){.mascot{width:52px;height:52px;font-size:1.7rem}.prompt{gap:10px}.prompt .bubble{padding:10px 12px}.opt .n{font-size:1.2rem}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:.9rem;z-index:20;max-width:calc(100% - 32px)}
 </style>
 </head>
