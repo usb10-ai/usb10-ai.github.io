@@ -604,6 +604,8 @@ const allItems = () => course().units.flatMap(u => u.items);
 const allSentences = () => course().units.flatMap(u => u.sentences || []);
 const tokens = s => s.split(" ");
 const normEn = s => s.toLowerCase().replace(/[?.!,]/g, "").replace(/\s+/g, " ").trim();
+// Indian languages have no articles, so "chilli is very spicy" is as right as "The chilli is very spicy"
+const looseEn = s => normEn(s).split(" ").filter(w => !["the", "a", "an"].includes(w)).join(" ");
 const normN = s => s.replace(/[?.!,]/g, "").replace(/\s+/g, " ").trim();
 
 function distractors(item, field, pool, n = 3) {
@@ -1047,7 +1049,7 @@ function check() {
   } else if (ex.type === "build") {
     if (!R.built.length) return;
     const got = R.built.map(i => ex.bank[i]).join(" ");
-    ok = ex.target === "n" ? normN(got) === normN(ex.answer) : normEn(got) === normEn(ex.answer);
+    ok = ex.target === "n" ? normN(got) === normN(ex.answer) : looseEn(got) === looseEn(ex.answer);
     document.querySelectorAll(".tile").forEach(b => b.disabled = true);
   }
   feedback(ok);
