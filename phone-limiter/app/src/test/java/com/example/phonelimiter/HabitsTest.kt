@@ -68,4 +68,17 @@ class VisibleTimeTest {
         val evs = listOf(ev(1, "yt", -30), ev(23, "yt", 15))
         assertEquals(15 * min, ScreenTime.perAppMs(evs, 0, 100 * min)["yt"])
     }
+
+    @Test fun growNameRaisesNumbersByTenPercent() {
+        assertEquals("walk 3300 steps", Habits.growName("walk 3000 steps"))
+        assertEquals("55 bench press", Habits.growName("50 bench press"))
+        assertEquals("18 MM", Habits.growName("16 MM"))
+        assertEquals("2 glasses", Habits.growName("1 glasses"))
+        assertEquals("walk 3,300 steps", Habits.growName("walk 3,000 steps"))
+        assertEquals("Meditate", Habits.growName("Meditate"))
+    }
+
+    @Test fun levelUpEveryTenDays() {
+        assertEquals(listOf(10, 20, 30), (0..30).filter { Habits.levelUp(it) })
+    }
 }
