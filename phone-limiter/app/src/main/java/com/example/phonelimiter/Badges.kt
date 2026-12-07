@@ -37,7 +37,7 @@ object Badges {
     fun earnedIds(c: Context): Set<String> = sp(c).getStringSet("earned", emptySet()) ?: emptySet()
 
     fun stats(c: Context) = Stats(
-        bestStreak = (0 until Habits.count(c)).maxOfOrNull { Habits.streak(c, it) } ?: 0,
+        bestStreak = (0 until Habits.count(c)).maxOfOrNull { Habits.fullStreak(c, it) } ?: 0,
         perfectDays = sp(c).getInt("perfectDays", 0),
         prioritiesDone = sp(c).getInt("prioritiesDone", 0),
         breaksTaken = sp(c).getInt("breaksTaken", 0),

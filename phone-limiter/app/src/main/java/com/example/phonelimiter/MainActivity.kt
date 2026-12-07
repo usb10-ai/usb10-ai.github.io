@@ -251,7 +251,7 @@ class MainActivity : Activity() {
         // Daily habits: kept every day, ticks reset daily, streak shown
         val habitCard = Ui.card(c)
         habitCard.addView(Ui.text(c, "Daily habits", 18f, bold = true))
-        habitCard.addView(Ui.text(c, "Repeat every day. Ticks reset each morning; 🔥 is your streak. Every 10-day streak raises the numbers by 10%.", 14f, Ui.MUTED))
+        habitCard.addView(Ui.text(c, "Repeat every day. Ticks reset each morning; 🔥 is your streak. After a 10-day streak the numbers go up 10% from the next day and the streak starts again.", 14f, Ui.MUTED))
         val habitList = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
         habitCard.addView(habitList)
         lateinit var refreshHabits: () -> Unit
@@ -280,7 +280,7 @@ class MainActivity : Activity() {
                         val before = Habits.name(c, i)
                         val grown = Habits.setDoneToday(c, i, v)
                         strike(field, v); showStreak(); Badges.onHabitToggled(c); refreshBadges(); UsageService.refresh(c)
-                        if (grown != null) Toast.makeText(c, "🎉 ${Habits.streak(c, i)}-day streak! Level up (+10%): $grown", Toast.LENGTH_LONG).show()
+                        if (grown != null) Toast.makeText(c, "🎉 10-day streak! From tomorrow: $grown (streak starts again)", Toast.LENGTH_LONG).show()
                         if (Habits.name(c, i) != before) habitList.post { refreshHabits() }
                     }
                 }
