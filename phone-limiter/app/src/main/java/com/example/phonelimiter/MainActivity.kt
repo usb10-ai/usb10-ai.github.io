@@ -379,10 +379,12 @@ class MainActivity : Activity() {
         // Break reminder settings
         val limit = Ui.number(c, Prefs.limitMin(c))
         val brk = Ui.number(c, Prefs.breakMin(c))
+        val pauseLen = Ui.number(c, Prefs.pauseMin(c))
         settingsPage.addView(Ui.card(c).apply {
             addView(Ui.text(c, "Break reminder", 18f, bold = true))
             addView(Ui.row(c, "Remind after (minutes of use)", limit))
             addView(Ui.row(c, "Screen-off minutes = real break", brk))
+            addView(Ui.row(c, "Pause button length (minutes)", pauseLen))
         })
 
         // Night mode settings
@@ -437,6 +439,8 @@ class MainActivity : Activity() {
         fun save() {
             Prefs.set(c, limit.text.toString().toIntOrNull()?.coerceAtLeast(1) ?: 20,
                 brk.text.toString().toIntOrNull()?.coerceAtLeast(1) ?: 5)
+            Prefs.setPauseMin(c, (pauseLen.text.toString().toIntOrNull() ?: 120).coerceIn(1, 24 * 60))
+            statusHook?.invoke()
             Prefs.setNight(c, nightOn.isChecked,
                 (ns.text.toString().toIntOrNull() ?: 23).coerceIn(0, 23),
                 (ne.text.toString().toIntOrNull() ?: 4).coerceIn(0, 23))
@@ -449,7 +453,7 @@ class MainActivity : Activity() {
                 else -> "● Monitoring is ON"
             }
             status.setTextColor(when { !on -> Ui.MUTED; paused -> Color.parseColor("#FFB347"); else -> Color.parseColor("#4CD98A") })
-            toggle.text = when { !on -> "Start monitoring"; paused -> "Resume now"; else -> "Pause for 2 hours" }
+            toggle.text = when { !on -> "Start monitoring"; paused -> "Resume now"; else -> "Pause for ${Prefs.pauseLabel(c)}" }
         }
         statusHook = ::refresh
         toggle.setOnClickListener {
@@ -457,7 +461,7 @@ class MainActivity : Activity() {
             when {
                 !Prefs.enabled(c) -> { Prefs.setEnabled(c, true); Prefs.setPausedUntil(c, 0L); UsageService.start(c) }
                 Prefs.isPaused(c) -> Prefs.setPausedUntil(c, 0L)
-                else -> Prefs.setPausedUntil(c, System.currentTimeMillis() + Prefs.PAUSE_MS) // auto-resumes
+                else -> Prefs.setPausedUntil(c, System.currentTimeMillis() + Prefs.pauseMs(c)) // auto-resumes
             }
             UsageService.refresh(c)
             refresh()
