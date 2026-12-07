@@ -9,7 +9,7 @@ object Prefs {
     fun enabled(c: Context) = sp(c).getBoolean("enabled", false)
     fun set(c: Context, limit: Int, brk: Int) = sp(c).edit().putInt("limit", limit).putInt("break", brk).apply()
     /** Monitoring can be paused; it turns itself back on at this time (wall clock ms). */
-    const val PAUSE_MS = 10 * 60_000L
+    const val PAUSE_MS = 2 * 60 * 60_000L
     fun pausedUntil(c: Context) = sp(c).getLong("pausedUntil", 0L)
     fun setPausedUntil(c: Context, t: Long) = sp(c).edit().putLong("pausedUntil", t).apply()
     fun isPaused(c: Context) = System.currentTimeMillis() < pausedUntil(c)

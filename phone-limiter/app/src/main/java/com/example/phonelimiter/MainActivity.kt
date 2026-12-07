@@ -449,7 +449,7 @@ class MainActivity : Activity() {
                 else -> "● Monitoring is ON"
             }
             status.setTextColor(when { !on -> Ui.MUTED; paused -> Color.parseColor("#FFB347"); else -> Color.parseColor("#4CD98A") })
-            toggle.text = when { !on -> "Start monitoring"; paused -> "Resume now"; else -> "Pause for 10 minutes" }
+            toggle.text = when { !on -> "Start monitoring"; paused -> "Resume now"; else -> "Pause for 2 hours" }
         }
         statusHook = ::refresh
         toggle.setOnClickListener {
