@@ -65,6 +65,12 @@ object Habits {
             val lv = p.getString("levelOn$i", null) ?: continue
             if (lv < t) p.edit().putString("name$i", growName(name(c, i))).putString("since$i", lv).remove("levelOn$i").commit()
         }
+        // Each new day the target becomes max(average of the last 7 days, current target)
+        for (i in 0 until n) {
+            val nm = name(c, i)
+            val up = raiseToAverage(nm, avg7(repsLog(c, i), today()))
+            if (up != nm) p.edit().putString("name$i", up).commit()
+        }
         checkedDay = t
     }
 
@@ -73,15 +79,35 @@ object Habits {
         if (Steps.goalOf(name) != null || Japa.goalOf(name) != null) return null
         return Regex("""\d[\d,]*""").find(name)?.value?.replace(",", "")?.toIntOrNull()?.takeIf { it > 0 }
     }
+    /** Logged counts per day ("2026-12-08" -> 50), about the last month. */
+    fun repsLog(c: Context, i: Int): Map<String, Int> =
+        (sp(c).getString("reps$i", "") ?: "").split(",").mapNotNull {
+            val k = it.substringBefore(':', ""); val v = it.substringAfter(':', "").toIntOrNull()
+            if (k.isNotBlank() && v != null) k to v else null
+        }.toMap()
+
     /** How many reps/pages/etc. were logged today for habit [i]. */
-    fun repsToday(c: Context, i: Int): Int {
-        val v = sp(c).getString("reps$i", "") ?: ""
-        val t = today().toString()
-        return if (v.startsWith("$t:")) v.substringAfter(':').toIntOrNull() ?: 0 else 0
+    fun repsToday(c: Context, i: Int): Int = repsLog(c, i)[today().toString()] ?: 0
+
+    /** The 7 days before today, oldest first, with counts (0 when nothing was entered). */
+    fun last7(c: Context, i: Int): List<Pair<LocalDate, Int>> = last7(repsLog(c, i), today())
+    fun last7(log: Map<String, Int>, today: LocalDate): List<Pair<LocalDate, Int>> =
+        (7 downTo 1).map { today.minusDays(it.toLong()) }.map { it to (log[it.toString()] ?: 0) }
+    fun avg7(log: Map<String, Int>, today: LocalDate): Int =
+        Math.round(last7(log, today).sumOf { it.second } / 7.0).toInt()
+
+    /** New target = max(7-day average, current target): replaces the habit's first number if the average is higher. */
+    fun raiseToAverage(name: String, avg: Int): String {
+        val g = goalOf(name) ?: return name
+        if (avg <= g) return name
+        return Regex("""\d[\d,]*""").replaceFirst(name, avg.toString())
     }
+
     /** Logs today's total; ticks the habit when the target is reached. Returns setDoneToday's level-up name. */
     fun setRepsToday(c: Context, i: Int, total: Int): String? {
-        sp(c).edit().putString("reps$i", "${today()}:${total.coerceAtLeast(0)}").apply()
+        val keep = repsLog(c, i).toMutableMap().apply { put(today().toString(), total.coerceAtLeast(0)) }
+            .toSortedMap().entries.toList().takeLast(40)
+        sp(c).edit().putString("reps$i", keep.joinToString(",") { "${it.key}:${it.value}" }).apply()
         val g = goalOf(name(c, i)) ?: return null
         return if (total >= g && !doneToday(c, i)) setDoneToday(c, i, true) else null
     }

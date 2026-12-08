@@ -78,7 +78,14 @@ class MainActivity : Activity() {
         }
         android.app.AlertDialog.Builder(c)
             .setTitle(Habits.name(c, i).trim())
-            .setMessage("Done so far today: $now / $goal\nHow many did you just do?")
+            .setMessage(buildString {
+                val days = Habits.last7(c, i)
+                append("Last 7 days:\n")
+                append(days.joinToString("   ") { (d, n) -> "${d.dayOfWeek.name.take(3).lowercase().replaceFirstChar { it.uppercase() }} $n" })
+                append("\nAverage: ${Math.round(days.sumOf { it.second } / 7.0)}  ·  target: $goal")
+                append("\n(Tomorrow's target = the higher of the two)")
+                append("\n\nToday so far: $now / $goal\nHow many did you just do?")
+            })
             .setView(input)
             .setPositiveButton("Add") { _, _ -> input.text.toString().toIntOrNull()?.let { save(now + it) } }
             .setNeutralButton("Set total") { _, _ -> input.text.toString().toIntOrNull()?.let { save(it) } }
@@ -333,7 +340,7 @@ class MainActivity : Activity() {
                     nameCol.addView(label)
                 }
                 Habits.goalOf(Habits.name(c, i))?.let { goal ->
-                    nameCol.addView(Ui.text(c, "✍️ ${Habits.repsToday(c, i)} / $goal done today · tap to enter", 13f, Color.parseColor("#7FD1B9")).apply {
+                    nameCol.addView(Ui.text(c, "✍️ ${Habits.repsToday(c, i)} / $goal today · 7-day avg ${Math.round(Habits.last7(c, i).sumOf { it.second } / 7.0)} · tap to enter", 13f, Color.parseColor("#7FD1B9")).apply {
                         setPadding(Ui.dp(c, 4), 0, 0, Ui.dp(c, 4))
                         setOnClickListener { enterReps(i, goal) { habitsHook?.invoke() } }
                     })

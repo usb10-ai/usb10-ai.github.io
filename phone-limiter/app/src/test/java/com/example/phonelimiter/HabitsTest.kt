@@ -89,4 +89,13 @@ class VisibleTimeTest {
         assertEquals(null, Habits.goalOf("16 MM"))
         assertEquals(null, Habits.goalOf("read"))
     }
+
+    @Test fun targetRisesToSevenDayAverage() {
+        val today = LocalDate.of(2026, 12, 8)
+        val log = (1..7).associate { today.minusDays(it.toLong()).toString() to 70 } + (today.toString() to 5)
+        assertEquals(70, Habits.avg7(log, today))
+        assertEquals("70 bench press", Habits.raiseToAverage("55 bench press", 70))
+        assertEquals("55 bench press", Habits.raiseToAverage("55 bench press", 40))
+        assertEquals(10, Habits.avg7(mapOf(today.minusDays(1).toString() to 70), today))
+    }
 }
