@@ -62,6 +62,30 @@ class MainActivity : Activity() {
             .setNegativeButton("Cancel", null).show()
     }
 
+    /** Dialog to log how many reps were done: "Add" adds to today's total, "Set total" replaces it. */
+    private fun enterReps(i: Int, goal: Int, done: () -> Unit) {
+        val c = this
+        val now = Habits.repsToday(c, i)
+        val input = EditText(c).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER; hint = "e.g. 20"
+            setPadding(Ui.dp(c, 20), Ui.dp(c, 12), Ui.dp(c, 20), Ui.dp(c, 12))
+        }
+        fun save(total: Int) {
+            val grown = Habits.setRepsToday(c, i, total)
+            if (grown != null) Toast.makeText(c, "🎉 10-day streak! From tomorrow: $grown (streak starts again)", Toast.LENGTH_LONG).show()
+            else if (total >= goal) Toast.makeText(c, "✅ ${Habits.name(c, i)} done!", Toast.LENGTH_SHORT).show()
+            Badges.onHabitToggled(c); UsageService.refresh(c); done()
+        }
+        android.app.AlertDialog.Builder(c)
+            .setTitle(Habits.name(c, i).trim())
+            .setMessage("Done so far today: $now / $goal\nHow many did you just do?")
+            .setView(input)
+            .setPositiveButton("Add") { _, _ -> input.text.toString().toIntOrNull()?.let { save(now + it) } }
+            .setNeutralButton("Set total") { _, _ -> input.text.toString().toIntOrNull()?.let { save(it) } }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
     override fun onPause() { Japa.ownScreensOpen = (Japa.ownScreensOpen - 1).coerceAtLeast(0); ui.removeCallbacks(periodic); UsageService.refresh(this); super.onPause() }
 
     override fun onCreate(b: Bundle?) {
@@ -307,6 +331,12 @@ class MainActivity : Activity() {
                     label.setOnClickListener { if (!Steps.fromHealth(c)) connectHealth() }
                     show(); stepLabelUpdaters.add(::show)
                     nameCol.addView(label)
+                }
+                Habits.goalOf(Habits.name(c, i))?.let { goal ->
+                    nameCol.addView(Ui.text(c, "✍️ ${Habits.repsToday(c, i)} / $goal done today · tap to enter", 13f, Color.parseColor("#7FD1B9")).apply {
+                        setPadding(Ui.dp(c, 4), 0, 0, Ui.dp(c, 4))
+                        setOnClickListener { enterReps(i, goal) { habitsHook?.invoke() } }
+                    })
                 }
                 Japa.goalOf(Habits.name(c, i))?.let { goal ->
                     nameCol.addView(Ui.text(c, "📿 ${Japa.roundsToday(c)} / $goal rounds · tap to count", 13f, Color.parseColor("#E0A458")).apply {

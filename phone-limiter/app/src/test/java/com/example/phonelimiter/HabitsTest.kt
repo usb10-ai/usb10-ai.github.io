@@ -81,4 +81,12 @@ class VisibleTimeTest {
     @Test fun levelUpEveryTenDays() {
         assertEquals(listOf(10, 20, 30), (0..30).filter { Habits.levelUp(it) })
     }
+
+    @Test fun countedHabitGoal() {
+        assertEquals(55, Habits.goalOf("55 bench press"))
+        assertEquals(20, Habits.goalOf("20 ground press"))
+        assertEquals(null, Habits.goalOf("walk 3000 steps"))
+        assertEquals(null, Habits.goalOf("16 MM"))
+        assertEquals(null, Habits.goalOf("read"))
+    }
 }

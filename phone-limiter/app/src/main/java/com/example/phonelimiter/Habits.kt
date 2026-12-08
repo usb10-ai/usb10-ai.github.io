@@ -68,6 +68,24 @@ object Habits {
         checkedDay = t
     }
 
+    /** Target for a counted habit ("55 bench press" -> 55); null for steps/japa or no number. */
+    fun goalOf(name: String): Int? {
+        if (Steps.goalOf(name) != null || Japa.goalOf(name) != null) return null
+        return Regex("""\d[\d,]*""").find(name)?.value?.replace(",", "")?.toIntOrNull()?.takeIf { it > 0 }
+    }
+    /** How many reps/pages/etc. were logged today for habit [i]. */
+    fun repsToday(c: Context, i: Int): Int {
+        val v = sp(c).getString("reps$i", "") ?: ""
+        val t = today().toString()
+        return if (v.startsWith("$t:")) v.substringAfter(':').toIntOrNull() ?: 0 else 0
+    }
+    /** Logs today's total; ticks the habit when the target is reached. Returns setDoneToday's level-up name. */
+    fun setRepsToday(c: Context, i: Int, total: Int): String? {
+        sp(c).edit().putString("reps$i", "${today()}:${total.coerceAtLeast(0)}").apply()
+        val g = goalOf(name(c, i)) ?: return null
+        return if (total >= g && !doneToday(c, i)) setDoneToday(c, i, true) else null
+    }
+
     /** A level-up happens on every 10th day of a streak. */
     fun levelUp(streak: Int) = streak > 0 && streak % 10 == 0
 
@@ -88,15 +106,16 @@ object Habits {
     /** Snooze/re-prompt length: only 1 minute while any habit is still undone, else 5. */
     fun snoozeMs(c: Context): Long = if (pending(c).isNotEmpty()) 60_000L else 5 * 60_000L
 
-    fun add(c: Context) { val n = count(c); if (n < MAX) sp(c).edit().putInt("count", n + 1).putString("name$n", "").remove("dates$n").remove("since$n").remove("levelOn$n").apply() }
+    fun add(c: Context) { val n = count(c); if (n < MAX) sp(c).edit().putInt("count", n + 1).putString("name$n", "").remove("dates$n").remove("since$n").remove("levelOn$n").remove("reps$n").apply() }
 
     fun remove(c: Context, i: Int) {
         val n = count(c); val e = sp(c).edit()
         for (j in i until n - 1) {
             e.putString("name$j", name(c, j + 1)).putString("dates$j", sp(c).getString("dates${j + 1}", ""))
                 .putString("since$j", sp(c).getString("since${j + 1}", null)).putString("levelOn$j", sp(c).getString("levelOn${j + 1}", null))
+                .putString("reps$j", sp(c).getString("reps${j + 1}", null))
         }
-        e.remove("name${n - 1}").remove("dates${n - 1}").remove("since${n - 1}").remove("levelOn${n - 1}").putInt("count", (n - 1).coerceAtLeast(0)).apply()
+        e.remove("name${n - 1}").remove("dates${n - 1}").remove("since${n - 1}").remove("levelOn${n - 1}").remove("reps${n - 1}").putInt("count", (n - 1).coerceAtLeast(0)).apply()
     }
 
     /** Consecutive days done, ending today (or yesterday if today isn't ticked yet). */
