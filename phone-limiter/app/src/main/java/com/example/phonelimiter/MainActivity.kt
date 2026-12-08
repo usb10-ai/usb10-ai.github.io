@@ -66,14 +66,30 @@ class MainActivity : Activity() {
     private fun enterReps(i: Int, goal: Int, done: () -> Unit) {
         val c = this
         val now = Habits.repsToday(c, i)
-        val input = EditText(c).apply {
-            inputType = android.text.InputType.TYPE_CLASS_NUMBER; hint = "e.g. 20"
-            setPadding(Ui.dp(c, 20), Ui.dp(c, 12), Ui.dp(c, 20), Ui.dp(c, 12))
+        fun numField(value: String, h: String) = EditText(c).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER; hint = h; setText(value); setSelectAllOnFocus(true)
+            minEms = 4
+        }
+        val todayField = numField(now.toString(), "0")
+        val addField = numField("", "e.g. 20")
+        fun row(label: String, f: EditText) = LinearLayout(c).apply {
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            addView(TextView(c).apply { text = label; textSize = 16f }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(f)
+        }
+        val form = LinearLayout(c).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(Ui.dp(c, 24), Ui.dp(c, 8), Ui.dp(c, 24), 0)
+            addView(row("Today so far (edit to fix)", todayField))
+            addView(row("+ Add what you just did", addField))
         }
         fun save(total: Int) {
+            val wasDoneByCount = now >= goal && Habits.doneToday(c, i)
             val grown = Habits.setRepsToday(c, i, total)
+            // lowered below the target after it had ticked itself -> untick
+            if (wasDoneByCount && total < goal) Habits.setDoneToday(c, i, false)
             if (grown != null) Toast.makeText(c, "🎉 10-day streak! From tomorrow: $grown (streak starts again)", Toast.LENGTH_LONG).show()
-            else if (total >= goal) Toast.makeText(c, "✅ ${Habits.name(c, i)} done!", Toast.LENGTH_SHORT).show()
+            else if (total >= goal && now < goal) Toast.makeText(c, "✅ ${Habits.name(c, i)} done!", Toast.LENGTH_SHORT).show()
             Badges.onHabitToggled(c); UsageService.refresh(c); done()
         }
         android.app.AlertDialog.Builder(c)
@@ -84,11 +100,13 @@ class MainActivity : Activity() {
                 append(days.joinToString("   ") { (d, n) -> "${d.dayOfWeek.name.take(3).lowercase().replaceFirstChar { it.uppercase() }} $n" })
                 append("\nAverage: ${Math.round(days.sumOf { it.second } / 7.0)}  ·  target: $goal")
                 append("\n(Tomorrow's target = the higher of the two)")
-                append("\n\nToday so far: $now / $goal\nHow many did you just do?")
             })
-            .setView(input)
-            .setPositiveButton("Add") { _, _ -> input.text.toString().toIntOrNull()?.let { save(now + it) } }
-            .setNeutralButton("Set total") { _, _ -> input.text.toString().toIntOrNull()?.let { save(it) } }
+            .setView(form)
+            .setPositiveButton("Save") { _, _ ->
+                val base = todayField.text.toString().toIntOrNull() ?: 0
+                val add = addField.text.toString().toIntOrNull() ?: 0
+                save(base + add)
+            }
             .setNegativeButton("Cancel", null)
             .show()
     }
