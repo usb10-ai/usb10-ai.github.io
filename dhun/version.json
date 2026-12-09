@@ -1,12 +1,12 @@
 {
-  "versionCode": 30,
-  "versionName": "1.0.30",
+  "versionCode": 32,
+  "versionName": "1.0.32",
   "apk": "Dhun.apk",
   "date": "2026-12-09",
   "notes": [
+    "city brands never borrow another city's stream",
     "remove the built-in songs",
     "more Telugu stations",
-    "add BIG FM 92.7 (Telugu, Hyderabad)",
-    "add Red FM 93.5 (Telugu, Hyderabad)"
+    "add BIG FM 92.7 (Telugu, Hyderabad)"
   ]
 }
