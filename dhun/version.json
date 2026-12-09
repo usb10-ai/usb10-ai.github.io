@@ -1,12 +1,12 @@
 {
-  "versionCode": 32,
-  "versionName": "1.0.32",
+  "versionCode": 34,
+  "versionName": "1.0.34",
   "apk": "Dhun.apk",
   "date": "2026-12-09",
   "notes": [
+    "stop Red FM (Telugu) playing a Punjabi feed",
     "city brands never borrow another city's stream",
     "remove the built-in songs",
-    "more Telugu stations",
-    "add BIG FM 92.7 (Telugu, Hyderabad)"
+    "more Telugu stations"
   ]
 }
