@@ -777,6 +777,10 @@ var FEATURED = [
   { id: 'fm:featured-big-fm-odisha', src: 'radio', featured: true, title: 'BIG FM 92.7 (Odisha)', artist: 'Bhubaneswar, Odisha, India', album: 'Live radio',
     url: '', art: '', tags: 'odia,bollywood,music', cc: 'IN', lang: 'odia,hindi', codec: '', bitrate: 0, home: 'https://bigfmindia.com/', dur: 0,
     find: /big\s*fm|big\s*92\.?7|92\.7\s*big/i, search: ['big fm', 'big 92.7'], prefer: /bhubaneswar|odisha|odia|oriya|cuttack/i, fallback: [] },
+  // Telugu
+  { id: 'fm:featured-red-fm-hyderabad', src: 'radio', featured: true, title: 'Red FM 93.5 (Telugu)', artist: 'Hyderabad, Telangana, India', album: 'Live radio',
+    url: '', art: '', tags: 'telugu,tollywood,music', cc: 'IN', lang: 'telugu', codec: '', bitrate: 0, home: 'https://www.redfmindia.in/', dur: 0,
+    find: /red\s*fm|red\s*93\.?5|93\.?5\s*red/i, search: ['red fm', 'red 93.5', '93.5'], prefer: /hyderabad|telugu|telangana|andhra|vijayawada|vizag|visakhapatnam/i, fallback: [] },
   // Odia devotional
   { id: 'fm:featured-radio-bhakti', src: 'radio', featured: true, devotional: true, title: 'Radio Bhakti (Radio Choklate)', artist: 'Odisha, India', album: 'Live radio',
     url: '', art: '', tags: 'devotional,bhakti,odia', cc: 'IN', lang: 'odia', codec: '', bitrate: 0, home: 'https://radiochoklateonline.com/radio-bhakti/', dur: 0,
@@ -830,7 +834,11 @@ function runFM() {
   pr.then(function (list) {
     if (!document.body.contains(el)) return;
     if (fmState.f === 'odia-dev' && !fmState.q) list = withFeatured(list, function (f) { return f.devotional; });
-    else if (!fmState.q && fmState.cc === 'IN' && (fmState.f === 'top' || fmState.f === 'lang:Odia')) list = withFeatured(list);
+    else if (!fmState.q && fmState.cc === 'IN' && fmState.f === 'top') list = withFeatured(list);
+    else if (!fmState.q && fmState.cc === 'IN' && fmState.f.indexOf('lang:') === 0) {
+      var wantLang = fmState.f.slice(5).toLowerCase();
+      list = withFeatured(list, function (f) { return f.lang.split(',').indexOf(wantLang) >= 0; });
+    }
     else list = list.filter(function (x) { return !isFeaturedDup(x); });
     el.innerHTML = list.length ? stationCards(list, false) : '<div class="empty"><b>No stations found</b>' + (fmState.q ? 'Try a different name.' : 'Try another language or category.') + '</div>';
   }).catch(function () { if (document.body.contains(el)) fmFail(el); });
@@ -1786,7 +1794,7 @@ var VIEWS = {
     var h = '<div class="fm-hero"><h1 class="page-title">Radio</h1><span class="src-badge live">LIVE</span></div>';
     h += '<form class="ia-search" id="fmForm"><label class="search"><svg class="ic sm"><use href="#i-search"/></svg><input id="fmQ" type="search" placeholder="Find a station, e.g. Vividh Bharati, Mirchi, BBC" value="' + esc(fmState.q) + '"></label><button class="btn primary" type="submit">Search</button></form>';
     var featNew = FEATURED.filter(function (f) { return !isLiked(f.id); });
-    if (featNew.length) h += shelf('Featured stations', stationCards(featNew, true), { kicker: 'Odisha · music & devotional' });
+    if (featNew.length) h += shelf('Featured stations', stationCards(featNew, true), { kicker: 'Odia & Telugu · music & devotional' });
     if (S.fmFav.length) h += shelf('Your stations', stationCards(S.fmFav, true));
     if (S.fmRecent.length) h += shelf('Recently played', stationCards(S.fmRecent, true));
     if (fmState.q) {
