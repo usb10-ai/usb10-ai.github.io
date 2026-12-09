@@ -108,6 +108,8 @@ svg{display:block}
 .card .s{margin-top:3px;color:var(--ink-soft);font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mix-label{position:absolute;left:12px;right:12px;bottom:12px;color:#fff;font-weight:800;font-size:22px;line-height:1.05;letter-spacing:-.02em;text-shadow:0 2px 12px rgba(0,0,0,.35)}
 .mix-label small{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-bottom:4px}
+.card.off{opacity:.55}
+.card.off .s::before{content:"Not online right now · ";color:var(--accent);font-weight:600}
 .card .art img.logo{object-fit:contain;background:#fff;padding:16%}
 .src-badge.live{background:#e5383b;color:#fff}
 .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e5383b;margin-right:6px;vertical-align:1px;animation:pulse 1.6s ease-in-out infinite}
@@ -798,6 +800,21 @@ var FEATURED = [
     url: '', art: '', tags: 'devotional,bhajan,odia', cc: 'IN', lang: 'odia', codec: '', bitrate: 0, home: '', dur: 0,
     find: /bhajana?\s*sandhya/i, search: 'bhajana sandhya', fallback: [] }
 ];
+// Stations whose stream is found in the directory by name when played (no fixed address published).
+function lookupStation(id, title, artist, lang, tags, find, search, prefer, home) {
+  return { id: 'fm:featured-' + id, src: 'radio', featured: true, title: title, artist: artist, album: 'Live radio', url: '', art: '', tags: tags,
+    cc: 'IN', lang: lang, codec: '', bitrate: 0, home: home || '', dur: 0, find: find, search: search, prefer: prefer, fallback: [] };
+}
+var TELUGU_PREF = /hyderabad|telugu|telangana|andhra|vijayawada|vizag|visakhapatnam|tirupati|warangal/i;
+FEATURED.push(
+  lookupStation('radio-mirchi-telugu', 'Radio Mirchi 98.3 (Telugu)', 'Hyderabad, Telangana, India', 'telugu', 'telugu,tollywood,music', /mirchi/i, ['mirchi', 'radio mirchi'], TELUGU_PREF, 'https://www.radiomirchi.com/'),
+  lookupStation('radio-city-telugu', 'Radio City 91.1 (Telugu)', 'Hyderabad / Vijayawada, India', 'telugu', 'telugu,tollywood,music', /radio\s*city/i, ['radio city'], TELUGU_PREF, 'https://www.radiocity.in/'),
+  lookupStation('vividh-bharati-telugu', 'Vividh Bharati Telugu', 'Hyderabad, Telangana, India', 'telugu', 'telugu,film songs,classic', /vividh|vb\s*telugu/i, ['vividh bharati', 'vb telugu'], TELUGU_PREF),
+  lookupStation('fm-rainbow-hyderabad', 'FM Rainbow Hyderabad 101.9', 'Hyderabad, Telangana, India', 'telugu', 'telugu,music,akashvani', /rainbow/i, ['rainbow'], /hyderabad/i),
+  lookupStation('air-hyderabad', 'AIR Hyderabad (Akashvani)', 'Hyderabad, Telangana, India', 'telugu', 'telugu,news,talk,akashvani', /hyderabad/i, ['air hyderabad', 'akashvani hyderabad', 'hyderabad a'], /air|akashvani|all india/i),
+  lookupStation('air-vijayawada', 'AIR Vijayawada (Akashvani)', 'Vijayawada, Andhra Pradesh, India', 'telugu', 'telugu,news,talk,akashvani', /vijayawada/i, ['vijayawada'], /air|akashvani|all india|rainbow/i),
+  lookupStation('tori-radio', 'TORi Live Radio', 'Hyderabad, Telangana, India', 'telugu', 'telugu,music,talk', /\btori\b/i, ['tori'], TELUGU_PREF)
+);
 var DEVOTIONAL_RE = /devot|bhakt|bhaj|jagann|spiritual|relig|kirtan|mantra|temple|god/i;
 FEATURED.forEach(function (f) { FM[f.id] = f; });
 ['fmFav', 'fmRecent'].forEach(function (k) {
@@ -829,6 +846,14 @@ function odiaDevotional() {
     return out;
   });
 }
+// Featured stations without a fixed address: check the directory and dim the ones it doesn't list.
+function markOffline(root) {
+  root.querySelectorAll('.card[data-li]').forEach(function (card) {
+    var ids = LISTS[card.getAttribute('data-li')]; var t = ids && T(ids[+card.getAttribute('data-i')]);
+    if (!t || !t.featured || (t.known && t.known.length) || (t.fallback && t.fallback.length)) return;
+    resolveFeatured(t).then(function (urls) { card.classList.toggle('off', !urls.length); }, function () {});
+  });
+}
 function runFM() {
   var el = $('#fmRes'); if (!el) return;
   el.innerHTML = '<div class="spinner"></div>';
@@ -837,13 +862,14 @@ function runFM() {
   pr.then(function (list) {
     if (!document.body.contains(el)) return;
     if (fmState.f === 'odia-dev' && !fmState.q) list = withFeatured(list, function (f) { return f.devotional; });
-    else if (!fmState.q && fmState.cc === 'IN' && fmState.f === 'top') list = withFeatured(list);
+    else if (!fmState.q && fmState.cc === 'IN' && fmState.f === 'top') list = withFeatured(list, function (f) { return f.known && f.known.length; });
     else if (!fmState.q && fmState.cc === 'IN' && fmState.f.indexOf('lang:') === 0) {
       var wantLang = fmState.f.slice(5).toLowerCase();
       list = withFeatured(list, function (f) { return f.lang.split(',').indexOf(wantLang) >= 0; });
     }
     else list = list.filter(function (x) { return !isFeaturedDup(x); });
     el.innerHTML = list.length ? stationCards(list, false) : '<div class="empty"><b>No stations found</b>' + (fmState.q ? 'Try a different name.' : 'Try another language or category.') + '</div>';
+    markOffline(el);
   }).catch(function () { if (document.body.contains(el)) fmFail(el); });
 }
 
@@ -1846,6 +1872,7 @@ function iaFail(el, msg) { el.innerHTML = '<div class="empty" style="grid-column
 var AFTER = {
   settings: function () { renderUpd(); },
   radio: function () {
+    markOffline(view);
     $('#fmForm').addEventListener('submit', function (e) { e.preventDefault(); fmState.q = $('#fmQ').value.trim(); render(); });
     runFM();
   },
