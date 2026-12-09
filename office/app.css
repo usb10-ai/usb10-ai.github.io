@@ -183,7 +183,12 @@ table.xgrid{border-collapse:separate;border-spacing:0;table-layout:fixed;font:11
 .xgrid td.sel{background-image:linear-gradient(rgba(43,87,154,.14),rgba(43,87,154,.14))}
 .xgrid td.act{outline:2px solid #1f6f43;outline-offset:-2px;z-index:1}
 .xgrid textarea.xedit{position:absolute;left:0;top:0;z-index:6;border:2px solid #1f6f43;padding:0 2px;margin:0;resize:none;overflow:hidden;white-space:pre;background:#fff;color:#000;outline:none;box-sizing:border-box;font:inherit;line-height:1.2}
-.stabs{display:flex;gap:2px;padding:3px 6px;background:var(--panel);border-top:1px solid var(--line);overflow-x:auto;flex:none}
+.xbottom{display:flex;align-items:center;background:var(--panel);border-top:1px solid var(--line);flex:none}
+.stabs{display:flex;gap:2px;padding:3px 6px;overflow-x:auto;flex:1;min-width:0}
+.zoomctl{display:flex;align-items:center;gap:2px;padding:0 6px;flex:none;border-left:1px solid var(--line)}
+.zoomctl button{height:30px;min-width:34px;font-weight:700;font-size:16px}
+.zoomctl #xZoomPct{min-width:54px;font-size:13px;font-weight:600;color:var(--muted)}
+.xgridwrap{touch-action:pan-x pan-y}
 .stab{height:28px;padding:0 12px;border-radius:0 0 6px 6px;white-space:nowrap;color:var(--muted)}
 .stab.active{background:var(--bg);color:var(--accent);font-weight:700;box-shadow:inset 0 2px 0 var(--accent)}
 .stab.add{font-weight:700}

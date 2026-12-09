@@ -17,6 +17,7 @@ entirely in the browser — nothing is uploaded anywhere, and it works offline
 - Grid with the file's own fonts, fills, borders, alignment, column widths, row heights and merged cells
 - Number formats (₹ / $ currency, thousands separators, %, dates, times, custom formats); numbers that don't fit show ####
 - Formulas with live recalculation: ~400 Excel functions (SUM, IF, VLOOKUP, XLOOKUP, INDEX/MATCH, SUMIFS, COUNTIFS, TEXT, dates, PMT…), cross-sheet references, named ranges
+- Zoom: − / % / + buttons beside the sheet tabs, two-finger pinch, or Ctrl + mouse wheel (the level is remembered)
 - Formula bar, name box (type a cell address to jump), keyboard navigation (arrows, Enter, Tab, Ctrl+arrows, F2), Sum / Average / Count of the selection
 - Bold / italic / underline, font size, text & fill colour, borders, alignment, wrap text
 - AutoSum, sort, insert / delete rows and columns (formulas are adjusted), drag column edges to resize

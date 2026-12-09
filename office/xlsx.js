@@ -1047,6 +1047,7 @@ const XlsxEditor = {
     this.grid.addEventListener('pointerdown', (e) => this.pointerDown(e));
     this.grid.addEventListener('dblclick', (e) => { const td = e.target.closest('td'); if (td) this.startEdit(); });
     this.grid.addEventListener('scroll', () => this.maybeGrow());
+    this.initZoom();
     window.addEventListener('resize', () => {});
   },
   async newDoc() {
@@ -1145,6 +1146,7 @@ const XlsxEditor = {
     this.grid.innerHTML = '';
     this.grid.appendChild(tbl);
     this.table = tbl;
+    tbl.style.zoom = this.zoom;
   },
   renderRows(from, to) {
     const sh = this.sh;
@@ -1209,7 +1211,7 @@ const XlsxEditor = {
   },
   maybeGrow() {
     const g = this.grid;
-    if (g.scrollTop + g.clientHeight > g.scrollHeight - 300 && this.rowsShown < MAX_ROWS) {
+    if ((g.scrollTop + g.clientHeight > g.scrollHeight - 300 || g.scrollHeight <= g.clientHeight + 50) && this.rowsShown < MAX_ROWS) {
       const from = this.rowsShown + 1;
       this.rowsShown = Math.min(this.rowsShown + 200, MAX_ROWS);
       this.renderRows(from, this.rowsShown);
@@ -1221,6 +1223,57 @@ const XlsxEditor = {
       g.scrollTop = top; g.scrollLeft = left;
     }
   },
+
+  /* ---- zoom: buttons, pinch, Ctrl+wheel ---- */
+  zoom: 1,
+  initZoom() {
+    try { this.zoom = Math.min(2, Math.max(0.25, +localStorage.getItem('xlsZoom') || 1)); } catch { this.zoom = 1; }
+    this.showZoom();
+    const steps = [0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
+    $('#xZoomIn').onclick = () => this.setZoom(steps.find((z) => z > this.zoom + 0.001) || 2);
+    $('#xZoomOut').onclick = () => this.setZoom([...steps].reverse().find((z) => z < this.zoom - 0.001) || 0.25);
+    $('#xZoomPct').onclick = () => this.setZoom(1);
+    // Ctrl / ⌘ + mouse wheel (and trackpad pinch, which arrives as ctrl+wheel)
+    this.grid.addEventListener('wheel', (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      this.setZoom(this.zoom * Math.exp(-e.deltaY * 0.0025), e.clientX, e.clientY);
+    }, { passive: false });
+    // two-finger pinch on touch screens
+    let pinch = null;
+    const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    this.grid.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) pinch = { d: dist(e.touches), z: this.zoom };
+    }, { passive: true });
+    this.grid.addEventListener('touchmove', (e) => {
+      if (!pinch || e.touches.length !== 2) return;
+      e.preventDefault();
+      const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2, cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      this.setZoom(pinch.z * dist(e.touches) / pinch.d, cx, cy, true);
+    }, { passive: false });
+    const end = (e) => { if (pinch && e.touches.length < 2) { pinch = null; this.setZoom(this.zoom); } };
+    this.grid.addEventListener('touchend', end);
+    this.grid.addEventListener('touchcancel', end);
+  },
+  setZoom(z, cx, cy, live = false) {
+    z = Math.min(2, Math.max(0.25, z));
+    if (!live) z = Math.round(z * 100) / 100;
+    const g = this.grid, old = this.zoom;
+    if (Math.abs(z - old) < 0.001 && live) return;
+    // keep the point under the fingers / cursor (or the centre) in place
+    const r = g.getBoundingClientRect();
+    const px = (cx ?? r.left + r.width / 2) - r.left, py = (cy ?? r.top + r.height / 2) - r.top;
+    const ax = (g.scrollLeft + px) / old, ay = (g.scrollTop + py) / old;
+    this.zoom = z;
+    if (this.table) this.table.style.zoom = z;
+    g.scrollLeft = ax * z - px; g.scrollTop = ay * z - py;
+    this.showZoom();
+    if (!live) {
+      try { localStorage.setItem('xlsZoom', String(z)); } catch {}
+      this.maybeGrow();
+    }
+  },
+  showZoom() { const el = $('#xZoomPct'); if (el) el.textContent = Math.round(this.zoom * 100) + '%'; },
 
   /* ---- selection ---- */
   td(r, c) {
