@@ -1,12 +1,12 @@
 {
-  "versionCode": 24,
-  "versionName": "1.0.24",
+  "versionCode": 26,
+  "versionName": "1.0.26",
   "apk": "Dhun.apk",
   "date": "2026-12-09",
   "notes": [
+    "add BIG FM 92.7 (Telugu, Hyderabad)",
     "add Red FM 93.5 (Telugu, Hyderabad)",
     "add 91.9 Sidharth FM and BIG FM 92.7 (Odisha)",
-    "Odia devotional stations",
-    "play Radio Choklate from its published streams"
+    "Odia devotional stations"
   ]
 }
