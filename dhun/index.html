@@ -728,14 +728,14 @@ var FEATURED = [
     known: ['https://uk23freenew.listen2myradio.com/live.mp3?typeportmount=ice_3543_stream_208306078'], fallback: [] },
   { id: 'fm:featured-big-fm-odisha', src: 'radio', featured: true, title: 'BIG FM 92.7 (Odisha)', artist: 'Bhubaneswar, Odisha, India', album: 'Live radio',
     url: '', art: '', tags: 'odia,bollywood,music', cc: 'IN', lang: 'odia,hindi', codec: '', bitrate: 0, home: 'https://bigfmindia.com/', dur: 0,
-    find: /big\s*fm|big\s*92\.?7|92\.7\s*big/i, search: ['big fm', 'big 92.7'], prefer: /bhubaneswar|odisha|odia|oriya|cuttack/i, fallback: [] },
+    find: /big\s*fm|big\s*92\.?7|92\.7\s*big/i, search: ['big fm', 'big 92.7'], prefer: /bhubaneswar|odisha|odia|oriya|cuttack/i, strict: true, fallback: [] },
   // Telugu
   { id: 'fm:featured-red-fm-hyderabad', src: 'radio', featured: true, title: 'Red FM 93.5 (Telugu)', artist: 'Hyderabad, Telangana, India', album: 'Live radio',
     url: '', art: '', tags: 'telugu,tollywood,music', cc: 'IN', lang: 'telugu', codec: '', bitrate: 0, home: 'https://www.redfmindia.in/', dur: 0,
-    find: /red\s*fm|red\s*93\.?5|93\.?5\s*red/i, search: ['red fm', 'red 93.5', '93.5'], prefer: /hyderabad|telugu|telangana|andhra|vijayawada|vizag|visakhapatnam/i, fallback: [] },
+    find: /red\s*fm|red\s*93\.?5|93\.?5\s*red/i, search: ['red fm', 'red 93.5', '93.5'], prefer: /hyderabad|telugu|telangana|andhra|vijayawada|vizag|visakhapatnam/i, strict: true, fallback: [] },
   { id: 'fm:featured-big-fm-hyderabad', src: 'radio', featured: true, title: 'BIG FM 92.7 (Telugu)', artist: 'Hyderabad, Telangana, India', album: 'Live radio',
     url: '', art: '', tags: 'telugu,tollywood,bollywood,music', cc: 'IN', lang: 'telugu', codec: '', bitrate: 0, home: 'https://bigfmindia.com/', dur: 0,
-    find: /big\s*fm|big\s*92\.?7|92\.7\s*big/i, search: ['big fm', 'big 92.7', '92.7'], prefer: /hyderabad|telugu|telangana|andhra|vijayawada|vizag|visakhapatnam/i, fallback: [] },
+    find: /big\s*fm|big\s*92\.?7|92\.7\s*big/i, search: ['big fm', 'big 92.7', '92.7'], prefer: /hyderabad|telugu|telangana|andhra|vijayawada|vizag|visakhapatnam/i, strict: true, fallback: [] },
   // Odia devotional
   { id: 'fm:featured-radio-bhakti', src: 'radio', featured: true, devotional: true, title: 'Radio Bhakti (Radio Choklate)', artist: 'Odisha, India', album: 'Live radio',
     url: '', art: '', tags: 'devotional,bhakti,odia', cc: 'IN', lang: 'odia', codec: '', bitrate: 0, home: 'https://radiochoklateonline.com/radio-bhakti/', dur: 0,
@@ -751,14 +751,14 @@ var FEATURED = [
     find: /bhajana?\s*sandhya/i, search: 'bhajana sandhya', fallback: [] }
 ];
 // Stations whose stream is found in the directory by name when played (no fixed address published).
-function lookupStation(id, title, artist, lang, tags, find, search, prefer, home) {
+function lookupStation(id, title, artist, lang, tags, find, search, prefer, home, strict) {
   return { id: 'fm:featured-' + id, src: 'radio', featured: true, title: title, artist: artist, album: 'Live radio', url: '', art: '', tags: tags,
-    cc: 'IN', lang: lang, codec: '', bitrate: 0, home: home || '', dur: 0, find: find, search: search, prefer: prefer, fallback: [] };
+    cc: 'IN', lang: lang, codec: '', bitrate: 0, home: home || '', dur: 0, find: find, search: search, prefer: prefer, strict: !!strict, fallback: [] };
 }
 var TELUGU_PREF = /hyderabad|telugu|telangana|andhra|vijayawada|vizag|visakhapatnam|tirupati|warangal/i;
 FEATURED.push(
-  lookupStation('radio-mirchi-telugu', 'Radio Mirchi 98.3 (Telugu)', 'Hyderabad, Telangana, India', 'telugu', 'telugu,tollywood,music', /mirchi/i, ['mirchi', 'radio mirchi'], TELUGU_PREF, 'https://www.radiomirchi.com/'),
-  lookupStation('radio-city-telugu', 'Radio City 91.1 (Telugu)', 'Hyderabad / Vijayawada, India', 'telugu', 'telugu,tollywood,music', /radio\s*city/i, ['radio city'], TELUGU_PREF, 'https://www.radiocity.in/'),
+  lookupStation('radio-mirchi-telugu', 'Radio Mirchi 98.3 (Telugu)', 'Hyderabad, Telangana, India', 'telugu', 'telugu,tollywood,music', /mirchi/i, ['mirchi', 'radio mirchi'], TELUGU_PREF, 'https://www.radiomirchi.com/', true),
+  lookupStation('radio-city-telugu', 'Radio City 91.1 (Telugu)', 'Hyderabad / Vijayawada, India', 'telugu', 'telugu,tollywood,music', /radio\s*city/i, ['radio city'], TELUGU_PREF, 'https://www.radiocity.in/', true),
   lookupStation('vividh-bharati-telugu', 'Vividh Bharati Telugu', 'Hyderabad, Telangana, India', 'telugu', 'telugu,film songs,classic', /vividh|vb\s*telugu/i, ['vividh bharati', 'vb telugu'], TELUGU_PREF),
   lookupStation('fm-rainbow-hyderabad', 'FM Rainbow Hyderabad 101.9', 'Hyderabad, Telangana, India', 'telugu', 'telugu,music,akashvani', /rainbow/i, ['rainbow'], /hyderabad/i),
   lookupStation('air-hyderabad', 'AIR Hyderabad (Akashvani)', 'Hyderabad, Telangana, India', 'telugu', 'telugu,news,talk,akashvani', /hyderabad/i, ['air hyderabad', 'akashvani hyderabad', 'hyderabad a'], /air|akashvani|all india/i),
@@ -781,6 +781,8 @@ function resolveFeatured(t) {
     var seen = {}, hits = [];
     ls.forEach(function (l) { l.forEach(function (x) { if (!seen[x.id] && !x.featured && t.find.test(x.title)) { seen[x.id] = 1; hits.push(x); } }); });
     var key = function (x) { return x.title + ' ' + x.artist + ' ' + x.tags + ' ' + x.lang; };
+    // city brands (BIG FM, Red FM, Mirchi...) run a different stream per city: never borrow another city's
+    if (t.strict) hits = hits.filter(function (x) { return pref.test(key(x)); });
     hits.sort(function (a, b) { return (pref.test(key(b)) - pref.test(key(a))) || (a.upgraded - b.upgraded) || (b.clicks - a.clicks); });
     if (hits[0]) { if (!t.art && hits[0].art) t.art = hits[0].art; if (hits[0].codec) { t.codec = hits[0].codec; t.bitrate = hits[0].bitrate; } }
     var urls = hits.map(function (x) { return x.url; }).concat(t.fallback), seen = {};
@@ -1085,7 +1087,7 @@ function loadAt(i, autoplay, seek) {
   }).catch(function (e) {
     if (tok !== P.token) return;
     setLoading(false);
-    toast(t.src === 'up' ? 'That file is no longer in your library' : 'Couldn’t play “' + t.title + '”');
+    toast(t.src === 'up' ? 'That file is no longer in your library' : t.featured ? '“' + t.title + '” isn’t streaming online right now' : 'Couldn’t play “' + t.title + '”');
   });
 }
 function playAudio() {
