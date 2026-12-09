@@ -20,7 +20,7 @@ class MainActivity : Activity() {
     }
     private var habitsHook: (() -> Unit)? = null
     private var statusHook: (() -> Unit)? = null
-    override fun onResume() { super.onResume(); Japa.ownScreensOpen++; refreshAllowedHook?.invoke(); statusHook?.invoke(); syncSteps(); ui.postDelayed(periodic, 60_000L) }
+    override fun onResume() { super.onResume(); Japa.ownScreensOpen++; refreshAllowedHook?.invoke(); statusHook?.invoke(); habitsHook?.invoke(); syncSteps(); ui.postDelayed(periodic, 60_000L) }
     /** Pull today's steps from Samsung Health (via Health Connect), then auto-tick step habits. */
     private fun syncSteps() {
         if (!Steps.hasStepHabit(this)) return
@@ -328,6 +328,9 @@ class MainActivity : Activity() {
                     setOnCheckedChangeListener { _, v ->
                         val before = Habits.name(c, i)
                         val grown = Habits.setDoneToday(c, i, v)
+                        if (Magic.isMagicHabit(before) && Magic.startArea(c) != null && Magic.doneToday(c) != v) {
+                            Magic.markDone(c, v); habitList.post { refreshHabits() }
+                        }
                         strike(field, v); showStreak(); Badges.onHabitToggled(c); refreshBadges(); UsageService.refresh(c)
                         if (grown != null) Toast.makeText(c, "🎉 10-day streak! From tomorrow: $grown (streak starts again)", Toast.LENGTH_LONG).show()
                         if (Habits.name(c, i) != before) habitList.post { refreshHabits() }
@@ -361,6 +364,18 @@ class MainActivity : Activity() {
                     nameCol.addView(Ui.text(c, "✍️ ${Habits.repsToday(c, i)} / $goal today · 7-day avg ${Math.round(Habits.last7(c, i).sumOf { it.second } / 7.0)} · tap to enter", 13f, Color.parseColor("#7FD1B9")).apply {
                         setPadding(Ui.dp(c, 4), 0, 0, Ui.dp(c, 4))
                         setOnClickListener { enterReps(i, goal) { habitsHook?.invoke() } }
+                    })
+                }
+                if (Magic.isMagicHabit(Habits.name(c, i))) {
+                    val t = Magic.today(c)
+                    val label = when {
+                        t == null -> "🪄 Choose Health / Money / Career · tap"
+                        Magic.doneToday(c) -> "🪄 Day ${Magic.dayNumber(c)}: ${t.second.title} ✓ · tap"
+                        else -> "🪄 Day ${Magic.dayNumber(c)}: ${t.second.title} — p${t.second.page} · tap to read"
+                    }
+                    nameCol.addView(Ui.text(c, label, 13f, Color.parseColor("#C9A7FF")).apply {
+                        setPadding(Ui.dp(c, 4), 0, 0, Ui.dp(c, 4))
+                        setOnClickListener { startActivity(Intent(c, MagicActivity::class.java)) }
                     })
                 }
                 Japa.goalOf(Habits.name(c, i))?.let { goal ->
