@@ -20,6 +20,10 @@ import java.io.File
 class MagicActivity : Activity() {
     private lateinit var content: LinearLayout
     private var pendingPhoto: File? = null
+    private lateinit var scroll: ScrollView
+    /** Practice whose pages are shown (null = today's). */
+    private var viewing: Magic.Practice? = null
+    private var photoCard: android.view.View? = null
     private val gold = Color.parseColor("#E0A458")
 
     override fun onCreate(b: Bundle?) {
@@ -28,7 +32,8 @@ class MagicActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(Ui.dp(this@MagicActivity, 16), Ui.dp(this@MagicActivity, 32), Ui.dp(this@MagicActivity, 16), Ui.dp(this@MagicActivity, 32))
         }
-        setContentView(ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(content) })
+        scroll = ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(content) }
+        setContentView(scroll)
         build()
     }
 
@@ -64,11 +69,15 @@ class MagicActivity : Activity() {
             })
         })
 
-        // The reader's own photos of the practice pages
-        content.addView(Ui.card(c).apply {
-            addView(Ui.text(c, "Your page photos", 18f, bold = true))
-            val photos = Magic.photos(c, practice)
-            val range = Magic.pagesOf(practice)
+        // The reader's own photos of the practice pages (today's, or one picked from the plan)
+        val shown = viewing ?: practice
+        photoCard = Ui.card(c).apply {
+            addView(Ui.text(c, if (shown == practice) "Your page photos" else "📖 ${shown.title} — p${shown.page}", 18f, bold = true))
+            if (shown != practice) addView(Ui.button(c, "← Back to today's practice", Color.parseColor("#263449")).apply {
+                setOnClickListener { viewing = null; build() }
+            })
+            val photos = Magic.photos(c, shown)
+            val range = Magic.pagesOf(shown)
             addView(Ui.text(c, "Pages ${range.first}–${range.last}. A page shared with the next practice shows in both.", 13f, Ui.MUTED).apply { setPadding(0, Ui.dp(c, 2), 0, Ui.dp(c, 4)) })
             if (photos.isEmpty()) addView(Ui.text(c, "Take a photo of each page (${range.first} to ${range.last}) to read it here. Photos stay only on your phone.", 14f, Ui.MUTED))
             for (ph in photos) {
@@ -79,9 +88,10 @@ class MagicActivity : Activity() {
                 addView(photoView(ph.file), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             }
             if (photos.isNotEmpty()) addView(Ui.text(c, "Tap a photo to zoom · long-press to delete · tap ✎ to change its page number", 13f, Ui.MUTED).apply { setPadding(0, Ui.dp(c, 6), 0, 0) })
-            addView(Ui.button(c, "📷 Take page photo").apply { setOnClickListener { takePhoto(practice) } })
-            addView(Ui.button(c, "🖼 Add from gallery", Color.parseColor("#263449")).apply { setOnClickListener { pickPhotos(practice) } })
-        })
+            addView(Ui.button(c, "📷 Take page photo").apply { setOnClickListener { takePhoto(shown) } })
+            addView(Ui.button(c, "🖼 Add from gallery", Color.parseColor("#263449")).apply { setOnClickListener { pickPhotos(shown) } })
+        }
+        content.addView(photoCard)
 
         // The whole plan with progress
         content.addView(Ui.card(c).apply {
@@ -90,9 +100,21 @@ class MagicActivity : Activity() {
             Magic.plan(start).forEachIndexed { i, (a, p) ->
                 if (a.name != lastArea) { lastArea = a.name; addView(Ui.text(c, "${a.emoji} ${a.name}", 16f, gold, true).apply { setPadding(0, Ui.dp(c, 10), 0, Ui.dp(c, 2)) }) }
                 val mark = when { i < idx || (i == idx && done) -> "✓"; i == idx -> "▶"; else -> "○" }
-                addView(Ui.text(c, "$mark  ${p.title} — p${p.page}", 15f,
-                    if (i == idx) Color.WHITE else if (mark == "✓") Color.parseColor("#4CD98A") else Ui.MUTED, i == idx)
-                    .apply { setPadding(Ui.dp(c, 8), Ui.dp(c, 3), 0, Ui.dp(c, 3)) })
+                val n = Magic.photos(c, p).size
+                addView(LinearLayout(c).apply {
+                    gravity = Gravity.CENTER_VERTICAL
+                    addView(Ui.text(c, "$mark  ${p.title} — p${p.page}" + (if (n > 0) "  📷$n" else ""), 15f,
+                        if (i == idx || p == shown) Color.WHITE else if (mark == "✓") Color.parseColor("#4CD98A") else Ui.MUTED, i == idx || p == shown)
+                        .apply {
+                            setPadding(Ui.dp(c, 8), Ui.dp(c, 8), 0, Ui.dp(c, 8))
+                            setOnClickListener { show(p) }
+                        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                    addView(TextView(c).apply {
+                        text = "+"; textSize = 22f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
+                        background = Ui.rounded(Ui.ACCENT, Ui.dp(c, 18).toFloat(), c)
+                        setOnClickListener { addFor(p) }
+                    }, LinearLayout.LayoutParams(Ui.dp(c, 36), Ui.dp(c, 36)))
+                })
             }
             addView(Ui.button(c, "Change focus (starts again)", Color.parseColor("#263449")).apply {
                 setOnClickListener {
@@ -102,6 +124,21 @@ class MagicActivity : Activity() {
                 }
             })
         })
+    }
+
+    /** Show this practice's pages at the top. */
+    private fun show(p: Magic.Practice) {
+        viewing = p; build()
+        scroll.post { photoCard?.let { scroll.smoothScrollTo(0, it.top) } }
+    }
+
+    /** "+" next to a practice: take photos or pick from the gallery for it. */
+    private fun addFor(p: Magic.Practice) {
+        AlertDialog.Builder(this).setTitle("Add pages for ${p.title}")
+            .setItems(arrayOf("📷 Take page photo", "🖼 Add from gallery (select many)")) { _, w ->
+                viewing = p
+                if (w == 0) takePhoto(p) else pickPhotos(p)
+            }.setNegativeButton("Cancel", null).show()
     }
 
     private fun chooser() {
