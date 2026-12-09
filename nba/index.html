@@ -201,11 +201,11 @@ footer{border-top:4px solid var(--k)}
 </div></section>
 
 <section class="view band" id="v-pos"><div class="wrap">
-  <h2>Programme Outcomes</h2>
-  <div class="deckbar" id="poset"></div>
+  <h2>The 11 Programme Outcomes</h2>
+  <p class="muted" style="margin:6px 0 14px">PO1 to PO11, aligned with the 2021 IEA Graduate Attributes. WK = knowledge profile element.</p>
   <p class="panel" id="pomn" style="font-weight:700;font-size:18px;margin:0"></p>
   <div class="pogrid" id="pogrid"></div>
-  <p class="note">The revised set follows the 2021 IEA Graduate Attributes that NBA adopted for its newer SAR formats. Check which PO set your accreditation cycle's SAR template uses.</p>
+  <p class="note">NBA's revised 11 POs replace the older list of 12. Statements here are condensed; use the full wording from the NBA document in your SAR.</p>
 </div></section>
 
 <section class="view band" id="v-calc"><div class="wrap">
@@ -293,7 +293,6 @@ const C=[
  trap:'Budget tables that show allocation but no utilisation.',
  docs:['Governing body and committee structure','Service rules, grievance and delegation policies','Budget vs expenditure (institute and programme)','Library resources, e-journals and internet bandwidth']}
 ];
-const PO12=[['Engineering knowledge','Apply maths, science, fundamentals and specialisation to complex problems'],['Problem analysis','Identify, formulate and analyse complex problems from first principles'],['Design / development of solutions','Design solutions and systems meeting needs with safety, society and environment in mind'],['Conduct investigations','Use research methods, experiments and data to reach valid conclusions'],['Modern tool usage','Create, select and apply techniques, resources and IT tools with awareness of limits'],['The engineer and society','Assess societal, health, safety, legal and cultural issues of practice'],['Environment and sustainability','Understand the impact of solutions and the need for sustainable development'],['Ethics','Commit to professional ethics, responsibilities and norms of practice'],['Individual and team work','Work effectively alone, as a member or leader, in diverse and multidisciplinary teams'],['Communication','Communicate with the engineering community and society: reports, presentations, instructions'],['Project management and finance','Apply engineering and management principles to manage projects'],['Life-long learning','Recognise the need for, and engage in, independent life-long learning']];
 const PO11=[['Engineering knowledge','Apply knowledge of maths, natural science, computing, fundamentals and specialisation (WK1–WK4)'],['Problem analysis','Identify, formulate, review literature and analyse complex problems (WK1–WK4)'],['Design / development of solutions','Design creative solutions considering health, safety, culture, society and environment (WK5)'],['Conduct investigations of complex problems','Use research-based knowledge, experiments, data analysis and synthesis (WK8)'],['Engineering tool usage','Create, select and apply techniques, resources and modern IT tools, recognising limitations (WK2, WK6)'],['The engineer and the world','Analyse and evaluate societal, environmental, economic and sustainability impacts (WK1, WK5, WK7)'],['Ethics','Apply ethical principles, respect diversity and inclusion, follow national and international laws (WK9)'],['Individual and collaborative team work','Function effectively in diverse, inclusive, multidisciplinary, face-to-face, remote and distributed teams'],['Communication','Communicate effectively and inclusively, considering cultural, language and learning differences'],['Project management and finance','Apply engineering management principles and economic decision-making to projects'],['Life-long learning','Recognise the need for, and engage in, independent learning, adaptability and critical thinking']];
 const CONCEPTS=[
 ['PEO','Broad statements of what graduates are expected to attain within a few (typically 3 to 5) years after graduation; consistent with the department mission.'],
@@ -328,13 +327,13 @@ const FORMULAS=[
 ['Faculty qualification','FQ = 2.0 × (10X + 4Y) / F; X with PhD, Y with M.E./M.Tech, F faculty required at 20 : 1 (Tier II).'],
 ['Cadre proportion','Marks = [AF1/RF1 + 0.6 × AF2/RF2 + 0.4 × AF3/RF3] × 12.5; AF available, RF required (1 : 2 : 6).']
 ];
-const PAIRS=[['PEO','3–5 years after graduation'],['Cadre ratio','1 : 2 : 6'],['Full-marks SFR','15 : 1'],['Total SAR marks','1000'],['Largest criterion','Faculty — 200'],['Closing the loop','Criterion 7.1'],['PSOs','2 to 4 per programme'],['Mapping level 3','Substantial correlation'],['Placement index','(x + y + z) / N'],['Enrolment ratio','N1 / N'],['Washington Accord','Full signatory 2014'],['Mentoring','Criterion 9'],['Library & internet','Criterion 10'],['Bloom L6','Create'],['Tier II','Affiliated colleges'],['LYG','Last Year Graduate'],['Course exit survey','Indirect assessment'],['Project lab','Criterion 6']];
+const PAIRS=[['PEO','3–5 years after graduation'],['Cadre ratio','1 : 2 : 6'],['Full-marks SFR','15 : 1'],['Total SAR marks','1000'],['Largest criterion','Faculty — 200'],['Closing the loop','Criterion 7.1'],['PSOs','2 to 4 per programme'],['Mapping level 3','Substantial correlation'],['Placement index','(x + y + z) / N'],['Enrolment ratio','N1 / N'],['Washington Accord','Full signatory 2014'],['Mentoring','Criterion 9'],['Library & internet','Criterion 10'],['Bloom L6','Create'],['Number of POs','11'],['Tier II','Affiliated colleges'],['LYG','Last Year Graduate'],['Course exit survey','Indirect assessment'],['Project lab','Criterion 6']];
 const FIXED=[
 ['How many marks does an NBA UG engineering SAR carry in total?','1000',['750','600','1200'],'Every criterion adds up to 1000 in both Tier I and Tier II.'],
 ['What faculty cadre ratio does NBA expect?','1 : 2 : 6',['1 : 1 : 3','1 : 3 : 6','2 : 4 : 6'],'Professor : Associate : Assistant = 1 : 2 : 6 (Criterion 5.2).'],
 ['Which SFR earns full marks for 5.1?','15 : 1',['20 : 1','25 : 1','10 : 1'],'Marks scale as 15/SFR; above 25 : 1 the score drops to zero in the usual convention.'],
 ['PEOs describe graduates at roughly what point?','3 to 5 years after graduation',['At graduation','At the end of each course','At admission'],'POs are at graduation; COs are per course.'],
-['How many POs are in the classic NBA list?','12',['10','11','14'],'The revised 2021-aligned list has 11.'],
+['How many Programme Outcomes (POs) does NBA now specify?','11',['10','12','14'],'The revised list, aligned with the 2021 IEA Graduate Attributes, has 11 POs (the older list had 12).'],
 ['Affiliated colleges apply under which format?','Tier II',['Tier I','Tier III','Either, freely'],'Tier I is for autonomous institutions, universities and INIs.'],
 ['When did NBA become a full signatory of the Washington Accord?','2014',['2007','2010','2018'],'Provisional in 2007, full (permanent) in June 2014.'],
 ['In SAR tables, "LYG" stands for…','Last Year Graduate',['Latest Year Grade','Lateral Year Group','Last Year Gap'],'LYG, LYGm1, LYGm2 are the three most recent graduating batches.'],
@@ -350,7 +349,7 @@ const LEVELS=[[0,'Rookie'],[100,'SAR Scribe'],[300,'Outcome Mapper'],[600,'Crite
 const BADGES=[['quiz1','First quiz'],['perfect','Perfect 10'],['streak7','7-day streak'],['master30','30 cards mastered'],['pairs','Pairs in ≤ 10 moves'],['ready50','Checklist 50 %'],['ready100','Checklist 100 %'],['explorer','Visited all 10 stations']];
 
 const KEY='nbaLine.v1';
-let S={tier:2,xp:0,streak:0,last:'',fc:{},badges:{},ready:{},calc:{},seen:{},bestPairs:0,deck:'all',poset:'12'};
+let S={tier:2,xp:0,streak:0,last:'',fc:{},badges:{},ready:{},calc:{},seen:{},bestPairs:0,deck:'all'};
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -438,7 +437,7 @@ function buildCards(){
   C.forEach(c=>out.push({id:'c'+c.n,d:'crit',tag:'Criterion',q:'Criterion '+c.n,a:`<b>${esc(c.name)}</b><br>Tier I: ${c.t1} marks · Tier II: ${c.t2} marks<br><span class="muted">${esc(c.hook)}</span>`}));
   CONCEPTS.forEach((k,i)=>out.push({id:'k'+i,d:'concepts',tag:'Concept',q:k[0],a:esc(k[1])}));
   FORMULAS.forEach((k,i)=>out.push({id:'f'+i,d:'formulas',tag:'Formula',q:k[0],a:esc(k[1])}));
-  PO12.forEach((p,i)=>out.push({id:'p'+i,d:'pos',tag:'Programme Outcome',q:'PO'+(i+1),a:`<b>${esc(p[0])}</b><br>${esc(p[1])}`}));
+  PO11.forEach((p,i)=>out.push({id:'p'+i,d:'pos',tag:'Programme Outcome',q:'PO'+(i+1),a:`<b>${esc(p[0])}</b><br>${esc(p[1])}`}));
   return out;
 }
 const CARDS=buildCards();let cur=null;
@@ -483,7 +482,7 @@ function genQuestions(){
   });
   if(quizFocus==null){
     FIXED.forEach(f=>pool.push(mcq(f[0],f[1],f[2],f[3])));
-    const pos=S.poset==='11'?PO11:PO12,pn=pos.map(p=>p[0]);
+    const pos=PO11,pn=pos.map(p=>p[0]);
     pick(pos.map((p,i)=>i),4).forEach(i=>pool.push(mcq(`In the ${pos.length}-PO list, PO${i+1} is…`,pn[i],pick(pn.filter(n=>n!==pn[i]),3),pos[i][1])));
     pick(CONCEPTS,5).forEach(k=>pool.push(mcq(`Which statement best describes: ${k[0]}?`,k[1],pick(CONCEPTS.filter(x=>x!==k),3).map(x=>x[1]),'')));
   }
@@ -552,15 +551,13 @@ $('mgrid').addEventListener('click',e=>{
 $('mnew').onclick=newBoard;
 
 /* ---------- POs ---------- */
-const POCOL=['var(--r)','var(--r)','var(--r)','var(--r)','var(--b)','var(--g)','var(--g)','var(--a)','var(--b)','var(--b)','var(--a)','var(--g)'];
+const POCOL=['var(--r)','var(--r)','var(--r)','var(--r)','var(--b)','var(--g)','var(--a)','var(--b)','var(--b)','var(--a)','var(--g)'];
 function renderPOs(){
-  $('poset').innerHTML=[['12','Classic 12 POs'],['11','Revised 11 POs (2021 GA)']].map(([k,v])=>`<button class="chip" data-k="${k}" aria-pressed="${S.poset===k}">${v}</button>`).join('');
-  const pos=S.poset==='11'?PO11:PO12;
-  $('pomn').innerHTML=S.poset==='11'?'Mnemonic: <u>K</u>een <u>A</u>nalysts <u>D</u>esign, <u>I</u>nvestigate with <u>T</u>ools; the <u>W</u>orld needs <u>E</u>thical <u>T</u>eams who <u>C</u>ommunicate, <u>P</u>lan and keep <u>L</u>earning.':'Mnemonic: <u>K</u>ind <u>A</u>nalysts <u>D</u>esign <u>I</u>nvestigations; <u>T</u>ools <u>S</u>erve <u>E</u>very <u>E</u>thical <u>T</u>eam; <u>C</u>ommunicate, <u>P</u>lan, <u>L</u>earn.';
+  const pos=PO11;
+  $('pomn').innerHTML='Mnemonic: <u>K</u>een <u>A</u>nalysts <u>D</u>esign, <u>I</u>nvestigate with <u>T</u>ools; the <u>W</u>orld needs <u>E</u>thical <u>T</u>eams who <u>C</u>ommunicate, <u>P</u>lan and keep <u>L</u>earning.';
   $('pogrid').innerHTML=pos.map((p,i)=>`<div class="po" style="border-color:${POCOL[i]}"><b>PO${i+1}</b><h3 style="margin:4px 0 6px">${esc(p[0])}</h3><div class="muted">${esc(p[1])}</div></div>`).join('')+
    `<div class="po" style="border-color:var(--k)"><b>PSOs</b><h3 style="margin:4px 0 6px">Programme Specific Outcomes</h3><div class="muted">2 to 4 discipline-specific statements written by your department, attained and reported alongside the POs.</div></div>`;
 }
-$('poset').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.poset=b.dataset.k;save();renderPOs()}});
 
 /* ---------- calculators ---------- */
 const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
