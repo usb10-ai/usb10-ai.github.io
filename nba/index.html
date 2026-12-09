@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NBA Line — Criteria Trainer</title>
+<meta name="claude:search" content="A game-style trainer for learning the ten NBA (National Board of Accreditation, India) criteria for UG engineering programs, drawn as a metro line where each criterion is a station. You explore criteria and sub-criteria, flip spaced-repetition flashcards, play a timed quiz and a memory pairs game, use SAR formula calculators and tick a readiness checklist while earning XP, levels and streaks. Similar to a flashcard and quiz app for accreditation coordinators.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: brisk, encouraging coach for a busy accreditation coordinator
+   IDEA: a metro map — the ten criteria are stations on the line to accreditation
+   PICTURE: the line itself, stations sized by marks, tap to board a criterion
+   COLOUR and TYPE: white / night #0e1116, line colours red blue amber green, black ink; Figtree 800 + 400
+   LAYOUT: top bar with tier switch + XP; tab row; each view opens mid-use */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f5);--soft:light-dark(#5b636e,#a3acb8);--line:light-dark(#e4e7ec,#252b35);--card:light-dark(#f5f6f8,#161b23);
+--r:#e6261f;--b:#0a5cff;--a:#ffb400;--g:#00a05a;--k:light-dark(#111418,#eef1f5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(24px,3.2vw,34px)}h2{font-size:clamp(22px,2.6vw,30px)}h3{font-size:18px}
+.band{padding:clamp(18px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.muted{color:var(--soft)}.small{font-size:13px}
+header{border-bottom:4px solid var(--k)}
+.top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;padding-block:16px}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:44px;height:44px;border-radius:50%;background:var(--r);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;box-shadow:inset 0 0 0 6px #fff,0 0 0 3px var(--r)}
+.stats{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:2px solid var(--k);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;padding:8px 14px;min-height:40px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--k);color:var(--bg)}
+.pill{display:inline-flex;gap:8px;align-items:center;padding:6px 12px;border-radius:999px;background:var(--card);font-weight:600;font-size:14px;white-space:nowrap}
+.xpbar{width:90px;height:8px;border-radius:9px;background:var(--line);overflow:hidden}.xpbar i{display:block;height:100%;background:var(--g)}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px;scrollbar-width:thin}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;padding:10px 16px;border-radius:999px;border:2px solid var(--line);min-height:44px;display:inline-flex;align-items:center;gap:8px}
+nav a .d{width:10px;height:10px;border-radius:50%}
+nav a[aria-current=page]{border-color:var(--k);background:var(--k);color:var(--bg)}
+.view{display:none}.view.on{display:block}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.station{cursor:pointer}.station:focus{outline:none}.station:focus-visible circle{stroke-width:9}
+.strip{display:flex;height:26px;border-radius:6px;overflow:hidden;margin:14px 0 4px}
+.strip button{border:0;border-right:2px solid var(--bg);padding:0;color:#fff;font-size:12px;font-weight:800}
+.strip button.sel{outline:3px solid var(--k);outline-offset:-3px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}.legend span{display:inline-flex;gap:6px;align-items:center}.legend i{width:22px;height:6px;border-radius:3px}
+.detail{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;margin-top:18px}
+@media(max-width:820px){.detail{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border-radius:16px;padding:20px}
+.chead{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.badge{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;border:6px solid;background:var(--bg)}
+.marks{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 14px}
+.mk{padding:6px 12px;border-radius:10px;border:2px solid var(--line);font-weight:600;font-size:14px}.mk.cur{border-color:var(--k)}
+.mk b{font-size:20px}
+ul.subs{list-style:none;padding:0;margin:0}
+ul.subs li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+ul.subs code{flex:none;font-weight:800;font-family:inherit;min-width:2.6em}
+.hook{border-radius:14px;padding:14px 16px;margin-top:12px;font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{border:2px solid var(--k);background:var(--k);color:var(--bg);border-radius:999px;padding:10px 18px;min-height:44px;font-weight:700}
+.btn.ghost{background:none;color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+/* flashcards */
+.deckbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{border:2px solid var(--line);background:none;border-radius:999px;padding:8px 14px;min-height:40px;font-weight:600}
+.chip[aria-pressed=true]{border-color:var(--k);background:var(--k);color:var(--bg)}
+.fc-area{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.fc-area{grid-template-columns:minmax(0,1fr)}}
+.card3d{perspective:1400px;height:330px;cursor:pointer}
+.flip{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.card3d.turned .flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;padding:28px;display:flex;flex-direction:column;justify-content:center;gap:12px;border:3px solid var(--k);background:var(--bg)}
+.face.back{transform:rotateY(180deg);background:var(--card)}
+.face .tag{font-size:13px;font-weight:700;color:var(--soft)}
+.face .big{font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.15;text-wrap:balance}
+.face .ans{font-size:18px;line-height:1.45}
+.boxes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
+.box{border-radius:12px;background:var(--card);padding:10px;text-align:center}
+.box b{display:block;font-size:24px}
+/* quiz */
+.qwrap{max-width:820px}
+.timer{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:14px 0}.timer i{display:block;height:100%;background:var(--a);width:100%}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:14px 16px;min-height:52px;font-weight:600}
+.opt:hover:not(:disabled){border-color:var(--k)}
+.opt.ok{border-color:var(--g);background:color-mix(in srgb,var(--g) 16%,var(--bg))}
+.opt.no{border-color:var(--r);background:color-mix(in srgb,var(--r) 14%,var(--bg))}
+.qhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700}
+.qtext{font-size:clamp(20px,2.4vw,26px);font-weight:800;line-height:1.25;margin-top:10px}
+.explain{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--card)}
+.big-result{font-size:clamp(44px,8vw,80px);font-weight:800;line-height:1}
+/* memory */
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:820px}
+@media(max-width:560px){.mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mcard{aspect-ratio:4/3;border-radius:14px;border:3px solid var(--k);background:var(--k);color:var(--bg);font-weight:700;font-size:14px;padding:8px;display:grid;place-items:center;text-align:center;line-height:1.2}
+.mcard.up{background:var(--bg);color:var(--ink)}
+.mcard.done{background:color-mix(in srgb,var(--g) 18%,var(--bg));border-color:var(--g);color:var(--ink);cursor:default}
+.mcard .q{font-size:28px;font-weight:800;opacity:.85}
+/* POs */
+.pogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:16px}
+.po{border-radius:16px;padding:16px;background:var(--card);border-top:6px solid}
+.po b{font-size:22px}
+/* calculators */
+.calcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:16px}
+.calc label{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.calc input{width:96px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;text-align:right}
+.res{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:10px;padding-top:10px;border-top:2px solid var(--k)}
+.res b{font-size:30px;font-weight:800;white-space:nowrap}
+.formula{font-size:14px;color:var(--soft);margin:4px 0 6px}
+/* readiness */
+.ready-top{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.ring{width:130px;height:130px;flex:none}
+.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:18px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--g)}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.bd{padding:6px 12px;border-radius:999px;border:2px dashed var(--line);font-size:14px;font-weight:600;color:var(--soft)}
+.bd.got{border:2px solid var(--g);color:var(--ink);background:color-mix(in srgb,var(--g) 12%,var(--bg))}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--k);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:700;transition:transform .3s;z-index:9}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.note{font-size:13px;color:var(--soft);margin-top:18px;max-width:80ch}
+footer{border-top:4px solid var(--k)}
+@media(prefers-reduced-motion:reduce){.flip,.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><div class="logo" aria-hidden="true">NBA</div>
+        <div><h1>NBA Line</h1><div class="muted small">Ride all ten criteria to accreditation — UG Engineering SAR</div></div></div>
+      <div class="stats">
+        <div class="seg" role="group" aria-label="SAR tier">
+          <button id="t1" aria-pressed="false">Tier I</button><button id="t2" aria-pressed="true">Tier II</button>
+        </div>
+        <span class="pill" id="lvl" title="Level">Rookie</span>
+        <span class="pill"><span id="xpn">0 XP</span><span class="xpbar"><i id="xpb" style="width:0"></i></span></span>
+        <span class="pill" id="streak" title="Daily streak">0-day streak</span>
+      </div>
+    </div>
+    <nav aria-label="Sections">
+      <a href="#map"><span class="d" style="background:var(--r)"></span>Criteria map</a>
+      <a href="#cards"><span class="d" style="background:var(--b)"></span>Flashcards</a>
+      <a href="#quiz"><span class="d" style="background:var(--a)"></span>Quiz arena</a>
+      <a href="#match"><span class="d" style="background:var(--g)"></span>Memory pairs</a>
+      <a href="#pos"><span class="d" style="background:var(--r)"></span>POs</a>
+      <a href="#calc"><span class="d" style="background:var(--b)"></span>Calculators</a>
+      <a href="#ready"><span class="d" style="background:var(--a)"></span>SAR readiness</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="view band" id="v-map"><div class="wrap">
+  <div class="legend" id="legend"></div>
+  <div class="fig" id="mapfig" style="height:380px"><svg id="mapsvg" role="img" aria-label="Metro map of the ten NBA criteria"></svg></div>
+  <div class="strip" id="strip" aria-label="Share of 1000 marks"></div>
+  <div class="muted small" id="striplabel"></div>
+  <div class="detail" id="detail"></div>
+  <div class="panel" style="margin-top:24px">
+    <h3>Remember the line in one sentence</h3>
+    <p style="font-size:20px;font-weight:700;margin:8px 0 4px"><span style="color:var(--r)">V</span>ery <span style="color:var(--r)">C</span>lever <span style="color:var(--r)">C</span>oordinators <span style="color:var(--b)">S</span>core <span style="color:var(--a)">F</span>ull; <span style="color:var(--a)">F</span>ine <span style="color:var(--r)">C</span>ommittees <span style="color:var(--b)">F</span>etch <span style="color:var(--b)">S</span>ure <span style="color:var(--g)">G</span>rades.</p>
+    <p class="muted small" style="margin:0">Vision · Curriculum · COs/POs · Students · Faculty · Facilities · Continuous improvement · First year · Support · Governance</p>
+    <h3 style="margin-top:18px">Your badges</h3>
+    <div class="badges" id="badges"></div>
+  </div>
+</div></section>
+
+<section class="view band" id="v-cards"><div class="wrap">
+  <h2>Flashcards with spaced repetition</h2>
+  <p class="muted" style="margin:6px 0 0">Tap the card to flip. "Got it" moves a card up a box; "Again" sends it back to box 1. Lower boxes come back more often.</p>
+  <div class="deckbar" id="decks"></div>
+  <div class="fc-area">
+    <div>
+      <div class="card3d" id="fc" tabindex="0" role="button" aria-label="Flip card">
+        <div class="flip"><div class="face front"><span class="tag" id="fcTag"></span><div class="big" id="fcQ"></div><span class="muted small">Tap or press Space to flip</span></div>
+        <div class="face back"><span class="tag" id="fcTag2"></span><div class="ans" id="fcA"></div></div></div>
+      </div>
+      <div class="btns"><button class="btn ghost" id="again">Again</button><button class="btn" id="gotit">Got it</button><button class="btn ghost" id="skip">Skip</button></div>
+    </div>
+    <div class="panel">
+      <h3>Leitner boxes</h3>
+      <div class="boxes" id="boxes"></div>
+      <p class="muted small" id="mastered"></p>
+      <button class="btn ghost" id="resetfc">Reset this deck</button>
+    </div>
+  </div>
+</div></section>
+
+<section class="view band" id="v-quiz"><div class="wrap qwrap" id="quizbox"></div></section>
+
+<section class="view band" id="v-match"><div class="wrap">
+  <h2>Memory pairs</h2>
+  <p class="muted" style="margin:6px 0 14px">Flip two cards to match a term with its fact. Fewer moves earn more XP.</p>
+  <div class="qhead" style="max-width:820px;margin-bottom:12px"><span id="mmoves">Moves: 0</span><span id="mtime">0 s</span><button class="btn ghost" id="mnew">New board</button></div>
+  <div class="mgrid" id="mgrid"></div>
+  <p class="muted" id="mbest"></p>
+</div></section>
+
+<section class="view band" id="v-pos"><div class="wrap">
+  <h2>Programme Outcomes</h2>
+  <div class="deckbar" id="poset"></div>
+  <p class="panel" id="pomn" style="font-weight:700;font-size:18px;margin:0"></p>
+  <div class="pogrid" id="pogrid"></div>
+  <p class="note">The revised set follows the 2021 IEA Graduate Attributes that NBA adopted for its newer SAR formats. Check which PO set your accreditation cycle's SAR template uses.</p>
+</div></section>
+
+<section class="view band" id="v-calc"><div class="wrap">
+  <h2>SAR formula calculators</h2>
+  <p class="muted" style="margin:6px 0 0">Enter your department's numbers; results update as you type and are kept in this browser.</p>
+  <div class="calcs" id="calcs"></div>
+  <p class="note">Formulas and mark caps follow the commonly used Tier-II UG SAR conventions. Mark scales differ between tiers and SAR versions — always confirm against the SAR template you are filling before quoting a score.</p>
+</div></section>
+
+<section class="view band" id="v-ready"><div class="wrap">
+  <div class="ready-top">
+    <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="14"/><circle id="ringc" cx="60" cy="60" r="50" fill="none" stroke="var(--g)" stroke-width="14" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="314.16"/><text id="ringt" x="60" y="68" text-anchor="middle" font-size="26" font-weight="800" fill="currentColor">0%</text></svg>
+    <div><h2>SAR evidence checklist</h2><p class="muted" style="margin:6px 0 0">Tick each file once it is ready in your department's evidence folder. Progress stays in this browser.</p></div>
+  </div>
+  <div class="rlist" id="rlist"></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap muted small">Study aid for NBA UG engineering accreditation (SAR, Tier I and Tier II). Criterion marks are from the NBA SAR formats; sub-criterion wording is condensed. The official NBA manual and SAR template always take precedence.</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const COL={O:'var(--r)',S:'var(--b)',R:'var(--a)',G:'var(--g)'};
+const GROUPS=[['O','Outcome line (OBE core)'],['S','Student line'],['R','Resources line'],['G','Governance line']];
+const C=[
+{n:1,s:'Vision & PEOs',name:'Vision, Mission and Programme Educational Objectives',t1:60,t2:50,g:'O',
+ subs:[['1.1','Vision and Mission of the department and the institute'],['1.2','Programme Educational Objectives (PEOs), usually 3 to 5'],['1.3','Where and how Vision, Mission and PEOs are published and disseminated to stakeholders'],['1.4','Process for defining the Vision and Mission of the department and the PEOs'],['1.5','Consistency of PEOs with the Mission of the department (mapping matrix)']],
+ look:['Minutes showing stakeholders (alumni, employers, parents, faculty) shaped the statements','V/M/PEOs visible on website, notice boards, labs, curriculum book','A PEO × Mission-element matrix with justification'],
+ hook:'Vision is the dream, Mission is the plan, PEOs are the graduate 3 to 5 years later.',
+ trap:'Writing PEOs that describe what students do at graduation — those are POs.',
+ docs:['Department V/M and PEO approval minutes (DAB / BoS)','Stakeholder feedback used to frame PEOs','Evidence of dissemination (website, displays, handbooks)','PEO–Mission consistency matrix']},
+{n:2,s:'Curriculum & teaching',name:'Programme Curriculum and Teaching–Learning Processes',t1:120,t2:100,g:'O',
+ subs:[['2.1','Programme curriculum: design process, structure, components, compliance with POs/PSOs and gaps'],['2.1.x','Content beyond syllabus to fill curricular gaps'],['2.2.1','Processes to improve the quality of teaching and learning'],['2.2.2','Quality of internal question papers, assignments and evaluation'],['2.2.3','Quality of student projects'],['2.2.4','Initiatives related to industry interaction'],['2.2.5','Industry internships and summer training']],
+ look:['Question papers mapped to COs and Bloom levels','Project rubrics, classification and outcome evidence','MoUs, guest lectures, internships actually feeding outcomes'],
+ hook:'Plan it (curriculum) → teach it (pedagogy) → test it (question papers) → build it (projects) → take it outside (industry).',
+ trap:'Listing guest lectures without showing which gap or PO each one addressed.',
+ docs:['Curriculum structure and BoS minutes','Curricular gap analysis and content-beyond-syllabus records','Sample question papers with CO and Bloom-level mapping','Project evaluation rubrics and records','Industry MoUs, interaction and internship records']},
+{n:3,s:'COs & POs',name:'Course Outcomes and Programme Outcomes',t1:120,t2:175,g:'O',
+ subs:[['3.1','Correlation between courses and POs/PSOs: CO statements and CO–PO/PSO matrices'],['3.2','Attainment of Course Outcomes: assessment tools, processes and records'],['3.3','Attainment of Programme Outcomes and Programme Specific Outcomes']],
+ look:['Measurable CO statements with action verbs','Defined targets and attainment levels with sample calculations','Direct plus indirect assessment feeding PO attainment'],
+ hook:'Map it, measure it, meet it: articulate COs, compute attainment, compare with targets.',
+ trap:'Mapping every CO to every PO at level 3 — evaluators read that as no real analysis.',
+ docs:['CO statements for every course','CO–PO/PSO articulation matrices','CO attainment sheets for three years','PO/PSO attainment (direct + indirect)','Survey instruments and analysis (exit, alumni, employer)']},
+{n:4,s:'Student performance',name:"Students' Performance",t1:150,t2:100,g:'S',
+ subs:[['4.1','Enrolment ratio (N1/N, three-year average)'],['4.2','Success rate in the stipulated period: without backlog and with backlog'],['4.3','Academic performance (second / third year, Academic Performance Index)'],['4.4','Placement, higher studies and entrepreneurship'],['4.5','Professional activities: chapters, events, technical magazines, newsletters']],
+ look:['Batch-wise data that matches across all tables','Proof for every placement, higher-studies and start-up claim','Student chapters with real activity, not just registrations'],
+ hook:'Enrol, succeed, perform, place, participate — the student journey in five numbers.',
+ trap:'Counting the same student as placed and in higher studies.',
+ docs:['Admission data (N, N1) for three years','Batch-wise result analysis','Placement offer letters and higher-studies proofs','Professional society chapter and magazine records']},
+{n:5,s:'Faculty',name:'Faculty Information and Contributions',t1:200,t2:200,g:'R',
+ subs:[['5.1','Student–faculty ratio (SFR)'],['5.2','Faculty cadre proportion (Prof : Assoc : Asst = 1 : 2 : 6)'],['5.3','Faculty qualification (FQ index)'],['5.4','Faculty retention'],['5.5','Innovations by faculty in teaching and learning'],['5.6','Faculty as participants in FDPs / STTPs'],['5.7','Research and development: publications, sponsored research, development activities, consultancy'],['5.8','Faculty performance appraisal and development system (FPADS)'],['5.9','Visiting / adjunct / emeritus faculty']],
+ look:['Faculty list with joining dates, qualifications and appointment letters','Innovations made public and peer-reviewed','Appraisal system that is actually implemented'],
+ hook:'The 200-mark station: count them, rank them, qualify them, keep them, grow them.',
+ trap:'Including contract or visiting staff in regular faculty counts for SFR.',
+ docs:['Faculty list with qualifications and appointment letters','Faculty cadre and retention data for three years','Publications, patents, sponsored projects and consultancy','FDP / STTP certificates','FPADS policy and appraisal records']},
+{n:6,s:'Facilities',name:'Facilities and Technical Support',t1:80,t2:80,g:'R',
+ subs:[['6.1','Adequate, well-equipped laboratories and technical manpower'],['6.2','Additional facilities created to improve the learning experience in labs'],['6.3','Laboratories: maintenance and overall ambience'],['6.4','Project laboratory'],['6.5','Safety measures in laboratories']],
+ look:['Equipment that matches the lab manuals','Qualified technical staff per lab','Fire extinguishers, first aid, safety signage, earthing'],
+ hook:'Labs, extras, upkeep, projects, safety — walk the corridor in that order.',
+ trap:'Lab equipment lists that do not match what evaluators see during the visit.',
+ docs:['Lab list with major equipment and technical staff','Lab manuals and maintenance logs','Safety measures per lab','Project lab facilities']},
+{n:7,s:'Continuous improvement',name:'Continuous Improvement',t1:50,t2:75,g:'O',
+ subs:[['7.1','Actions taken based on the evaluation of each PO and PSO (closing the loop)'],['7.2','Academic audit and actions taken'],['7.3','Improvement in placement, higher studies and entrepreneurship'],['7.4','Improvement in the quality of students admitted']],
+ look:['A table per PO: target, attained, action, effect','Audit reports with action-taken reports','Trends over three years, not one-off numbers'],
+ hook:'Close the loop: target → attained → gap → action → result.',
+ trap:'Actions such as "will conduct more classes" with no link to a specific PO gap.',
+ docs:['PO/PSO attainment gaps and actions taken','Academic audit reports and ATRs','Placement and higher-studies trend analysis','Admission quality trends (ranks, cut-offs)']},
+{n:8,s:'First year',name:'First Year Academics',t1:50,t2:50,g:'S',
+ subs:[['8.1','First-year student–faculty ratio'],['8.2','Qualification of faculty teaching first-year common courses'],['8.3','First-year academic performance'],['8.4','Attainment of COs of first-year courses'],['8.5','Attainment of POs/PSOs from first-year courses']],
+ look:['Science and humanities faculty count and qualifications','CO attainment for maths, physics, chemistry and other common courses'],
+ hook:'The first station repeats the whole line in miniature: ratio, qualification, performance, COs, POs.',
+ trap:'Forgetting that first-year courses must also show CO and PO attainment.',
+ docs:['First-year SFR and faculty qualifications','First-year results and academic performance','CO/PO attainment for first-year courses']},
+{n:9,s:'Student support',name:'Student Support Systems',t1:50,t2:50,g:'S',
+ subs:[['9.1','Mentoring system for academic and personal guidance'],['9.2','Feedback analysis, reward and corrective measures'],['9.3','Feedback on facilities'],['9.4','Self-learning'],['9.5','Career guidance, training and placement'],['9.6','Entrepreneurship cell'],['9.7','Co-curricular and extra-curricular activities']],
+ look:['Mentor–mentee records with follow-up','Feedback that led to visible action','E-cell, clubs and events with reports and photographs'],
+ hook:'Mentor, listen, learn, launch, play.',
+ trap:'Collecting feedback every semester but showing no action taken.',
+ docs:['Mentoring records','Feedback analysis and corrective actions','Career guidance and training records','E-cell / incubation evidence','Club and event reports']},
+{n:10,s:'Governance & finance',name:'Governance, Institutional Support and Financial Resources',t1:120,t2:120,g:'G',
+ subs:[['10.1','Organisation, governance and transparency: governing body, committees, delegation, grievance redressal'],['10.2','Budget allocation, utilisation and public accounting at institute level'],['10.3','Programme-specific budget allocation and utilisation'],['10.4','Library and internet']],
+ look:['Governing body and committee minutes','Budget versus actual expenditure with audited statements','Library holdings, e-journals and bandwidth'],
+ hook:'Who decides, who pays, who reads.',
+ trap:'Budget tables that show allocation but no utilisation.',
+ docs:['Governing body and committee structure','Service rules, grievance and delegation policies','Budget vs expenditure (institute and programme)','Library resources, e-journals and internet bandwidth']}
+];
+const PO12=[['Engineering knowledge','Apply maths, science, fundamentals and specialisation to complex problems'],['Problem analysis','Identify, formulate and analyse complex problems from first principles'],['Design / development of solutions','Design solutions and systems meeting needs with safety, society and environment in mind'],['Conduct investigations','Use research methods, experiments and data to reach valid conclusions'],['Modern tool usage','Create, select and apply techniques, resources and IT tools with awareness of limits'],['The engineer and society','Assess societal, health, safety, legal and cultural issues of practice'],['Environment and sustainability','Understand the impact of solutions and the need for sustainable development'],['Ethics','Commit to professional ethics, responsibilities and norms of practice'],['Individual and team work','Work effectively alone, as a member or leader, in diverse and multidisciplinary teams'],['Communication','Communicate with the engineering community and society: reports, presentations, instructions'],['Project management and finance','Apply engineering and management principles to manage projects'],['Life-long learning','Recognise the need for, and engage in, independent life-long learning']];
+const PO11=[['Engineering knowledge','Apply knowledge of maths, natural science, computing, fundamentals and specialisation (WK1–WK4)'],['Problem analysis','Identify, formulate, review literature and analyse complex problems (WK1–WK4)'],['Design / development of solutions','Design creative solutions considering health, safety, culture, society and environment (WK5)'],['Conduct investigations of complex problems','Use research-based knowledge, experiments, data analysis and synthesis (WK8)'],['Engineering tool usage','Create, select and apply techniques, resources and modern IT tools, recognising limitations (WK2, WK6)'],['The engineer and the world','Analyse and evaluate societal, environmental, economic and sustainability impacts (WK1, WK5, WK7)'],['Ethics','Apply ethical principles, respect diversity and inclusion, follow national and international laws (WK9)'],['Individual and collaborative team work','Function effectively in diverse, inclusive, multidisciplinary, face-to-face, remote and distributed teams'],['Communication','Communicate effectively and inclusively, considering cultural, language and learning differences'],['Project management and finance','Apply engineering management principles and economic decision-making to projects'],['Life-long learning','Recognise the need for, and engage in, independent learning, adaptability and critical thinking']];
+const CONCEPTS=[
+['PEO','Broad statements of what graduates are expected to attain within a few (typically 3 to 5) years after graduation; consistent with the department mission.'],
+['PO','What students should know and be able to do at the time of graduation — the graduate attributes.'],
+['PSO','Programme Specific Outcomes: usually 2 to 4 statements, framed by the department, specific to the discipline.'],
+['CO','What a student can do at the end of a course; usually 4 to 6 per course, written with measurable Bloom action verbs.'],
+['CO–PO mapping levels','1 = slight (low), 2 = moderate (medium), 3 = substantial (high), "–" = no correlation.'],
+['Direct assessment','Evidence from student work: internal tests, assignments, quizzes, end-semester exams, labs, projects.'],
+['Indirect assessment','Opinions and perceptions: course exit, programme exit, alumni and employer surveys.'],
+['Typical PO attainment weighting','Many institutions use about 80 % direct and 20 % indirect; the institution defines and justifies it.'],
+['Closing the loop','Compare attained PO/PSO values with targets, act on gaps and record the effect — Criterion 7.1.'],
+['Tier I','For autonomous institutions, universities and institutes of national importance; eligible for Washington Accord recognition.'],
+['Tier II','For affiliated (non-autonomous) institutions.'],
+['Washington Accord','NBA became a full (permanent) signatory in June 2014.'],
+['SAR','Self Assessment Report, submitted online through the NBA portal before the on-site visit.'],
+['Eligibility to apply','At least two batches must have graduated from the programme.'],
+['Complex engineering problem','Needs in-depth engineering knowledge; wide-ranging or conflicting requirements; no obvious solution (WP attributes).'],
+["Revised Bloom's levels",'L1 Remember, L2 Understand, L3 Apply, L4 Analyse, L5 Evaluate, L6 Create.'],
+['CAY, CAYm1, CAYm2','Current Academic Year, and the one and two years before it — the columns of most SAR tables.'],
+['LYG, LYGm1, LYGm2','Last Year Graduate batch, and the batches one and two years before it.'],
+['Academic audit','Periodic review of academic processes with documented action-taken reports — Criterion 7.2.'],
+['Faculty cadre ratio','Professor : Associate Professor : Assistant Professor = 1 : 2 : 6.'],
+['Stakeholders','Students, alumni, parents, employers / industry, faculty and management.'],
+['FPADS','Faculty Performance Appraisal and Development System — must be implemented, not only written (5.8).']
+];
+const FORMULAS=[
+['Enrolment ratio','ER = N1 / N, averaged over three years. N = sanctioned intake, N1 = students admitted.'],
+['Success index','SI = students graduated in the stipulated period (without backlog) / students admitted in that batch (including lateral entry).'],
+['Academic Performance Index','API = mean CGPA (or mean % / 10) × (successful students / students appeared).'],
+['Placement index','PI = (x + y + z) / N; x placed, y higher studies, z entrepreneurs, N final-year students.'],
+['Student–faculty ratio','SFR = N / F; N students in 2nd–4th year UG (+ PG), F regular faculty. 15 : 1 earns full marks.'],
+['Faculty qualification','FQ = 2.0 × (10X + 4Y) / F; X with PhD, Y with M.E./M.Tech, F faculty required at 20 : 1 (Tier II).'],
+['Cadre proportion','Marks = [AF1/RF1 + 0.6 × AF2/RF2 + 0.4 × AF3/RF3] × 12.5; AF available, RF required (1 : 2 : 6).']
+];
+const PAIRS=[['PEO','3–5 years after graduation'],['Cadre ratio','1 : 2 : 6'],['Full-marks SFR','15 : 1'],['Total SAR marks','1000'],['Largest criterion','Faculty — 200'],['Closing the loop','Criterion 7.1'],['PSOs','2 to 4 per programme'],['Mapping level 3','Substantial correlation'],['Placement index','(x + y + z) / N'],['Enrolment ratio','N1 / N'],['Washington Accord','Full signatory 2014'],['Mentoring','Criterion 9'],['Library & internet','Criterion 10'],['Bloom L6','Create'],['Tier II','Affiliated colleges'],['LYG','Last Year Graduate'],['Course exit survey','Indirect assessment'],['Project lab','Criterion 6']];
+const FIXED=[
+['How many marks does an NBA UG engineering SAR carry in total?','1000',['750','600','1200'],'Every criterion adds up to 1000 in both Tier I and Tier II.'],
+['What faculty cadre ratio does NBA expect?','1 : 2 : 6',['1 : 1 : 3','1 : 3 : 6','2 : 4 : 6'],'Professor : Associate : Assistant = 1 : 2 : 6 (Criterion 5.2).'],
+['Which SFR earns full marks for 5.1?','15 : 1',['20 : 1','25 : 1','10 : 1'],'Marks scale as 15/SFR; above 25 : 1 the score drops to zero in the usual convention.'],
+['PEOs describe graduates at roughly what point?','3 to 5 years after graduation',['At graduation','At the end of each course','At admission'],'POs are at graduation; COs are per course.'],
+['How many POs are in the classic NBA list?','12',['10','11','14'],'The revised 2021-aligned list has 11.'],
+['Affiliated colleges apply under which format?','Tier II',['Tier I','Tier III','Either, freely'],'Tier I is for autonomous institutions, universities and INIs.'],
+['When did NBA become a full signatory of the Washington Accord?','2014',['2007','2010','2018'],'Provisional in 2007, full (permanent) in June 2014.'],
+['In SAR tables, "LYG" stands for…','Last Year Graduate',['Latest Year Grade','Lateral Year Group','Last Year Gap'],'LYG, LYGm1, LYGm2 are the three most recent graduating batches.'],
+['A CO–PO mapping value of 3 means…','Substantial (high) correlation',['No correlation','Slight correlation','Three POs are mapped'],'1 slight, 2 moderate, 3 substantial.'],
+['Which is an indirect assessment tool?','Course exit survey',['Mid-semester test','Lab record','End-semester exam'],'Surveys capture perception; tests capture performance.'],
+["What is the highest level in revised Bloom's taxonomy?",'Create',['Evaluate','Analyse','Apply'],'L6 Create sits above L5 Evaluate.'],
+['"Closing the loop" on PO attainment is reported in…','Criterion 7',['Criterion 3','Criterion 1','Criterion 9'],'7.1: actions based on the evaluation of each PO and PSO.'],
+['Minimum graduated batches before applying?','2',['1','3','4'],'At least two batches must have passed out.'],
+['Which criterion carries the most marks in both tiers?','Faculty Information and Contributions',["Students' Performance",'Course Outcomes and Programme Outcomes','Governance and Finance'],'Criterion 5 carries 200 marks.'],
+['In Tier II, which criterion has 175 marks?','Course Outcomes and Programme Outcomes',['Faculty Information and Contributions','Programme Curriculum','Continuous Improvement'],'Tier II weights outcome attainment heavily (175); Tier I gives it 120.']
+];
+const LEVELS=[[0,'Rookie'],[100,'SAR Scribe'],[300,'Outcome Mapper'],[600,'Criterion Captain'],[1000,'Visit Ready'],[1600,'Accreditation Ace']];
+const BADGES=[['quiz1','First quiz'],['perfect','Perfect 10'],['streak7','7-day streak'],['master30','30 cards mastered'],['pairs','Pairs in ≤ 10 moves'],['ready50','Checklist 50 %'],['ready100','Checklist 100 %'],['explorer','Visited all 10 stations']];
+
+const KEY='nbaLine.v1';
+let S={tier:2,xp:0,streak:0,last:'',fc:{},badges:{},ready:{},calc:{},seen:{},bestPairs:0,deck:'all',poset:'12'};
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const mk=c=>S.tier===1?c.t1:c.t2;
+const dayStr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let toastT;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200)}
+function badge(id){if(S.badges[id])return;S.badges[id]=1;save();const b=BADGES.find(x=>x[0]===id);toast('Badge unlocked: '+b[1]);renderBadges()}
+function addXP(n){
+  const today=dayStr(new Date()),y=new Date();y.setDate(y.getDate()-1);
+  if(S.last!==today){S.streak=S.last===dayStr(y)?S.streak+1:1;S.last=today}
+  const before=level().name;S.xp+=n;save();renderHUD();
+  if(level().name!==before)toast('Level up: '+level().name);
+  if(S.streak>=7)badge('streak7');
+}
+function level(){let i=0;LEVELS.forEach((l,k)=>{if(S.xp>=l[0])i=k});const nx=LEVELS[i+1];return{name:LEVELS[i][1],pct:nx?(S.xp-LEVELS[i][0])/(nx[0]-LEVELS[i][0])*100:100}}
+function renderHUD(){
+  const l=level();$('lvl').textContent=l.name;$('xpn').textContent=S.xp+' XP';$('xpb').style.width=l.pct+'%';
+  const y=new Date();y.setDate(y.getDate()-1);const alive=S.last===dayStr(new Date())||S.last===dayStr(y);
+  $('streak').textContent=(alive?S.streak:0)+'-day streak';
+  $('t1').setAttribute('aria-pressed',S.tier===1);$('t2').setAttribute('aria-pressed',S.tier===2);
+}
+function renderBadges(){$('badges').innerHTML=BADGES.map(b=>`<span class="bd ${S.badges[b[0]]?'got':''}">${S.badges[b[0]]?'✓ ':''}${b[1]}</span>`).join('')}
+
+/* ---------- map ---------- */
+let sel=0,lastW=0;
+$('legend').innerHTML=GROUPS.map(g=>`<span><i style="background:${COL[g[0]]}"></i>${g[1]}</span>`).join('');
+function wrapLabel(s){const w=s.split(' ');if(w.length<2)return[s];const h=Math.ceil(w.length/2);return[w.slice(0,h).join(' '),w.slice(h).join(' ')]}
+function drawMap(force){
+  const svg=$('mapsvg'),fig=$('mapfig'),W=fig.clientWidth;if(!W||(W===lastW&&!force))return;lastW=W;
+  const vert=W<640,pts=[];let H;
+  if(vert){H=C.length*58+30;C.forEach((c,i)=>pts.push([34,30+i*58]))}
+  else{H=380;const y1=110,y2=290,x0=70,s=(y2-y1)/3,x1=W-70-s,dx=(x1-x0)/4;
+    for(let i=0;i<5;i++)pts.push([x0+i*dx,y1]);for(let i=0;i<5;i++)pts.push([x1-i*dx,y2])}
+  fig.style.height=H+'px';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let segs='';
+  for(let i=0;i<9;i++){const[a,b]=[pts[i],pts[i+1]];let d=`M${a[0]},${a[1]} L${b[0]},${b[1]}`;
+    if(!vert&&i===4){const s=(b[1]-a[1])/3;d=`M${a[0]},${a[1]} L${a[0]+s*.0},${a[1]} L${a[0]+s},${a[1]+s} L${a[0]+s},${b[1]-s} L${b[0]},${b[1]}`}
+    segs+=`<path d="${d}" fill="none" stroke="${COL[C[i].g]}" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>`}
+  const st=C.map((c,i)=>{const[x,y]=pts[i],r=12+mk(c)/200*12,on=i===sel,col=COL[c.g];
+    const lines=vert?[c.s]:wrapLabel(c.s),top=!vert&&i<5;
+    const lx=vert?x+r+16:x,anchor=vert?'start':'middle';
+    const ly=vert?y-2:top?y-r-14-(lines.length-1)*16:y+r+22;
+    const txt=lines.map((t,k)=>`<tspan x="${lx}" dy="${k?16:0}">${esc(t)}</tspan>`).join('');
+    const mky=vert?y+16:top?y-r-14-(lines.length)*16-0:y+r+22+lines.length*16;
+    return `<g class="station" data-i="${i}" tabindex="0" role="button" aria-label="Criterion ${c.n}: ${esc(c.name)}, ${mk(c)} marks">
+      <circle cx="${x}" cy="${y}" r="${r}" fill="${on?col:'var(--bg)'}" stroke="${on?'var(--k)':col}" stroke-width="6"/>
+      <text x="${x}" y="${y+5}" text-anchor="middle" font-size="15" font-weight="800" fill="${on?'#fff':'currentColor'}">${c.n}</text>
+      <text x="${lx}" y="${ly}" text-anchor="${anchor}" font-size="14" font-weight="${on?800:600}" fill="currentColor">${txt}</text>
+      <text x="${lx}" y="${vert?mky:top?y-r-14-lines.length*16:mky}" text-anchor="${anchor}" font-size="13" fill="var(--soft)">${mk(c)} marks${S.seen[i]?' ✓':''}</text></g>`}).join('');
+  svg.innerHTML=segs+st;
+}
+const ro=new ResizeObserver(()=>drawMap());ro.observe($('mapfig'));
+$('mapsvg').addEventListener('click',e=>{const g=e.target.closest('.station');if(g)select(+g.dataset.i)});
+$('mapsvg').addEventListener('keydown',e=>{const g=e.target.closest('.station');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.i)}});
+function renderStrip(){
+  const tot=C.reduce((a,c)=>a+mk(c),0);
+  $('strip').innerHTML=C.map((c,i)=>`<button class="${i===sel?'sel':''}" style="width:${mk(c)/tot*100}%;background:${COL[c.g]}" data-i="${i}" aria-label="Criterion ${c.n}, ${mk(c)} marks">${c.n}</button>`).join('');
+  $('striplabel').textContent=`Tier ${S.tier===1?'I':'II'}: ${tot} marks across 10 criteria. Each block's width is its share.`;
+}
+$('strip').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.i)});
+function select(i){sel=i;if(!S.seen[i]){S.seen[i]=1;save();addXP(2)}if(Object.keys(S.seen).length>=10)badge('explorer');drawMap(true);renderStrip();renderDetail()}
+function renderDetail(){
+  const c=C[sel],col=COL[c.g];
+  $('detail').innerHTML=`<div class="panel">
+    <div class="chead"><div class="badge" style="border-color:${col}">${c.n}</div><div><div class="muted small">Criterion ${c.n} · ${GROUPS.find(g=>g[0]===c.g)[1]}</div><h2 style="font-size:24px">${esc(c.name)}</h2></div></div>
+    <div class="marks"><span class="mk ${S.tier===1?'cur':''}">Tier I <b>${c.t1}</b></span><span class="mk ${S.tier===2?'cur':''}">Tier II <b>${c.t2}</b></span><span class="mk">${(mk(c)/10).toFixed(1)} % of the SAR</span></div>
+    <ul class="subs">${c.subs.map(s=>`<li><code>${s[0]}</code><span>${esc(s[1])}</span></li>`).join('')}</ul></div>
+  <div><div class="hook" style="background:color-mix(in srgb,${col} 16%,var(--bg));border:2px solid ${col}">Memory hook: ${esc(c.hook)}</div>
+    <div class="panel" style="margin-top:12px"><h3>Evaluators look for</h3><ul style="margin:8px 0 0;padding-left:20px">${c.look.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    <h3 style="margin-top:14px">Common trap</h3><p style="margin:6px 0 0">${esc(c.trap)}</p></div>
+    <div class="btns"><button class="btn ghost" id="prev" ${sel?'':'disabled'}>← Criterion ${c.n-1||''}</button><button class="btn" id="qthis">Quiz me on C${c.n}</button><button class="btn ghost" id="next" ${sel<9?'':'disabled'}>Criterion ${sel<9?c.n+1:''} →</button></div></div>`;
+  $('prev').onclick=()=>sel&&select(sel-1);$('next').onclick=()=>sel<9&&select(sel+1);
+  $('qthis').onclick=()=>{quizFocus=sel;location.hash='quiz';startQuiz()};
+}
+
+/* ---------- flashcards ---------- */
+const DECKS={subs:'Sub-criteria',crit:'Criteria & marks',concepts:'Concepts',formulas:'Formulas',pos:'POs'};
+function buildCards(){
+  const out=[];
+  C.forEach(c=>c.subs.forEach(s=>out.push({id:'s'+s[0],d:'subs',tag:'Sub-criterion',q:s[0],a:`<b>${esc(s[1])}</b><br><span class="muted">Criterion ${c.n} · ${esc(c.name)}</span>`})));
+  C.forEach(c=>out.push({id:'c'+c.n,d:'crit',tag:'Criterion',q:'Criterion '+c.n,a:`<b>${esc(c.name)}</b><br>Tier I: ${c.t1} marks · Tier II: ${c.t2} marks<br><span class="muted">${esc(c.hook)}</span>`}));
+  CONCEPTS.forEach((k,i)=>out.push({id:'k'+i,d:'concepts',tag:'Concept',q:k[0],a:esc(k[1])}));
+  FORMULAS.forEach((k,i)=>out.push({id:'f'+i,d:'formulas',tag:'Formula',q:k[0],a:esc(k[1])}));
+  PO12.forEach((p,i)=>out.push({id:'p'+i,d:'pos',tag:'Programme Outcome',q:'PO'+(i+1),a:`<b>${esc(p[0])}</b><br>${esc(p[1])}`}));
+  return out;
+}
+const CARDS=buildCards();let cur=null;
+function deckCards(){return CARDS.filter(c=>S.deck==='all'||c.d===S.deck)}
+function nextCard(){
+  const cs=deckCards();const w=cs.map(c=>Math.pow(2,5-(S.fc[c.id]||1)));
+  let r=Math.random()*w.reduce((a,b)=>a+b,0),k=0;while(r>w[k]&&k<cs.length-1){r-=w[k];k++}
+  if(cur&&cs.length>1&&cs[k].id===cur.id)k=(k+1)%cs.length;
+  cur=cs[k];$('fc').classList.remove('turned');
+  $('fcTag').textContent=cur.tag+' · box '+(S.fc[cur.id]||1);$('fcTag2').textContent=cur.tag;$('fcQ').textContent=cur.q;
+  setTimeout(()=>{$('fcA').innerHTML=cur.a},120);renderBoxes();
+}
+function renderBoxes(){
+  const cs=deckCards(),cnt=[0,0,0,0,0];cs.forEach(c=>cnt[(S.fc[c.id]||1)-1]++);
+  $('boxes').innerHTML=cnt.map((n,i)=>`<div class="box"><b>${n}</b><span class="small muted">Box ${i+1}</span></div>`).join('');
+  const m=CARDS.filter(c=>(S.fc[c.id]||1)>=4).length;
+  $('mastered').textContent=`${m} of ${CARDS.length} cards mastered (box 4 or 5) across all decks.`;
+  if(m>=30)badge('master30');
+}
+$('decks').innerHTML=[['all','All']].concat(Object.entries(DECKS)).map(([k,v])=>`<button class="chip" data-d="${k}" aria-pressed="${S.deck===k}">${v}</button>`).join('');
+$('decks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.deck=b.dataset.d;save();document.querySelectorAll('#decks .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));nextCard()});
+const flip=()=>$('fc').classList.toggle('turned');
+$('fc').addEventListener('click',flip);
+$('fc').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}});
+$('gotit').onclick=()=>{S.fc[cur.id]=Math.min(5,(S.fc[cur.id]||1)+1);save();addXP(3);nextCard()};
+$('again').onclick=()=>{S.fc[cur.id]=1;save();addXP(1);nextCard()};
+$('skip').onclick=nextCard;
+$('resetfc').onclick=()=>{deckCards().forEach(c=>delete S.fc[c.id]);save();nextCard();toast('Deck reset to box 1')};
+
+/* ---------- quiz ---------- */
+let quizFocus=null,Q=[],qi=0,score=0,combo=0,earned=0,tick=null,tleft=0;
+const NAMES=C.map(c=>c.name);
+function mcq(q,a,wrong,ex){return{q,a,opts:shuffle([a,...wrong]),ex}}
+function genQuestions(){
+  const tierName=S.tier===1?'Tier I':'Tier II',pool=[],cs=quizFocus!=null?[C[quizFocus]]:C;
+  const allMarks=[50,60,75,80,100,120,150,175,200];
+  cs.forEach(c=>{
+    pool.push(mcq(`In a ${tierName} UG SAR, how many marks does Criterion ${c.n} (${c.s}) carry?`,String(mk(c)),pick(allMarks.filter(m=>m!==mk(c)),3).map(String),`${c.name}: Tier I ${c.t1}, Tier II ${c.t2}.`));
+    pool.push(mcq(`Criterion ${c.n} is…`,c.name,pick(NAMES.filter(n=>n!==c.name),3),c.hook));
+    c.subs.forEach(s=>pool.push(mcq(`"${s[1]}" is assessed under which criterion?`,c.name,pick(NAMES.filter(n=>n!==c.name),3),`Sub-criterion ${s[0]} belongs to Criterion ${c.n}.`)));
+    pool.push(mcq(`Which of these is a common trap in Criterion ${c.n}?`,c.trap,pick(C.filter(x=>x!==c),3).map(x=>x.hook),'The other options are memory hooks, not traps.'));
+  });
+  if(quizFocus==null){
+    FIXED.forEach(f=>pool.push(mcq(f[0],f[1],f[2],f[3])));
+    const pos=S.poset==='11'?PO11:PO12,pn=pos.map(p=>p[0]);
+    pick(pos.map((p,i)=>i),4).forEach(i=>pool.push(mcq(`In the ${pos.length}-PO list, PO${i+1} is…`,pn[i],pick(pn.filter(n=>n!==pn[i]),3),pos[i][1])));
+    pick(CONCEPTS,5).forEach(k=>pool.push(mcq(`Which statement best describes: ${k[0]}?`,k[1],pick(CONCEPTS.filter(x=>x!==k),3).map(x=>x[1]),'')));
+  }
+  return pick(pool,10);
+}
+function startQuiz(){Q=genQuestions();qi=0;score=0;combo=0;earned=0;showQ()}
+function quizIntro(){
+  clearInterval(tick);
+  $('quizbox').innerHTML=`<h2>Quiz arena</h2><p class="muted">Ten questions, 20 seconds each. Faster answers and streaks of correct answers earn bonus XP. Questions follow the tier selected at the top (now Tier ${S.tier===1?'I':'II'}).</p>
+  <div class="btns"><button class="btn" id="qall">Start: all criteria</button></div>
+  <h3 style="margin-top:22px">Or drill one criterion</h3><div class="deckbar" id="qpick">${C.map((c,i)=>`<button class="chip" data-i="${i}">C${c.n} ${esc(c.s)}</button>`).join('')}</div>`;
+  $('qall').onclick=()=>{quizFocus=null;startQuiz()};
+  $('qpick').onclick=e=>{const b=e.target.closest('button');if(b){quizFocus=+b.dataset.i;startQuiz()}};
+}
+function showQ(){
+  clearInterval(tick);
+  if(qi>=Q.length)return endQuiz();
+  const q=Q[qi];tleft=20;
+  $('quizbox').innerHTML=`<div class="qhead"><span>Question ${qi+1} / ${Q.length}${quizFocus!=null?' · Criterion '+C[quizFocus].n:''}</span><span>Score ${score} · Combo ×${combo}</span></div>
+  <div class="timer"><i id="tbar"></i></div><div class="qtext">${esc(q.q)}</div>
+  <div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div><div id="qfoot"></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const t0=Date.now();
+  tick=setInterval(()=>{tleft=20-(Date.now()-t0)/1000;const bar=$('tbar');if(bar)bar.style.width=Math.max(0,tleft/20*100)+'%';if(tleft<=0)answer(-1)},100);
+}
+function answer(k){
+  clearInterval(tick);const q=Q[qi],ok=k>=0&&q.opts[k]===q.a;
+  document.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(q.opts[j]===q.a)b.classList.add('ok');else if(j===k)b.classList.add('no')});
+  if(ok){score++;combo++;const pts=10+Math.round(Math.max(0,tleft)/4)+Math.min(combo-1,5)*2;earned+=pts}else combo=0;
+  $('qfoot').innerHTML=`<div class="explain"><b>${ok?'Correct!':k<0?"Time's up.":'Not quite.'}</b> ${q.ex?esc(q.ex):''}</div><div class="btns"><button class="btn" id="qnext">${qi<Q.length-1?'Next question':'See result'}</button></div>`;
+  $('qnext').onclick=()=>{qi++;showQ()};$('qnext').focus();
+}
+function endQuiz(){
+  addXP(earned);badge('quiz1');if(score===Q.length)badge('perfect');
+  const msg=score>=9?'Visit-ready!':score>=7?'Strong — a few stations to revisit.':score>=5?'Halfway along the line.':'Back to the map for a quick ride.';
+  $('quizbox').innerHTML=`<h2>Round complete</h2><div class="big-result" style="margin:14px 0">${score}/${Q.length}</div><p style="font-size:20px;font-weight:700;margin:0">${msg}</p><p class="muted">+${earned} XP earned this round.</p>
+  <div class="btns"><button class="btn" id="qagain">Play again</button><button class="btn ghost" id="qmenu">Choose another round</button></div>`;
+  $('qagain').onclick=startQuiz;$('qmenu').onclick=quizIntro;
+}
+
+/* ---------- memory pairs ---------- */
+let mstate={cards:[],open:[],moves:0,done:0,t0:0,timer:null,lock:false};
+function newBoard(){
+  clearInterval(mstate.timer);
+  const ps=pick(PAIRS,6),cards=shuffle(ps.flatMap((p,i)=>[{p:i,t:p[0]},{p:i,t:p[1]}]));
+  mstate={cards,open:[],moves:0,done:0,t0:0,timer:null,lock:false};
+  $('mgrid').innerHTML=cards.map((c,i)=>`<button class="mcard" data-i="${i}" aria-label="Hidden card ${i+1}"><span class="q">?</span></button>`).join('');
+  $('mmoves').textContent='Moves: 0';$('mtime').textContent='0 s';
+  $('mbest').textContent=S.bestPairs?`Your best: ${S.bestPairs} moves.`:'';
+}
+$('mgrid').addEventListener('click',e=>{
+  const b=e.target.closest('.mcard');if(!b||mstate.lock)return;const i=+b.dataset.i,c=mstate.cards[i];
+  if(c.done||mstate.open.includes(i))return;
+  if(!mstate.t0){mstate.t0=Date.now();mstate.timer=setInterval(()=>$('mtime').textContent=Math.round((Date.now()-mstate.t0)/1000)+' s',500)}
+  b.classList.add('up');b.textContent=c.t;b.setAttribute('aria-label',c.t);mstate.open.push(i);
+  if(mstate.open.length===2){
+    mstate.moves++;$('mmoves').textContent='Moves: '+mstate.moves;
+    const[a,d]=mstate.open,btns=$('mgrid').children;
+    if(mstate.cards[a].p===mstate.cards[d].p){[a,d].forEach(j=>{mstate.cards[j].done=1;btns[j].classList.add('done')});mstate.open=[];mstate.done++;
+      if(mstate.done===6){clearInterval(mstate.timer);const xp=Math.max(10,40-(mstate.moves-6)*3);addXP(xp);
+        if(!S.bestPairs||mstate.moves<S.bestPairs){S.bestPairs=mstate.moves;save()}if(mstate.moves<=10)badge('pairs');
+        $('mbest').textContent=`Board cleared in ${mstate.moves} moves: +${xp} XP. Best: ${S.bestPairs} moves.`}}
+    else{mstate.lock=true;setTimeout(()=>{[a,d].forEach(j=>{btns[j].classList.remove('up');btns[j].innerHTML='<span class="q">?</span>';btns[j].setAttribute('aria-label','Hidden card '+(j+1))});mstate.open=[];mstate.lock=false},900)}
+  }
+});
+$('mnew').onclick=newBoard;
+
+/* ---------- POs ---------- */
+const POCOL=['var(--r)','var(--r)','var(--r)','var(--r)','var(--b)','var(--g)','var(--g)','var(--a)','var(--b)','var(--b)','var(--a)','var(--g)'];
+function renderPOs(){
+  $('poset').innerHTML=[['12','Classic 12 POs'],['11','Revised 11 POs (2021 GA)']].map(([k,v])=>`<button class="chip" data-k="${k}" aria-pressed="${S.poset===k}">${v}</button>`).join('');
+  const pos=S.poset==='11'?PO11:PO12;
+  $('pomn').innerHTML=S.poset==='11'?'Mnemonic: <u>K</u>een <u>A</u>nalysts <u>D</u>esign, <u>I</u>nvestigate with <u>T</u>ools; the <u>W</u>orld needs <u>E</u>thical <u>T</u>eams who <u>C</u>ommunicate, <u>P</u>lan and keep <u>L</u>earning.':'Mnemonic: <u>K</u>ind <u>A</u>nalysts <u>D</u>esign <u>I</u>nvestigations; <u>T</u>ools <u>S</u>erve <u>E</u>very <u>E</u>thical <u>T</u>eam; <u>C</u>ommunicate, <u>P</u>lan, <u>L</u>earn.';
+  $('pogrid').innerHTML=pos.map((p,i)=>`<div class="po" style="border-color:${POCOL[i]}"><b>PO${i+1}</b><h3 style="margin:4px 0 6px">${esc(p[0])}</h3><div class="muted">${esc(p[1])}</div></div>`).join('')+
+   `<div class="po" style="border-color:var(--k)"><b>PSOs</b><h3 style="margin:4px 0 6px">Programme Specific Outcomes</h3><div class="muted">2 to 4 discipline-specific statements written by your department, attained and reported alongside the POs.</div></div>`;
+}
+$('poset').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.poset=b.dataset.k;save();renderPOs()}});
+
+/* ---------- calculators ---------- */
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const CALCS=[
+{id:'er',t:'Enrolment ratio (4.1)',f:'ER = N1 / N, three-year average',in:[['n','Sanctioned intake N',60],['a1','Admitted N1 — CAY',58],['a2','Admitted N1 — CAYm1',55],['a3','Admitted N1 — CAYm2',60]],
+ run:v=>{const r=avg([v.a1,v.a2,v.a3])/v.n*100;const m=r>=90?20:r>=80?18:r>=70?16:r>=60?14:r>=50?12:0;return[r.toFixed(1)+' %',`≈ ${m} / 20 marks`]}},
+{id:'si',t:'Success index (4.2)',f:'SI = graduated in stipulated time without backlog / admitted',in:[['b1','Graduated — LYG',48],['d1','Admitted — LYG',60],['b2','Graduated — LYGm1',50],['d2','Admitted — LYGm1',60],['b3','Graduated — LYGm2',45],['d3','Admitted — LYGm2',58]],
+ run:v=>{const s=avg([v.b1/v.d1,v.b2/v.d2,v.b3/v.d3]);return[s.toFixed(2),`≈ ${(25*s).toFixed(1)} / 25 (without backlog)`]}},
+{id:'api',t:'Academic Performance Index (4.3)',f:'API = mean CGPA × (successful / appeared)',in:[['cg','Mean CGPA (out of 10)',7.4],['su','Successful students',52],['ap','Students appeared',58]],
+ run:v=>{const x=v.cg*(v.su/v.ap);return[x.toFixed(2),'Average this over three years']}},
+{id:'pi',t:'Placement index (4.4)',f:'PI = (x + y + z) / N',in:[['x','Placed (x)',32],['y','Higher studies (y)',8],['z','Entrepreneurs (z)',1],['N','Final-year students (N)',55]],
+ run:v=>{const p=(v.x+v.y+v.z)/v.N;return[p.toFixed(2),`≈ ${Math.min(30,30*p).toFixed(1)} / 30 marks`]}},
+{id:'sfr',t:'Student–faculty ratio (5.1)',f:'SFR = N / F; marks = 20 × 15 / SFR, capped at 20',in:[['N','Students (2nd–4th yr + PG)',240],['F','Regular faculty',15]],
+ run:v=>{const r=v.N/v.F;const m=r>25?0:Math.min(20,20*15/r);return[r.toFixed(1)+' : 1',`≈ ${m.toFixed(1)} / 20 marks`]}},
+{id:'fq',t:'Faculty qualification (5.3)',f:'FQ = 2.0 × (10X + 4Y) / F, capped at 20',in:[['X','Faculty with PhD (X)',7],['Y','Faculty with M.Tech (Y)',8],['S','Students for SFR (to get F at 20 : 1)',240]],
+ run:v=>{const F=Math.ceil(v.S/20);const q=2*(10*v.X+4*v.Y)/F;return[Math.min(20,q).toFixed(1)+' / 20',`F required = ${F}`]}},
+{id:'cad',t:'Faculty cadre proportion (5.2)',f:'[AF1/RF1 + 0.6·AF2/RF2 + 0.4·AF3/RF3] × 12.5, capped at 20',in:[['N','Students (2nd–4th yr + PG)',240],['p','Professors available',2],['as','Associate Profs available',3],['ap','Assistant Profs available',10]],
+ run:v=>{const F=v.N/20,r1=F/9,r2=F*2/9,r3=F*6/9;const m=Math.min(20,(Math.min(1,v.p/r1)+0.6*Math.min(1,v.as/r2)+0.4*Math.min(1,v.ap/r3))*12.5);return[m.toFixed(1)+' / 20',`Required ≈ ${r1.toFixed(1)} : ${r2.toFixed(1)} : ${r3.toFixed(1)}`]}}
+];
+function renderCalcs(){
+  $('calcs').innerHTML=CALCS.map(c=>`<div class="panel calc" data-c="${c.id}"><h3>${c.t}</h3><div class="formula">${esc(c.f)}</div>
+    ${c.in.map(i=>`<label for="${c.id}-${i[0]}">${esc(i[1])}<input type="number" inputmode="decimal" min="0" step="any" id="${c.id}-${i[0]}" value="${S.calc[c.id+'-'+i[0]]??i[2]}"></label>`).join('')}
+    <div class="res"><b id="${c.id}-r"></b><span class="muted small" id="${c.id}-m"></span></div></div>`).join('');
+  CALCS.forEach(runCalc);
+}
+function runCalc(c){
+  const v={};let bad=false;c.in.forEach(i=>{const x=parseFloat($(c.id+'-'+i[0]).value);v[i[0]]=x;if(!isFinite(x)||x<0)bad=true});
+  let r=['—','Enter all values'];if(!bad){try{r=c.run(v);if(/NaN|Infinity/.test(r.join('')))r=['—','Check for zero values']}catch(e){}}
+  $(c.id+'-r').textContent=r[0];$(c.id+'-m').textContent=r[1];
+}
+$('calcs').addEventListener('input',e=>{const p=e.target.closest('.calc');if(!p)return;S.calc[e.target.id]=e.target.value;save();runCalc(CALCS.find(c=>c.id===p.dataset.c))});
+
+/* ---------- readiness ---------- */
+function renderReady(){
+  $('rlist').innerHTML=C.map(c=>`<div class="panel"><div class="chead" style="margin-bottom:4px"><div class="badge" style="border-color:${COL[c.g]};width:42px;height:42px;font-size:16px;border-width:5px">${c.n}</div><h3>${esc(c.name)}</h3></div>
+   ${c.docs.map((d,k)=>{const id=`r${c.n}-${k}`;return `<label class="chk"><input type="checkbox" data-id="${id}" ${S.ready[id]?'checked':''}><span>${esc(d)}</span></label>`}).join('')}</div>`).join('');
+  updRing();
+}
+function updRing(){
+  const tot=C.reduce((a,c)=>a+c.docs.length,0),done=Object.values(S.ready).filter(Boolean).length,p=done/tot;
+  $('ringc').setAttribute('stroke-dashoffset',314.16*(1-p));$('ringt').textContent=Math.round(p*100)+'%';
+  if(p>=.5)badge('ready50');if(p>=1)badge('ready100');
+}
+$('rlist').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;S.ready[id]=e.target.checked;if(e.target.checked)addXP(5);save();updRing()});
+
+/* ---------- routing & tier ---------- */
+const VIEWS=['map','cards','quiz','match','pos','calc','ready'];
+function route(){
+  const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'map';
+  VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(v==='map')drawMap(true);
+  if(v==='quiz'&&!Q.length)quizIntro();
+  if(v!=='quiz')clearInterval(tick);
+}
+window.addEventListener('hashchange',()=>{if(location.hash!=='#quiz')Q=[];route()});
+function setTier(t){S.tier=t;save();renderHUD();drawMap(true);renderStrip();renderDetail();if(location.hash==='#quiz'){Q=[];quizIntro()}}
+$('t1').onclick=()=>setTier(1);$('t2').onclick=()=>setTier(2);
+document.addEventListener('keydown',e=>{if(!$('v-map').classList.contains('on')||e.target.closest('input,button,[role=button]'))return;
+  if(e.key==='ArrowRight'&&sel<9)select(sel+1);if(e.key==='ArrowLeft'&&sel>0)select(sel-1)});
+
+renderHUD();renderBadges();renderStrip();renderDetail();nextCard();newBoard();renderPOs();renderCalcs();renderReady();route();
+}
+</script>
+</body>
+</html>
