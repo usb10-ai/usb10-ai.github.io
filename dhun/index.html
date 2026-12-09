@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dhun — Music</title>
-<meta name="description" content="Dhun is a free music app: original built-in songs composed on your device, free music from the Internet Archive, your own files, playlists, likes, radio and a queue.">
+<meta name="description" content="Dhun is a free music app: live FM and internet radio (Odia, Telugu, Hindi and more), free music from the Internet Archive, your own files and recordings, playlists, likes and a queue.">
 <meta name="theme-color" content="#0e0d10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff5f6d'/%3E%3Cstop offset='1' stop-color='%23ffc371'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3Cpath d='M24 20v24l20-12z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -447,7 +447,7 @@ svg{display:block}
         <span>Now playing</span>
         <button class="icon-btn" data-act="menu-cur" aria-label="More"><svg class="ic"><use href="#i-more"/></svg></button>
       </div>
-      <div class="np-art"><img id="npArt" alt=""><canvas id="viz"></canvas><div class="loading-ring"></div></div>
+      <div class="np-art"><img id="npArt" alt=""><div class="loading-ring"></div></div>
       <div class="np-mobile">
         <div class="npm-title"><div class="meta"><div class="t" id="npmTitle"></div><div class="s" id="npmSub"></div></div>
           <button class="icon-btn like-btn" id="npmLike" data-act="like-cur" aria-label="Like"><svg class="ic"><use href="#i-heart-o"/></svg></button></div>
@@ -460,7 +460,7 @@ svg{display:block}
           <button class="icon-btn side" data-act="repeat" id="npmRep" aria-label="Repeat"><svg class="ic"><use href="#i-repeat"/></svg></button>
         </div>
         <div class="npm-vol"><button class="icon-btn" data-act="mute" id="muteBtnM" aria-label="Mute"><svg class="ic"><use href="#i-vol"/></svg></button><input type="range" id="volM" min="0" max="100" aria-label="Volume"><svg class="ic"><use href="#i-vol"/></svg></div>
-        <div class="npm-extra"><button class="pill" data-act="sleep" id="sleepPillM"><svg class="ic"><use href="#i-timer"/></svg><span>Sleep timer</span></button><button class="pill" data-act="radio-cur"><svg class="ic"><use href="#i-radio"/></svg>Start radio</button><button class="pill" data-act="rec" id="recPill" style="display:none"><svg class="ic"><use href="#i-rec"/></svg><span>Record</span></button></div>
+        <div class="npm-extra"><button class="pill" data-act="sleep" id="sleepPillM"><svg class="ic"><use href="#i-timer"/></svg><span>Sleep timer</span></button><button class="pill" data-act="radio-cur" id="simPill" style="display:none"><svg class="ic"><use href="#i-radio"/></svg>Similar stations</button><button class="pill" data-act="rec" id="recPill" style="display:none"><svg class="ic"><use href="#i-rec"/></svg><span>Record</span></button></div>
       </div>
     </div>
     <div class="np-right">
@@ -525,7 +525,7 @@ svg{display:block}
 <script>
 (function () {
 'use strict';
-var E = window.DhunEngine, CAT = E.catalog;
+var E = window.DhunEngine;
 var $ = function (s, el) { return (el || document).querySelector(s); };
 var au = $('#au');
 var view = $('#view'), main = $('#main');
@@ -572,7 +572,7 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function
 function fmt(s) { if (!isFinite(s) || s < 0) s = 0; s = Math.floor(s); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (x < 10 ? '0' : '') + x; }
 function fmtLong(s) { var m = Math.round(s / 60); return m >= 60 ? Math.floor(m / 60) + ' hr ' + (m % 60) + ' min' : m + ' min'; }
 function icon(n, cls) { return '<svg class="ic' + (cls ? ' ' + cls : '') + '"><use href="#i-' + n + '"/></svg>'; }
-function T(id) { return CAT.byId[id] || UP[id] || IAX[id] || FM[id] || S.ext[id] || null; }
+function T(id) { return UP[id] || IAX[id] || FM[id] || S.ext[id] || null; }
 function shuffleArr(a, r) { a = a.slice(); r = r || Math.random; for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function today() { var d = new Date(); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); }
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
@@ -581,14 +581,11 @@ function isLiked(id) { if (/^fm:/.test(id)) return S.fmFav.some(function (x) { r
 
 function artOf(t, size) {
   if (!t) return E.cover('none', 'upload', size);
-  if (t.src === 'gen') { var al = CAT.albumById[t.albumId]; return E.cover(al.id, al.genre, size); }
   if (t.src === 'ia') return t.art;
   if (t.src === 'radio') return t.art || E.cover(t.title, 'radio', size);
   return E.cover(t.id, 'upload', size);
 }
-function albumArt(al, size) { return E.cover(al.id, al.genre, size); }
-function artistArt(ar, size) { return E.cover(ar.id + '#artist', ar.genre, size); }
-function subOf(t) { if (t.src === 'radio') return 'Live radio' + (t.artist ? ' • ' + t.artist : ''); return t.src === 'gen' ? t.artist + ' • ' + t.album : t.src === 'ia' ? t.artist + ' • ' + t.album : t.artist; }
+function subOf(t) { if (t.src === 'radio') return 'Live radio' + (t.artist ? ' • ' + t.artist : ''); return t.src === 'ia' ? t.artist + ' • ' + t.album : t.artist; }
 function remember(t) { if (t && (t.src === 'ia' || t.src === 'radio')) S.ext[t.id] = t; }
 
 /* ================= lists & play contexts ================= */
@@ -624,64 +621,16 @@ function shelf(title, inner, o) {
   return '<section class="shelf"><div class="shelf-head"><div class="grow">' + (o.kicker ? '<div class="kicker">' + esc(o.kicker) + '</div>' : '') + '<h2>' + esc(title) + '</h2></div>' +
     (o.more ? '<a class="more" href="' + esc(o.more) + '">' + (o.moreLabel || 'More') + '</a>' : '') + '</div>' + inner + '</section>';
 }
-function albumCard(al) { return cardHTML({ href: '#/album/' + al.id, art: albumArt(al, 360), title: al.title, sub: 'Album • ' + al.artist + ' • ' + al.year, play: 'album:' + al.id }); }
-function artistCard(ar) { return cardHTML({ href: '#/artist/' + ar.id, art: artistArt(ar, 360), title: ar.name, sub: E.GENRES[ar.genre].name, round: true, play: 'artist:' + ar.id }); }
-function mixCard(m, sub) { return cardHTML({ href: '#/mix/' + m.id, art: mixArt(m.id), title: m.title, sub: sub || m.sub, play: 'mix:' + m.id, label: '<small>Mix</small>' + esc(m.short || m.title) }); }
-function mixArt(id) { var m = mixDef(id), g = m && m.genres ? m.genres[0] : 'upload'; return E.cover('mix:' + id, g, 360); }
 
 /* collections a play button can start */
 function idsOf(spec) {
   var k = spec.indexOf(':'), kind = spec.slice(0, k), id = spec.slice(k + 1);
-  if (kind === 'album') return (CAT.albumById[id] || { tracks: [] }).tracks.slice();
-  if (kind === 'artist') { var a = CAT.artistById[id]; return a ? shuffleArr(a.tracks) : []; }
-  if (kind === 'mix') return mixTracks(id);
   if (kind === 'playlist') return plTracks(id);
   if (kind === 'ia') return iaAlbums[id] ? iaAlbums[id].tracks.map(function (t) { return t.id; }) : null;
   return [];
 }
 
 /* ================= mixes / recommendations ================= */
-function tasteScores() {
-  var sc = {}; Object.keys(E.GENRES).forEach(function (g) { sc[g] = 1; });
-  S.likes.forEach(function (id) { var t = CAT.byId[id]; if (t) sc[t.genre] += 3; });
-  S.history.slice(0, 40).forEach(function (id) { var t = CAT.byId[id]; if (t) sc[t.genre] += 1; });
-  return sc;
-}
-function mixDef(id) {
-  var mood = E.MOODS.filter(function (m) { return m.id === id; })[0];
-  if (mood) return { id: id, title: mood.name + ' mix', short: mood.name, sub: 'Mix • ' + mood.genres.map(function (g) { return E.GENRES[g].name; }).join(', '), genres: mood.genres };
-  if (id === 'supermix') return { id: id, title: 'My supermix', short: 'Supermix', sub: 'Everything you like, shuffled with new finds' };
-  if (id === 'discover') return { id: id, title: 'Discover mix', short: 'Discover', sub: 'Songs you haven’t played yet' };
-  if (id === 'replay') return { id: id, title: 'Replay mix', short: 'Replay', sub: 'Your recent favourites' };
-  if (E.GENRES[id]) return { id: id, title: E.GENRES[id].name, short: E.GENRES[id].name, sub: 'Genre • ' + E.GENRES[id].name, genres: [id] };
-  return null;
-}
-function mixTracks(id) {
-  var d = mixDef(id); if (!d) return [];
-  var r = E.rng(E.hash(id + today()));
-  var all = CAT.tracks.map(function (t) { return t.id; });
-  if (d.genres) return shuffleArr(all.filter(function (x) { return d.genres.indexOf(CAT.byId[x].genre) >= 0; }), r).slice(0, 30);
-  if (id === 'discover') { var played = {}; S.history.forEach(function (h) { played[h] = 1; }); var fresh = all.filter(function (x) { return !played[x]; }); return shuffleArr(fresh.length >= 10 ? fresh : all, r).slice(0, 30); }
-  if (id === 'replay') { var seen = {}, out = []; S.history.forEach(function (h) { if (!seen[h] && T(h)) { seen[h] = 1; out.push(h); } }); return out.length ? out.slice(0, 40) : shuffleArr(all, r).slice(0, 20); }
-  // supermix: weighted by taste
-  var sc = tasteScores();
-  return all.map(function (x) { return { x: x, w: (isLiked(x) ? 4 : 0) + sc[CAT.byId[x].genre] * (0.4 + r()) }; })
-    .sort(function (a, b) { return b.w - a.w; }).slice(0, 40).map(function (o) { return o.x; }).sort(function () { return r() - 0.5; });
-}
-function radioFor(id, n) {
-  var t = T(id); n = n || 25;
-  var pool = CAT.tracks.map(function (x) { return x.id; }).filter(function (x) { return x !== id; });
-  var g = t && t.src === 'gen' ? t.genre : null, related = {};
-  if (g) E.MOODS.forEach(function (m) { if (m.genres.indexOf(g) >= 0) m.genres.forEach(function (gg) { related[gg] = (related[gg] || 0) + 1; }); });
-  var sc = tasteScores();
-  var ranked = pool.map(function (x) {
-    var tt = CAT.byId[x], w = Math.random() * 2;
-    if (g) { if (tt.genre === g) w += 4; if (tt.artistId === t.artistId) w += 1; w += (related[tt.genre] || 0) * 0.6; }
-    else w += sc[tt.genre] * 0.3;
-    return { x: x, w: w };
-  }).sort(function (a, b) { return b.w - a.w; }).slice(0, n - 1).map(function (o) { return o.x; });
-  return [id].concat(ranked);
-}
 
 /* ================= live radio (radio-browser.info) ================= */
 var FM = {}, fmCache = {};
@@ -762,6 +711,7 @@ function rbLanguage(lang, cc) {
     return out.slice(0, 80);
   });
 }
+var RADIO_CHIPS = [['lang:Odia', 'Odia radio'], ['lang:Telugu', 'Telugu radio'], ['odia-dev', 'Odia devotional'], ['lang:Hindi', 'Hindi radio'], ['tag:bollywood', 'Bollywood'], ['tag:news', 'News'], ['tag:devotional', 'Devotional'], ['tag:classical', 'Classical'], ['tag:retro', 'Retro']];
 /* Featured stations: always listed, even when the directory is slow or spells them differently.
    The live stream address is looked up when you press play, with fallbacks tried in order. */
 var FEATURED = [
@@ -1013,7 +963,8 @@ window.dhunRecDone = function (ok, where, bytes, err) {
   else toast('Recording failed' + (err ? ': ' + err : ''));
 };
 function updateRec() {
-  var live = isLive(), on = !!REC, txt = on ? 'Stop · ' + fmt((Date.now() - REC.start) / 1000) : 'Record';
+  var live = isLive(), on = !!REC, sp = $('#simPill'); if (sp) sp.style.display = live ? '' : 'none';
+  var txt = on ? 'Stop · ' + fmt((Date.now() - REC.start) / 1000) : 'Record';
   [['#recBtn', ''], ['#recPill', '']].forEach(function (x) {
     var b = $(x[0]); if (!b) return;
     b.style.display = live || on ? '' : 'none';
@@ -1107,13 +1058,11 @@ function loadAt(i, autoplay, seek) {
   P.i = i; var id = P.queue[i], t = T(id);
   if (!t) { P.queue.splice(i, 1); if (P.queue.length) loadAt(Math.min(i, P.queue.length - 1), autoplay); return; }
   var tok = ++P.token; P.alts = null;
-  P.loadedId = null; P.vis = null; P.pendingSeek = t.src === 'radio' ? 0 : seek || 0;
+  P.loadedId = null; P.pendingSeek = t.src === 'radio' ? 0 : seek || 0;
   try { au.pause(); } catch (e) {}
   setLoading(true); updateNow(); renderQueueIfOpen(); markRows(); saveResume();
-  if (t.src === 'gen' && !E.cached(id)) { $('#barSub').textContent = 'Composing on your device…'; $('#npmSub').textContent = 'Composing on your device…'; }
   var got;
-  if (t.src === 'gen') { E.protect(id); got = E.get(t).then(function (r) { P.vis = r; return r.url; }); }
-  else if (t.src === 'up') got = idb('readonly', function (st) { return st.get(id); }).then(function (rec) { if (!rec) throw new Error('missing'); if (P.upUrl) URL.revokeObjectURL(P.upUrl); P.upUrl = URL.createObjectURL(rec.blob); return P.upUrl; });
+  if (t.src === 'up') got = idb('readonly', function (st) { return st.get(id); }).then(function (rec) { if (!rec) throw new Error('missing'); if (P.upUrl) URL.revokeObjectURL(P.upUrl); P.upUrl = URL.createObjectURL(rec.blob); return P.upUrl; });
   else if (t.src === 'radio' && t.featured && t.known && t.known.length) {
     // start right away with the station's own addresses; directory matches join the backup list while it plays
     P.alts = t.known.slice(1).concat(t.fallback);
@@ -1133,7 +1082,6 @@ function loadAt(i, autoplay, seek) {
     $('#barSub').textContent = subOf(t); $('#npmSub').textContent = subOf(t);
     if (autoplay) playAudio();
     addHistory(id);
-    setTimeout(function () { if (tok === P.token) prefetchNext(); }, 2500);
   }).catch(function (e) {
     if (tok !== P.token) return;
     setLoading(false);
@@ -1144,12 +1092,8 @@ function playAudio() {
   var pr = au.play();
   if (pr && pr.catch) pr.catch(function (e) { if (e && e.name === 'AbortError') return; setLoading(false); updatePlayIcons(); });
 }
-function prefetchNext() {
-  var n = P.queue[P.i + 1]; var t = n && T(n);
-  if (t && t.src === 'gen') E.get(t).catch(function () {});
-}
 function toggle() {
-  if (P.i < 0) { if (S.resume && S.resume.queue && S.resume.queue.length) return resume(true); setQueue(mixTracks('supermix'), 0, { noShuffle: true }); return; }
+  if (P.i < 0) { if (S.resume && S.resume.queue && S.resume.queue.length) return resume(true); go('#/radio'); toast('Pick a station or a song to play'); return; }
   if (!P.loadedId) return loadAt(P.i, true, P.pendingSeek);
   // a live stream resumes at "now", not where it was paused
   if (au.paused && isLive()) { var lt = T(P.queue[P.i]); if (lt.featured) return loadAt(P.i, true); au.src = lt.url; setLoading(true); playAudio(); return; }
@@ -1160,10 +1104,6 @@ function next(auto) {
   if (sleep && sleep.mode === 'track' && auto) { sleep = null; updateSleep(); au.pause(); toast('Sleep timer: paused at the end of the song'); return; }
   if (P.i < P.queue.length - 1) return loadAt(P.i + 1, true);
   if (S.repeat === 'all') return loadAt(0, true);
-  if (S.autoplay) {
-    var more = radioFor(P.queue[P.i], 16).slice(1).filter(function (x) { return P.queue.slice(-30).indexOf(x) < 0; }).slice(0, 10);
-    if (more.length) { P.queue = P.queue.concat(more); if (P.orig) P.orig = P.orig.concat(more); renderQueueIfOpen(); return loadAt(P.i + 1, true); }
-  }
   if (!auto) loadAt(0, false);
 }
 function prev() {
@@ -1189,7 +1129,6 @@ function addToQueue(ids) {
   P.queue = P.queue.concat(ids); if (P.orig) P.orig = P.orig.concat(ids);
   renderQueueIfOpen(); saveResume(); toast(ids.length === 1 ? 'Added to queue' : plural(ids.length, 'song') + ' added to queue');
 }
-function startRadio(id) { setQueue(radioFor(id), 0, { noShuffle: true }); toast('Radio: ' + T(id).title); }
 function toggleShuffle() {
   S.shuffle = !S.shuffle;
   if (P.queue.length) {
@@ -1229,7 +1168,7 @@ au.addEventListener('canplay', function () { setLoading(false); });
 au.addEventListener('loadedmetadata', function () {
   if (P.pendingSeek) { try { au.currentTime = P.pendingSeek; } catch (e) {} P.pendingSeek = 0; }
   var t = T(P.queue[P.i]);
-  if (t && isFinite(au.duration) && (!t.dur || Math.abs(t.dur - au.duration) > 2) && t.src !== 'gen') {
+  if (t && isFinite(au.duration) && (!t.dur || Math.abs(t.dur - au.duration) > 2) && t.src !== 'radio') {
     t.dur = au.duration;
     if (t.src === 'up') idb('readwrite', function (st) { var g = st.get(t.id); g.onsuccess = function () { if (g.result) { g.result.dur = t.dur; st.put(g.result); } }; });
   }
@@ -1363,7 +1302,7 @@ function updateVolIcon() {
 
 /* ================= now playing panel ================= */
 var npOpen = false, tab = 'queue';
-function openNP() { if (!P.queue.length) return; npOpen = true; $('#np').classList.add('open'); $('#npBtn').innerHTML = icon('down'); renderTab(); sizeViz(); if (location.hash.indexOf('np=1') < 0 && isPhone()) history.pushState({ np: 1 }, '', location.hash.split('?')[0] + (location.hash.indexOf('?') >= 0 ? '&' : '?') + 'np=1'); }
+function openNP() { if (!P.queue.length) return; npOpen = true; $('#np').classList.add('open'); $('#npBtn').innerHTML = icon('down'); renderTab(); if (location.hash.indexOf('np=1') < 0 && isPhone()) history.pushState({ np: 1 }, '', location.hash.split('?')[0] + (location.hash.indexOf('?') >= 0 ? '&' : '?') + 'np=1'); }
 function closeNP(fromPop) { if (!npOpen) return; npOpen = false; $('#np').classList.remove('open'); $('#npBtn').innerHTML = icon('up'); if (!fromPop && /np=1/.test(location.hash)) history.back(); }
 function isPhone() { return matchMedia('(max-width:760px)').matches; }
 document.querySelectorAll('.tabs button').forEach(function (b) { b.addEventListener('click', function () { tab = b.getAttribute('data-tab'); document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); }); renderTab(); }); });
@@ -1372,12 +1311,10 @@ function renderTab() {
   var body = $('#tabBody'), id = P.queue[P.i], t = T(id);
   if (tab === 'queue') {
     var rest = P.queue.length - P.i - 1;
-    var h = '<div class="qhead"><span><b>Up next</b> · ' + (isLive() ? plural(Math.max(0, rest), 'station') + '</span>' : plural(Math.max(0, rest), 'song') + ' · ' + fmtLong(P.queue.slice(P.i + 1).reduce(function (a, x) { var tt = T(x); return a + (tt && tt.dur || 0); }, 0)) + '</span>') +
-      '<label class="switch" title="Keep playing similar music when the queue ends"><input type="checkbox" id="apSw"' + (S.autoplay ? ' checked' : '') + '>Autoplay</label></div>';
+    var h = '<div class="qhead"><span><b>Up next</b> · ' + (isLive() ? plural(Math.max(0, rest), 'station') + '</span>' : plural(Math.max(0, rest), 'song') + ' · ' + fmtLong(P.queue.slice(P.i + 1).reduce(function (a, x) { var tt = T(x); return a + (tt && tt.dur || 0); }, 0)) + '</span>') + '</div>';
     var key = regList(P.queue);
     h += '<div class="list">' + P.queue.map(function (qid, k) { return rowHTML(qid, k, key, { ctx: 'queue:' + k }).replace('data-act="row"', 'data-act="qrow" data-qi="' + k + '"'); }).join('') + '</div>';
     body.innerHTML = h;
-    $('#apSw').addEventListener('change', function () { S.autoplay = this.checked; save(); });
     var cur = body.querySelector('.row.cur'); if (cur && !isPhone()) body.scrollTop = Math.max(0, cur.offsetTop - body.offsetTop - 80);
   } else if (tab === 'related' && t && t.src === 'radio') {
     body.innerHTML = '<div class="qhead"><b>Similar stations</b></div><div class="spinner"></div>';
@@ -1398,21 +1335,16 @@ function renderTab() {
   } else if (tab === 'related') {
     if (!t) { body.innerHTML = ''; return; }
     var rel;
-    if (t.src === 'gen') rel = radioFor(id, 16).slice(1);
-    else if (t.src === 'ia' && iaAlbums[t.albumId]) rel = iaAlbums[t.albumId].tracks.map(function (x) { return x.id; }).filter(function (x) { return x !== id; }).slice(0, 20);
-    else rel = mixTracks('supermix').slice(0, 15);
-    body.innerHTML = '<div class="qhead"><b>' + (t.src === 'ia' ? 'More from this album' : 'You might also like') + '</b><button class="btn ghost" data-act="radio-cur" style="height:32px">' + icon('radio') + 'Start radio</button></div>' + listHTML(rel, {});
+    if (t.src === 'ia' && iaAlbums[t.albumId]) rel = iaAlbums[t.albumId].tracks.map(function (x) { return x.id; }).filter(function (x) { return x !== id; }).slice(0, 20);
+    else rel = S.likes.filter(function (x) { return x !== id && T(x); }).slice(0, 20);
+    body.innerHTML = '<div class="qhead"><b>' + (t.src === 'ia' ? 'More from this album' : 'Your liked songs') + '</b></div>' + (rel.length ? listHTML(rel, {}) : '<p class="note" style="padding:8px">Nothing here yet.</p>');
   } else {
     if (!t) { body.innerHTML = ''; return; }
-    var info = P.vis || {}, rows = [['Title', t.title], ['Artist', t.artist]];
+    var rows = [['Title', t.title], ['Artist', t.artist]];
     if (t.album) rows.push(['Album', t.album]);
     if (t.dur) rows.push(['Length', fmt(t.dur)]);
     var desc;
-    if (t.src === 'gen') {
-      var pl = E.plan(t);
-      rows.push(['Genre', E.GENRES[t.genre].name], ['Key', pl.key], ['Tempo', pl.bpm + ' BPM']);
-      desc = 'An original Dhun song. It is composed and synthesised live on this device from a seed, so it plays without a connection and no audio file is downloaded.';
-    } else if (t.src === 'ia') {
+    if (t.src === 'ia') {
       var al = iaAlbums[t.albumId];
       desc = 'Streamed from the Internet Archive. ' + (al && al.license ? 'Licence: <a href="' + esc(al.license) + '" target="_blank" rel="noopener" style="text-decoration:underline">' + esc(al.license) + '</a>' : 'See the item page for its licence.') +
         ' <a href="https://archive.org/details/' + encodeURIComponent(t.albumId) + '" target="_blank" rel="noopener" style="text-decoration:underline">Open on archive.org</a>';
@@ -1421,31 +1353,8 @@ function renderTab() {
   }
 }
 
-/* visualiser (for built-in songs, driven by an energy envelope computed at render time) */
-var viz = $('#viz'), vctx = viz.getContext('2d'), smooth = new Float32Array(48);
-function sizeViz() { var r = viz.getBoundingClientRect(), d = window.devicePixelRatio || 1; viz.width = Math.max(1, r.width * d); viz.height = Math.max(1, r.height * d); }
-window.addEventListener('resize', function () { if (npOpen) sizeViz(); });
-function drawViz() {
-  var W = viz.width, H = viz.height; vctx.clearRect(0, 0, W, H);
-  var v = P.vis; if (!v || !v.vis || P.loadedId !== P.queue[P.i]) return;
-  var f = Math.floor(au.currentTime * v.fps), N = smooth.length, arr = v.vis, frames = arr.length / 3;
-  if (f >= frames) f = frames - 1;
-  var b0 = arr[f * 3] || 0, b1 = arr[f * 3 + 1] || 0, b2 = arr[f * 3 + 2] || 0, tt = performance.now() / 1000;
-  var grad = vctx.createLinearGradient(0, H, 0, 0); grad.addColorStop(0, 'rgba(255,95,109,.85)'); grad.addColorStop(1, 'rgba(255,195,113,.55)');
-  vctx.fillStyle = grad;
-  var bw = W / N;
-  for (var i = 0; i < N; i++) {
-    var x = i / (N - 1), e = x < 0.25 ? b0 * (1 - x * 2) + b1 * x * 2 : x < 0.6 ? b1 : b1 * (1 - (x - 0.6) * 2.5) + b2 * (x - 0.6) * 2.5;
-    e *= 0.75 + 0.25 * Math.sin(i * 1.7 + tt * 3.1) * Math.sin(i * 0.6 - tt * 2.3);
-    if (au.paused) e = 0;
-    smooth[i] += (e - smooth[i]) * (e > smooth[i] ? 0.5 : 0.12);
-    var h = Math.max(2, smooth[i] * H * 0.95);
-    vctx.fillRect(i * bw + bw * 0.18, H - h, bw * 0.64, h);
-  }
-}
 function loop() {
   if (!au.paused || dragging) updateTimes();
-  if (npOpen) drawViz();
   if (sleep && sleep.mode === 'time' && Date.now() >= sleep.at) { sleep = null; au.pause(); updateSleep(); toast('Sleep timer: playback paused'); }
   requestAnimationFrame(loop);
 }
@@ -1627,7 +1536,6 @@ function trackMenu(anchor, id, ctx) {
     return;
   }
   var items = [
-    { icon: 'radio', label: 'Start radio', fn: function () { startRadio(id); } },
     { icon: 'playnext', label: 'Play next', fn: function () { playNext(id); } },
     { icon: 'queue', label: 'Add to queue', fn: function () { addToQueue(id); } },
     'sep',
@@ -1635,7 +1543,6 @@ function trackMenu(anchor, id, ctx) {
     { icon: 'pladd', label: 'Save to playlist', fn: function () { pickPlaylist([id]); } }
   ];
   var nav = [];
-  if (t.src === 'gen') { nav.push({ icon: 'album', label: 'Go to album', fn: function () { go('#/album/' + t.albumId); } }, { icon: 'person', label: 'Go to artist', fn: function () { go('#/artist/' + t.artistId); } }); }
   if (t.src === 'ia') { nav.push({ icon: 'album', label: 'Go to album', fn: function () { go('#/ia/' + encodeURIComponent(t.albumId)); } }, { icon: 'open', label: 'Open on archive.org', fn: function () { window.open('https://archive.org/details/' + encodeURIComponent(t.albumId), '_blank', 'noopener'); } }); }
   if (nav.length) items = items.concat(['sep'], nav);
   var extra = [];
@@ -1698,38 +1605,28 @@ function render() {
 var TITLES = { settings: 'Settings', radio: 'Radio', home: 'Home', explore: 'Explore', library: 'Library', search: 'Search' };
 function greeting() { var h = new Date().getHours(); return h < 5 ? 'Up late?' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
 
-function quickPicks() {
-  var r = E.rng(E.hash('qp' + today())), sc = tasteScores();
-  return CAT.tracks.map(function (t) { return { x: t.id, w: sc[t.genre] * (0.5 + r()) + (isLiked(t.id) ? 1 : 0) }; })
-    .sort(function (a, b) { return b.w - a.w; }).slice(0, 20).map(function (o) { return o.x; });
-}
 var VIEWS = {
   home: function () {
-    var h = '<div class="chips scroll">' + E.MOODS.map(function (m) { return '<a class="chip" href="#/mix/' + m.id + '">' + esc(m.name) + '</a>'; }).join('') + '</div>';
-    var qp = quickPicks(), key = regList(qp);
-    h += shelf('Quick picks', '<div class="qp">' + qp.map(function (id, i) { return rowHTML(id, i, key, {}); }).join('') + '</div>', { kicker: greeting(), more: '#/mix/supermix', moreLabel: 'Play all' });
+    var h = '<div class="chips scroll">' + RADIO_CHIPS.map(function (c) { return '<a class="chip" href="#/radio?f=' + encodeURIComponent(c[0]) + '">' + esc(c[1]) + '</a>'; }).join('') + '</div>';
+    h += shelf('Live radio', '<div id="fmHome"><div class="spinner"></div></div>', { kicker: greeting(), more: '#/radio', moreLabel: 'All stations' });
     var seen = {}, again = [];
-    S.history.forEach(function (id) { var t = T(id); if (!t) return; var k = t.src === 'gen' ? 'album:' + t.albumId : t.src === 'ia' ? 'ia:' + t.albumId : 'up'; if (!seen[k]) { seen[k] = 1; again.push(t); } });
+    S.history.forEach(function (id) { var t = T(id); if (!t || t.src === 'radio') return; var k = t.src === 'ia' ? 'ia:' + t.albumId : 'up'; if (!seen[k]) { seen[k] = 1; again.push(t); } });
     if (again.length) h += shelf('Listen again', '<div class="scroller">' + again.slice(0, 12).map(function (t) {
-      if (t.src === 'gen') return albumCard(CAT.albumById[t.albumId]);
       if (t.src === 'ia') return cardHTML({ href: '#/ia/' + encodeURIComponent(t.albumId), art: t.art, title: t.album, sub: 'Album • ' + t.artist, play: 'ia:' + t.albumId });
-      return cardHTML({ href: '#/library/uploads', art: E.cover('uploads', 'upload', 360), title: 'Your uploads', sub: plural(Object.keys(UP).length, 'song') });
+      return cardHTML({ href: '#/library/uploads', art: E.cover('uploads', 'upload', 360), title: 'Your files & recordings', sub: plural(Object.keys(UP).length, 'song') });
     }).join('') + '</div>');
-    var mixes = ['supermix', 'discover', 'replay'].map(mixDef).concat(E.MOODS.slice(0, 6).map(function (m) { return mixDef(m.id); }));
-    h += shelf('Mixed for you', '<div class="scroller">' + mixes.map(function (m) { return mixCard(m); }).join('') + '</div>');
-    var newest = CAT.albums.slice().sort(function (a, b) { return b.year - a.year || (E.hash(a.id + today()) % 7) - (E.hash(b.id + today()) % 7); });
-    h += shelf('New albums', '<div class="scroller">' + newest.map(albumCard).join('') + '</div>');
+    var liked = plTracks('liked');
+    if (liked.length) h += shelf('Liked songs', listHTML(liked.slice(0, 6), {}), { more: '#/library/songs', moreLabel: 'See all' });
+    if (S.playlists.length) h += shelf('Your playlists', '<div class="scroller">' + S.playlists.map(function (p) { return cardHTML({ href: '#/playlist/' + p.id, art: plArt(p.id), title: p.name, sub: plural(p.tracks.length, 'song'), play: 'playlist:' + p.id }); }).join('') + '</div>');
     var ups = Object.keys(UP);
-    h += shelf('Artists', '<div class="scroller">' + CAT.artists.map(artistCard).join('') + '</div>');
-    if (ups.length) h += shelf('Your uploads', listHTML(ups.sort(function (a, b) { return UP[b].added - UP[a].added; }).slice(0, 5), {}), { more: '#/library/uploads', moreLabel: 'See all' });
-    h += shelf('Live radio', '<div id="fmHome"><div class="spinner"></div></div>', { kicker: 'FM & internet radio', more: '#/radio', moreLabel: 'All stations' });
+    if (ups.length) h += shelf('Your files & recordings', listHTML(ups.sort(function (a, b) { return UP[b].added - UP[a].added; }).slice(0, 5), {}), { more: '#/library/uploads', moreLabel: 'See all' });
+    else h += shelf('Your music', '<div class="empty"><b>Play your own songs</b>Add MP3, M4A, WAV or other audio files from your device, or record a radio station. They stay on this device.<br><button class="btn accent" data-act="upload">' + icon('upload') + 'Add music files</button></div>');
     h += shelf('From the Internet Archive', '<div class="scroller" id="iaHome"><div class="spinner"></div></div>', { kicker: 'Free & legal to stream', more: '#/explore', moreLabel: 'Explore' });
     return h;
   },
   explore: function () {
     var h = '<h1 class="page-title">Explore</h1>';
-    h += '<div class="shelf-head"><div class="grow"><h2>Moods & moments</h2></div></div><div class="moods">' + E.MOODS.map(function (m) { return '<a class="mood" style="--c:' + m.color + '" href="#/mix/' + m.id + '">' + esc(m.name) + '</a>'; }).join('') + '</div>';
-    h += '<div class="shelf-head"><div class="grow"><h2>Genres</h2></div></div><div class="moods">' + Object.keys(E.GENRES).map(function (g, k) { return '<a class="mood" style="--c:hsl(' + (k * 45) + ' 70% 60%)" href="#/mix/' + g + '">' + esc(E.GENRES[g].name) + '</a>'; }).join('') + '</div>';
+    h += '<div class="shelf-head"><div class="grow"><h2>Radio by language & mood</h2></div></div><div class="moods">' + RADIO_CHIPS.map(function (c, k) { return '<a class="mood" style="--c:hsl(' + (k * 47 % 360) + ' 70% 58%)" href="#/radio?f=' + encodeURIComponent(c[0]) + '">' + esc(c[1]) + '</a>'; }).join('') + '</div>';
     h += '<section class="ia-box"><div class="shelf-head"><div class="grow"><div class="kicker">archive.org</div><h2>Free music from the Internet Archive</h2></div></div>' +
       '<form class="ia-search" id="iaForm"><label class="search"><svg class="ic sm"><use href="#i-search"/></svg><input id="iaQ" type="search" placeholder="Search netlabel releases and live recordings" value="' + esc(iaState.q) + '"></label><button class="btn primary" type="submit">Search</button></form>' +
       '<div class="chips">' + Object.keys(IA_COLL).map(function (k) { return '<button class="chip' + (iaState.coll === k ? ' on' : '') + '" data-iacoll="' + k + '">' + IA_COLL[k].name + '</button>'; }).join('') + '</div>' +
@@ -1761,36 +1658,6 @@ var VIEWS = {
     }
     return h;
   },
-  album: function (id) {
-    var al = CAT.albumById[id]; if (!al) return notFound();
-    var dur = al.tracks.reduce(function (a, x) { return a + CAT.byId[x].dur; }, 0);
-    var h = '<div class="hero"><div class="cover"><img src="' + esc(albumArt(al, 480)) + '" alt=""></div><div class="info"><div class="kind">Album</div><h1>' + esc(al.title) + '</h1>' +
-      '<div class="sub"><a href="#/artist/' + al.artistId + '">' + esc(al.artist) + '</a> • ' + al.year + '</div><div class="sub">' + plural(al.tracks.length, 'song') + ' • ' + fmtLong(dur) + ' • ' + esc(E.GENRES[al.genre].name) + '</div>' +
-      actionsHTML('album:' + al.id) + '</div></div>';
-    h += listHTML(al.tracks, { num: true });
-    var others = CAT.albums.filter(function (a) { return a.artistId === al.artistId && a.id !== al.id; });
-    if (others.length) h += '<div style="height:36px"></div>' + shelf('More by ' + al.artist, '<div class="scroller">' + others.map(albumCard).join('') + '</div>');
-    return h;
-  },
-  artist: function (id) {
-    var ar = CAT.artistById[id]; if (!ar) return notFound();
-    var h = '<div class="hero round"><div class="cover"><img src="' + esc(artistArt(ar, 480)) + '" alt=""></div><div class="info"><div class="kind">Artist</div><h1>' + esc(ar.name) + '</h1>' +
-      '<div class="sub">' + esc(E.GENRES[ar.genre].name) + ' • ' + plural(ar.tracks.length, 'song') + '</div><div class="desc">' + esc(ar.bio) + '</div>' +
-      '<div class="actions"><button class="btn primary" data-act="shuffleall" data-play="artist:' + ar.id + '">' + icon('shuffle') + 'Shuffle</button><button class="btn" data-act="radio-artist" data-id="' + ar.id + '">' + icon('radio') + 'Radio</button></div></div></div>';
-    var top = ar.tracks.slice().sort(function (a, b) { return (E.hash(a + 'pop') % 100) - (E.hash(b + 'pop') % 100); }).slice(0, 5);
-    h += shelf('Songs', listHTML(top, {}));
-    h += shelf('Albums', '<div class="scroller">' + ar.albums.map(function (a) { return albumCard(CAT.albumById[a]); }).join('') + '</div>');
-    var fans = CAT.artists.filter(function (a) { return a.id !== ar.id && E.MOODS.some(function (m) { return m.genres.indexOf(a.genre) >= 0 && m.genres.indexOf(ar.genre) >= 0; }); });
-    if (fans.length) h += shelf('Fans might also like', '<div class="scroller">' + fans.map(artistCard).join('') + '</div>');
-    return h;
-  },
-  mix: function (id) {
-    var m = mixDef(id); if (!m) return notFound();
-    var ids = mixTracks(id), dur = ids.reduce(function (a, x) { return a + (T(x).dur || 0); }, 0);
-    var h = '<div class="hero"><div class="cover"><img src="' + esc(mixArt(id)) + '" alt=""><div class="mix-label" style="font-size:30px"><small>Mix</small>' + esc(m.short) + '</div></div><div class="info"><div class="kind">Mix</div><h1>' + esc(m.title) + '</h1>' +
-      '<div class="sub">' + esc(m.sub) + '</div><div class="sub">' + plural(ids.length, 'song') + ' • ' + fmtLong(dur) + ' • Refreshed daily</div>' + actionsHTML('mix:' + id) + '</div></div>';
-    return h + listHTML(ids, { albumCol: true });
-  },
   playlist: function (id) {
     var liked = id === 'liked', p = liked ? { name: 'Liked songs', tracks: S.likes } : plById(id);
     if (!p) return notFound();
@@ -1810,16 +1677,17 @@ var VIEWS = {
     else h += '<section class="set-card"><h2>App version</h2><div class="upd-status"><span class="badge ok">✓</span><div><b>You’re using Dhun on the web</b><br><span class="note" style="font-size:14px">The website is always the latest version — just refresh the page.</span></div></div>' +
       '<a class="btn primary" href="' + UPDATE_BASE + 'Dhun.apk" download>' + icon('save') + 'Get the Android app</a><p class="note" style="margin:12px 0 0">The Android app plays every radio station, records any station into Music/Dhun, keeps playing with the screen off, and updates itself from inside the app.</p></section>';
     var th = S.theme || 'system';
-    h += '<section class="set-card"><h2>Playback & look</h2>' +
-      '<div class="set-row"><div class="lbl"><b>Autoplay</b><span>Keep playing similar music when the queue ends</span></div><label class="switch"><input type="checkbox" data-set="autoplay"' + (S.autoplay ? ' checked' : '') + '></label></div>' +
+    h += '<section class="set-card"><h2>Look</h2>' +
       '<div class="set-row"><div class="lbl"><b>Theme</b></div><div class="chips" style="margin:0">' + [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']].map(function (o) { return '<button class="chip' + (th === o[0] ? ' on' : '') + '" data-theme-set="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div></section>';
     h += '<section class="set-card"><h2>Your data</h2><p class="note" style="margin:0 0 12px">Likes, playlists, history and files are stored only on this device.</p>' +
       '<div class="set-row"><div class="lbl"><b>Listening history</b><span>' + plural(S.history.length, 'song') + '</span></div><button class="btn ghost" data-act="clear-history">Clear</button></div></section>';
-    h += '<section class="set-card"><h2>About Dhun</h2><p class="note" style="margin:0">Built-in songs are original music composed on your device. Radio stations come from the <a href="https://www.radio-browser.info" target="_blank" rel="noopener">Radio Browser</a> directory and free music from the <a href="https://archive.org" target="_blank" rel="noopener">Internet Archive</a>.' +
+    h += '<section class="set-card"><h2>About Dhun</h2><p class="note" style="margin:0">Radio stations come from the <a href="https://www.radio-browser.info" target="_blank" rel="noopener">Radio Browser</a> directory and free music from the <a href="https://archive.org" target="_blank" rel="noopener">Internet Archive</a>.' +
       (IS_APP ? ' Installed version: ' + esc(DhunAndroid.versionName()) + ' (build ' + myBuild() + ').' : '') + '</p></section></div>';
     return h;
   },
   radio: function () {
+    var qf = (route.q.match(/(?:^|&)f=([^&]*)/) || [])[1];
+    if (qf) { fmState.f = decodeURIComponent(qf); fmState.cc = 'IN'; fmState.q = ''; history.replaceState(null, '', '#/radio'); }
     var h = '<div class="fm-hero"><h1 class="page-title">Radio</h1><span class="src-badge live">LIVE</span></div>';
     h += '<form class="ia-search" id="fmForm"><label class="search"><svg class="ic sm"><use href="#i-search"/></svg><input id="fmQ" type="search" placeholder="Find a station, e.g. Vividh Bharati, Mirchi, BBC" value="' + esc(fmState.q) + '"></label><button class="btn primary" type="submit">Search</button></form>';
     var featNew = FEATURED.filter(function (f) { return !isLiked(f.id); });
@@ -1841,21 +1709,16 @@ var VIEWS = {
   },
   search: function (q) {
     q = (q || '').trim();
-    if (!q) return '<h1 class="page-title">Search</h1><div class="chips">' + E.MOODS.map(function (m) { return '<a class="chip" href="#/mix/' + m.id + '">' + esc(m.name) + '</a>'; }).join('') + '</div>';
+    if (!q) return '<h1 class="page-title">Search</h1><div class="chips">' + RADIO_CHIPS.map(function (c) { return '<a class="chip" href="#/radio?f=' + encodeURIComponent(c[0]) + '">' + esc(c[1]) + '</a>'; }).join('') + '</div>';
     var ql = q.toLowerCase(), words = ql.split(/\s+/);
     function score(s) { s = (s || '').toLowerCase(); var w = 0; words.forEach(function (x) { if (s.indexOf(x) >= 0) w += s.indexOf(x) === 0 ? 3 : 2; }); return w; }
-    var pool = CAT.tracks.concat(Object.keys(UP).map(function (k) { return UP[k]; }), Object.keys(S.ext).map(function (k) { return S.ext[k]; }));
-    var songs = pool.map(function (t) { return { t: t, w: score(t.title) * 2 + score(t.artist) + score(t.album) + score(t.genre ? E.GENRES[t.genre].name : '') }; })
+    var pool = Object.keys(UP).map(function (k) { return UP[k]; }).concat(Object.keys(S.ext).map(function (k) { return S.ext[k]; }).filter(function (t) { return t.src !== 'radio'; }));
+    var songs = pool.map(function (t) { return { t: t, w: score(t.title) * 2 + score(t.artist) + score(t.album) }; })
       .filter(function (o) { return o.w > 0; }).sort(function (a, b) { return b.w - a.w; }).slice(0, 12).map(function (o) { return o.t.id; });
-    var albums = CAT.albums.filter(function (a) { return score(a.title + ' ' + a.artist + ' ' + E.GENRES[a.genre].name) > 0; });
-    var artists = CAT.artists.filter(function (a) { return score(a.name + ' ' + E.GENRES[a.genre].name) > 0; });
     var pls = S.playlists.filter(function (p) { return score(p.name) > 0; });
     var h = '<h1 class="page-title">Results for “' + esc(q) + '”</h1>';
     if (songs.length) h += shelf('Songs', listHTML(songs, { albumCol: true }));
-    if (artists.length) h += shelf('Artists', '<div class="scroller">' + artists.map(artistCard).join('') + '</div>');
-    if (albums.length) h += shelf('Albums', '<div class="scroller">' + albums.map(albumCard).join('') + '</div>');
     if (pls.length) h += shelf('Your playlists', '<div class="scroller">' + pls.map(function (p) { return cardHTML({ href: '#/playlist/' + p.id, art: plArt(p.id), title: p.name, sub: plural(p.tracks.length, 'song'), play: 'playlist:' + p.id }); }).join('') + '</div>');
-    if (!songs.length && !albums.length && !artists.length) h += '<p class="note" style="margin:-6px 0 24px">Nothing in the built-in library matches — see the Internet Archive results below.</p>';
     h += shelf('Radio stations', '<div id="fmSearchRes"><div class="spinner"></div></div>', { kicker: 'Live' });
     h += shelf('On the Internet Archive', '<div class="grid-cards" id="iaSearchRes"><div class="spinner"></div></div>', { kicker: 'Free music' });
     return h;
@@ -1881,7 +1744,8 @@ var AFTER = {
     if (fe) rbStations({ countrycode: fmState.cc }).then(function (list) {
       if (!document.body.contains(fe)) return;
       var favIds = {}; S.fmFav.forEach(function (x) { favIds[x.id] = 1; });
-      var all = withFeatured(S.fmFav.concat(list.filter(function (x) { return !favIds[x.id]; })), function (f) { return !favIds[f.id]; }).slice(0, 16);
+      var feat = FEATURED.filter(function (f) { return !favIds[f.id] && f.known && f.known.length; });
+      var all = S.fmFav.concat(feat, list.filter(function (x) { return !favIds[x.id] && !isFeaturedDup(x) && feat.indexOf(x) < 0; })).slice(0, 16);
       fe.innerHTML = all.length ? stationCards(all, true) : '';
       if (!all.length) fe.closest('.shelf').style.display = 'none';
     }).catch(function () { if (!document.body.contains(fe)) return; var favIds = {}; S.fmFav.forEach(function (x) { favIds[x.id] = 1; }); fe.innerHTML = stationCards(withFeatured(S.fmFav, function (f) { return !favIds[f.id]; }), true); });
@@ -1966,8 +1830,7 @@ document.addEventListener('click', function (e) {
     case 'mute': au.muted = !au.muted; updateVolIcon(); return;
     case 'like-cur': if (P.queue[P.i]) toggleLike(P.queue[P.i]); return;
     case 'menu-cur': if (P.queue[P.i]) trackMenu(el, P.queue[P.i], ''); return;
-    case 'radio-cur': if (isLive()) { if (!npOpen) openNP(); document.querySelector('.tabs [data-tab="related"]').click(); return; } if (P.queue[P.i]) startRadio(P.queue[P.i]); return;
-    case 'radio-artist': { var ar = CAT.artistById[id]; startRadio(ar.tracks[Math.floor(Math.random() * ar.tracks.length)]); return; }
+    case 'radio-cur': if (isLive()) { if (!npOpen) openNP(); document.querySelector('.tabs [data-tab="related"]').click(); return; } return;
     case 'np-open': if (isPhone() || !npOpen) openNP(); else closeNP(); return;
     case 'np-toggle': npOpen ? closeNP() : openNP(); return;
     case 'np-close': closeNP(); return;
@@ -2083,6 +1946,13 @@ document.addEventListener('error', function (e) {
 }, true);
 
 /* ================= start ================= */
+// the built-in songs were removed: drop their ids from likes, history, playlists and the saved queue
+(function () {
+  var gone = function (x) { return /^g:/.test(x); };
+  S.likes = S.likes.filter(function (x) { return !gone(x); }); S.history = S.history.filter(function (x) { return !gone(x); });
+  S.playlists.forEach(function (p) { p.tracks = p.tracks.filter(function (x) { return !gone(x); }); });
+  if (S.resume && S.resume.queue) { var q = S.resume.queue.filter(function (x) { return !gone(x); }); if (q.length !== S.resume.queue.length) S.resume = q.length ? { queue: q, i: 0, t: 0 } : null; }
+})();
 // prune stored external tracks nothing references any more
 (function () {
   var keep = {}; S.likes.concat(S.history, (S.resume && S.resume.queue) || []).forEach(function (x) { keep[x] = 1; });
@@ -2095,7 +1965,6 @@ loadUploads().then(function () {
   render(); renderSide();
   if (S.resume && S.resume.queue && S.resume.queue.length) {
     resume(false);
-    setTimeout(function () { var t = T(P.queue[P.i]); if (t && t.src === 'gen' && !P.loadedId) E.get(t).catch(function () {}); }, 1500);
   }
   requestAnimationFrame(loop);
   if (IS_APP && S.autoUpdate !== false && Date.now() - (S.updChecked || 0) > 6 * 3600 * 1000) setTimeout(function () { checkUpdates(false); }, 4000);
