@@ -640,7 +640,12 @@ function toast(msg) {
 const P = () => S.progress[S.lang];
 const course = () => C[S.lang];
 const unitDone = (u) => P().done[u.id] || 0;
-function unitUnlocked(i) { return i === 0 || unitDone(course().units[i - 1]) >= lessonCount(course().units[i - 1]); }
+function unitUnlocked(i) {
+  const us = course().units;
+  // open if the unit before it is finished, or if this unit or any later one has been started
+  // (so units added to the course later never lock units a learner has already reached)
+  return i === 0 || unitDone(us[i - 1]) >= lessonCount(us[i - 1]) || us.slice(i).some(u => unitDone(u) > 0);
+}
 function totalLessons(lang) { return C[lang].units.reduce((a, u) => a + lessonCount(u), 0); }
 function doneLessons(lang) { return C[lang].units.reduce((a, u) => a + Math.min(lessonCount(u), S.progress[lang].done[u.id] || 0), 0); }
 function addXp(n) {
