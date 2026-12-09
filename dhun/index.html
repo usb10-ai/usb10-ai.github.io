@@ -656,7 +656,7 @@ function stationFrom(s) {
   if (!url || !s.stationuuid) return null;
   var upgraded = false;
   if (!ALLOW_HTTP && !/^https:/i.test(url)) { url = url.replace(/^http:/i, 'https:'); upgraded = true; }
-  if ((s.hls == 1 || /\.m3u8(\?|$)/i.test(url)) && !CAN_HLS) return null;
+  if ((s.hls == 1 || /\.m3u8(\?|$)/i.test(url)) && !CAN_HLS && !window.MediaSource) return null;
   var loc = [s.state, s.country].filter(function (x) { return x && x.trim(); }).join(', ');
   var name = (s.name || '').replace(/\s+/g, ' ').trim(); if (!name) return null;
   return { id: 'fm:' + s.stationuuid, uuid: s.stationuuid, src: 'radio', title: name, artist: loc, album: 'Live radio', url: url,
@@ -763,25 +763,42 @@ function isBlocked(u) { return (S.badStreams || []).indexOf(streamKey(u)) >= 0; 
 FEATURED.push(
   lookupStation('radio-mirchi-telugu', 'Radio Mirchi 98.3 (Telugu)', 'Hyderabad, Telangana, India', 'telugu', 'telugu,tollywood,music', /mirchi/i, ['mirchi', 'radio mirchi'], TELUGU_PREF, 'https://www.radiomirchi.com/', true),
   lookupStation('radio-city-telugu', 'Radio City 91.1 (Telugu)', 'Hyderabad / Vijayawada, India', 'telugu', 'telugu,tollywood,music', /radio\s*city/i, ['radio city'], TELUGU_PREF, 'https://www.radiocity.in/', true),
-  lookupStation('vividh-bharati-telugu', 'Vividh Bharati Telugu', 'Hyderabad, Telangana, India', 'telugu', 'telugu,film songs,classic', /vividh|vb\s*telugu/i, ['vividh bharati', 'vb telugu'], TELUGU_PREF),
-  lookupStation('fm-rainbow-hyderabad', 'FM Rainbow Hyderabad 101.9', 'Hyderabad, Telangana, India', 'telugu', 'telugu,music,akashvani', /rainbow/i, ['rainbow'], /hyderabad/i),
-  lookupStation('air-hyderabad', 'AIR Hyderabad (Akashvani)', 'Hyderabad, Telangana, India', 'telugu', 'telugu,news,talk,akashvani', /hyderabad/i, ['air hyderabad', 'akashvani hyderabad', 'hyderabad a'], /air|akashvani|all india/i),
-  lookupStation('air-vijayawada', 'AIR Vijayawada (Akashvani)', 'Vijayawada, Andhra Pradesh, India', 'telugu', 'telugu,news,talk,akashvani', /vijayawada/i, ['vijayawada'], /air|akashvani|all india|rainbow/i),
   lookupStation('tori-radio', 'TORi Live Radio', 'Hyderabad, Telangana, India', 'telugu', 'telugu,music,talk', /\btori\b/i, ['tori'], TELUGU_PREF)
 );
 var DEVOTIONAL_RE = /devot|bhakt|bhaj|jagann|spiritual|relig|kirtan|mantra|temple|god/i;
+// From teluguradios.org (checked December 2026): [id, name, place, tags, language, stream]
+var TR_STATIONS = [["telugu-junction","Telugu Junction","Online","telugu,music,hits","telugu","https://stream.zeno.fm/ige35g4gzhhtv"],["air-hyderabad-a","AIR Hyderabad A (Akashvani)","Hyderabad, Telangana, India","akashvani,news,talk,telugu","telugu","https://air.pc.cdn.bitgravity.com/air/live/pbaudio032/playlist.m3u8"],["fm-rainbow-hyderabad","FM Rainbow Hyderabad 101.9","Hyderabad, Telangana, India","akashvani,music,telugu","telugu","https://air.pc.cdn.bitgravity.com/air/live/pbaudio031/playlist.m3u8"],["vb-telugu-hyderabad","Vividh Bharati Telugu (Hyderabad)","Hyderabad, Telangana, India","akashvani,film songs,telugu","telugu","https://air.pc.cdn.bitgravity.com/air/live/pbaudio034/playlist.m3u8"],["fm-rainbow-vijayawada-102-2","FM Rainbow Vijayawada 102.2","Vijayawada, Andhra Pradesh, India","akashvani,music,telugu","telugu","https://air.pc.cdn.bitgravity.com/air/live/pbaudio174/playlist.m3u8"],["vbs-vijayawada","Vividh Bharati Vijayawada","Vijayawada, Andhra Pradesh, India","akashvani,film songs,telugu","telugu","https://air.pc.cdn.bitgravity.com/air/live/pbaudio176/playlist.m3u8"],["air-visakhapatnam","AIR Visakhapatnam","Visakhapatnam, Andhra Pradesh, India","akashvani,news,telugu","telugu","https://air.pc.cdn.bitgravity.com/air/live/pbaudio080/playlist.m3u8"],["air-tirupati","AIR Tirupati","Tirupati, Andhra Pradesh, India","akashvani,devotional,telugu","telugu","https://air.pc.cdn.bitgravity.com/air/live/pbaudio144/playlist.m3u8"],["air-anantapur","AIR Anantapur","Anantapur, Andhra Pradesh, India","akashvani,telugu","telugu","https://air.pc.cdn.bitgravity.com/air/live/pbaudio054/playlist.m3u8"],["air-cuddapah","AIR Kadapa (Cuddapah)","Kadapa, Andhra Pradesh, India","akashvani,telugu","telugu","https://air.pc.cdn.bitgravity.com/air/live/pbaudio018/playlist.m3u8"],["air-kurnool","AIR Kurnool","Kurnool, Andhra Pradesh, India","akashvani,telugu","telugu","https://air.pc.cdn.bitgravity.com/air/live/pbaudio052/playlist.m3u8"],["air-markapur","AIR Markapur","Markapur, Andhra Pradesh, India","akashvani,telugu","telugu","https://air.pc.cdn.bitgravity.com/air/live/pbaudio039/playlist.m3u8"],["akashvani-warangal","Akashvani Warangal","Warangal, Telangana, India","akashvani,telugu","telugu","https://air.pc.cdn.bitgravity.com/air/live/pbaudio154/playlist.m3u8"],["akashvani-nizamabad","Akashvani Nizamabad","Nizamabad, Telangana, India","akashvani,telugu","telugu","https://air.pc.cdn.bitgravity.com/air/live/pbaudio222/playlist.m3u8"],["akashvani-kothagudem","Akashvani Kothagudem","Kothagudem, Telangana, India","akashvani,telugu","telugu","https://air.pc.cdn.bitgravity.com/air/live/pbaudio116/playlist.m3u8"],["akashvani-adilabad","Akashvani Adilabad","Adilabad, Telangana, India","akashvani,telugu","telugu","https://air.pc.cdn.bitgravity.com/air/live/pbaudio218/playlist.m3u8"],["ap-9-fm","AP 9 FM","Andhra Pradesh, India","telugu,music","telugu","https://stream.ap9fm.in/radio/8000/radio.mp3"],["radio-mirchi-telugu","Radio Mirchi Bay Area (Telugu)","San Francisco Bay Area, USA","telugu,tollywood","telugu","https://17653.live.streamtheworld.com/MTL_TEL_ESTAAC/HLS/playlist.m3u8"],["radio-mirchi-hyderabad","Radio Mirchi 98.3 FM (Mirchi USA Hindi stream)","Listed as Hyderabad · stream is Radio Mirchi USA, Hindi","hindi,bollywood,mirchi","telugu,hindi","https://18093.live.streamtheworld.com/NJS_HIN_ESTAAC/HLS/playlist.m3u8"],["mirchi-love","Mirchi Love (Bollywood)","Online","bollywood,hindi,love","hindi","https://drive.uber.radio/uber-app/bollywoodlove/icecast.audio"],["london-telugu-radio","London Telugu Radio","London, UK","telugu,music","telugu","https://c8.radioboss.fm/stream/33"],["telugu-one-radio","Telugu One Radio","Online","telugu,music,talk","telugu","https://stream.zeno.fm/7kbt507d3qzuv"],["telugu-radio","Telugu Radio","Online","telugu,music","telugu","https://stream.zeno.fm/phztcgv6zoxtv"],["telugu-top-40","Telugu Top 40","Online","telugu,hits","telugu","https://stream.zeno.fm/rfrzu1lxw8atv"],["telugu-melodies","Telugu Melodies","Online","telugu,melody","telugu","https://azuracast.vibesounds.in:8020/radio.mp3?1611497327"],["telugu-melody-radio","Telugu Melody Radio","Online","telugu,melody","telugu","https://a1.asurahosting.com:9580/radio.mp3"],["telugu-nri-radio","Telugu NRI Radio","Online","telugu,music","telugu","https://stream.zeno.fm/8s82yyenzxquv"],["90s-super-hits","90s Super Hits (Telugu Big FM)","Online","telugu,90s,hits","telugu","https://stream.zeno.fm/zuu89d1pgzzuv"],["ghantasala-hits","Ghantasala Hits","Online","telugu,classic,old songs","telugu","http://cast6.my-control-panel.com:7426/live"],["spb-radio","SPB Radio (S. P. Balasubrahmanyam)","Online","telugu,classic","telugu","http://cast6.my-control-panel.com:9295/live"],["m-m-keeravani-radio","M. M. Keeravani Radio","Online","telugu,film music","telugu","http://cast6.my-control-panel.com:8564/stream"],["ilayaraja-hits","Ilaiyaraaja Hits","Online","telugu,film music","telugu","https://stream.zeno.fm/5bc5hwbsqg8uv"],["ar-rahman","A. R. Rahman Radio","Online","telugu,film music","telugu","https://stream.zeno.fm/z78dpahfewzuv"],["devi-sri-prasad","Devi Sri Prasad Hits","Online","telugu,film music","telugu","https://stream.zeno.fm/xb1sm55skm0uv"],["mani-sharma","Mani Sharma Hits","Online","telugu,film music","telugu","https://stream.zeno.fm/ypgf9wtshm8uv"],["thaman-hits","Thaman Hits","Online","telugu,film music","telugu","https://stream.zeno.fm/de06kewa5p8uv"],["madhu-priya-hits","Madhu Priya Hits","Online","telugu,folk","telugu","http://cast6.my-control-panel.com:8245/live"],["mangli-folk-songs","Mangli Folk Songs","Online","telugu,folk","telugu","http://cast6.my-control-panel.com:7134/live"],["telugu-comedy","Telugu Comedy","Online","telugu,comedy","telugu","http://cast6.my-control-panel.com:9287/live"],["melody-masti","Melody Masti","Online","telugu,melody","telugu","https://stream.zeno.fm/tu66eh1xpnhvv"],["indra-music-masti","Indra Music Masti","Online","telugu,music","telugu","https://stream.zeno.fm/bv9ccpufh5zuv"],["godavari-radio","Godavari Radio","Andhra Pradesh, India","telugu,music","telugu","https://stream.zeno.fm/xlgwsdncsdptv"],["virijallu-radio","Virijallu Radio","Online","telugu,music","telugu","https://playerservices.streamtheworld.com/api/livestream-redirect/SAM02AAC10_SC"],["swara-radio","Swara Radio","Online","telugu,music","telugu","https://s3.radio.co/s162c52c51/listen"],["radio-kokila","Radio Kokila","Online","telugu,music","telugu","https://radio.sodhini.com:8000/radio.mp3"],["radio-ala-90-8-f-m","Radio Ala 90.8 FM","Andhra Pradesh, India","telugu,community","telugu","https://mahi.radioca.st/stream"],["radio-ranjan-cards-90-4-fm","Radio Ranjan 90.4 FM","Online","telugu,community","telugu","https://stream.zeno.fm/rfqqoi2w5u0tv"],["radio-khushi-92-2","Radio Khushi 92.2","Online","music","telugu","https://centova.aarenworld.com/proxy/922radiokhushi/stream"],["nagaprabhas-fm-radio","Nagaprabhas FM","Online","telugu,music","telugu","https://stream.zeno.fm/g0ebv9w1znhvv"],["fidaa-fm","Fidaa FM","Online","telugu,music","telugu","https://stream.zeno.fm/kvd13ixo31vvv"],["sweety-fm","Sweety FM","Online","telugu,music","telugu","https://stream.zeno.fm/3fb1379tn7zuv"],["i-love-fm","i Love FM","Online","telugu,love","telugu","https://stream.zeno.fm/43cs967p6rhvv"],["flame-99-9-fm","Flame 99.9 FM","Online","telugu,music","telugu","https://stream.zeno.fm/9z2ra2brkxhvv"],["kgf-world-radio","KGF World Radio","Online","telugu,music","telugu","https://stream.zeno.fm/wk7hppypta0uv"],["eagle-radio-station","Eagle Radio","Online","telugu,music","telugu","https://stream.zeno.fm/96tct80ezk8uv"],["gold-babu","Gold Babu","Online","telugu,music","telugu","https://stream.zeno.fm/6bb3sf5fva0uv"],["golden-hits-hadassah","Golden Hits – Hadassah","Online","telugu,devotional,christian","telugu","https://stream.zeno.fm/w6yuqq776p8uv"],["amr-radio","AMR Radio","Online","telugu,music","telugu","https://stream.zeno.fm/ved8mtvwhd0uv"],["anbu-fm","Anbu FM","Online","telugu,music","telugu","https://stream.zeno.fm/hynsx46sgy8uv"],["geet-radio","Geet Radio","Online","music","telugu","https://server.geetradio.com:8010/stream/1/"],["rb-radio","RB Radio","Online","telugu,music","telugu","https://stream.ors.balajibpa.com/live"],["sakath-radio","Sakath Radio","Online","telugu,music","telugu","https://stream.zeno.fm/3e6k4ryerd0uv"],["internradio","Intern Radio","Online","telugu,music","telugu","https://stream.zeno.fm/wijwedhm3aluv"],["yasshop","Yasshop Radio","Online","telugu,music","telugu","https://stream.zeno.fm/sbfxdfgiomtuv"],["voice-of-young-minds","Voice of Young Minds","Online","telugu,talk","telugu","https://stream.zeno.fm/edxukrbfsc9uv"],["jsp-news","JSP News","Online","telugu,news,talk","telugu","https://stream.zeno.fm/fcw2we6qyd0uv"]];
+
+var TR_PICKS = { 'telugu-junction': 1, 'air-hyderabad-a': 1, 'fm-rainbow-hyderabad': 1, 'vb-telugu-hyderabad': 1 };
+TR_STATIONS.forEach(function (r) {
+  var http = /^http:/i.test(r[5]), web = !ALLOW_HTTP && http;
+  FEATURED.push({ id: 'fm:tr-' + r[0], src: 'radio', featured: true, pick: !!TR_PICKS[r[0]], title: r[1], artist: r[2], album: 'Live radio', url: '', art: '',
+    tags: r[3], cc: 'IN', lang: r[4], codec: /m3u8/.test(r[5]) ? 'HLS' : '', bitrate: 0, home: 'https://www.teluguradios.org/play/' + r[0], dur: 0,
+    find: new RegExp('^' + r[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i'), search: [],
+    known: [web ? r[5].replace(/^http:/i, 'https:') : r[5]], upgraded: web, fallback: [] });
+});
+FEATURED.forEach(function (f) { if (/radio-choklate$|sidharth-fm$|radio-bhakti$/.test(f.id)) f.pick = true; });
+// stations with a known stream first, directory look-ups after (stable order otherwise)
+FEATURED = FEATURED.filter(function (f) { return f.known && f.known.length; }).concat(FEATURED.filter(function (f) { return !(f.known && f.known.length); }));
 FEATURED.forEach(function (f) { FM[f.id] = f; });
+// favourites saved under ids that were replaced by direct streams
+var FM_RENAMED = { 'fm:featured-vividh-bharati-telugu': 'fm:tr-vb-telugu-hyderabad', 'fm:featured-fm-rainbow-hyderabad': 'fm:tr-fm-rainbow-hyderabad',
+  'fm:featured-air-hyderabad': 'fm:tr-air-hyderabad-a', 'fm:featured-air-vijayawada': 'fm:tr-vbs-vijayawada' };
+['fmFav', 'fmRecent'].forEach(function (k) { S[k] = S[k].map(function (x) { return x && FM_RENAMED[x.id] ? { id: FM_RENAMED[x.id] } : x; }); });
+if (!S.fmJunction) { S.fmJunction = 1; if (!S.fmFav.some(function (x) { return x.id === 'fm:tr-telugu-junction'; })) S.fmFav.splice(1, 0, { id: 'fm:tr-telugu-junction' }); }
+if (!S.fmMirchiTR) { S.fmMirchiTR = 1; if (!S.fmFav.some(function (x) { return x.id === 'fm:tr-radio-mirchi-hyderabad'; })) S.fmFav.splice(2, 0, { id: 'fm:tr-radio-mirchi-hyderabad' }); }
 ['fmFav', 'fmRecent'].forEach(function (k) {
   S[k] = S[k].map(function (x) { return x && FM[x.id] && FM[x.id].featured ? FM[x.id] : x; }).filter(function (x) { return x && x.title; });
 });
 function isFeaturedDup(st) { return FEATURED.some(function (f) { return f !== st && f.find.test(st.title); }); }
+function isFeaturedStream(st) { var k = streamKey(st.url); return FEATURED.some(function (f) { return f !== st && (f.known || []).some(function (u) { return streamKey(u) === k; }); }); }
 function withFeatured(list, test) {
   var feat = FEATURED.filter(test || function () { return true; });
-  return feat.concat(list.filter(function (x) { return !isFeaturedDup(x) && feat.indexOf(x) < 0; }));
+  return feat.concat(list.filter(function (x) { return !isFeaturedDup(x) && !isFeaturedStream(x) && feat.indexOf(x) < 0; }));
 }
 // The listener says this stream isn't the station it claims to be: remember that on this device and try the next one.
 function wrongStream(t) {
-  var k = streamKey(au.currentSrc || au.getAttribute('src'));
+  var k = streamKey(P.curUrl || au.currentSrc || au.getAttribute('src'));
   S.badStreams = (S.badStreams || []).concat(k ? [k] : []); save();
   try { au.pause(); } catch (e) {}
   toast('Blocked that stream for “' + t.title + '” — looking for another');
@@ -922,7 +939,7 @@ function recName(t) {
 function extFor(type) { type = (type || '').toLowerCase(); return /aac|mp4|m4a/.test(type) ? '.aac' : /ogg|opus/.test(type) ? '.ogg' : /flac/.test(type) ? '.flac' : '.mp3'; }
 function recStart() {
   var t = T(P.queue[P.i]); if (!t || t.src !== 'radio') return;
-  var surl = t.featured || !t.url ? (P.loadedId === t.id ? au.currentSrc || au.src : '') : t.url;
+  var surl = t.featured || !t.url ? (P.loadedId === t.id ? P.curUrl || au.currentSrc || au.src : '') : t.url;
   if (!surl) return toast('Start playing the station first, then record');
   if (/\.m3u8(\?|$)/i.test(surl)) return toast('This station uses a format Dhun can’t record');
   var name = recName(t);
@@ -1094,9 +1111,10 @@ function loadAt(i, autoplay, seek) {
   else got = Promise.resolve(t.url);
   got.then(function (url) {
     if (tok !== P.token) return;
-    P.loadedId = id; au.src = url;
+    P.loadedId = id;
+    attachSrc(url).then(function () { if (tok === P.token && autoplay) playAudio(); });
     $('#barSub').textContent = subOf(t); $('#npmSub').textContent = subOf(t);
-    if (autoplay) playAudio();
+    /* playback starts once the source is attached */
     addHistory(id);
   }).catch(function (e) {
     if (tok !== P.token) return;
@@ -1112,7 +1130,7 @@ function toggle() {
   if (P.i < 0) { if (S.resume && S.resume.queue && S.resume.queue.length) return resume(true); go('#/radio'); toast('Pick a station or a song to play'); return; }
   if (!P.loadedId) return loadAt(P.i, true, P.pendingSeek);
   // a live stream resumes at "now", not where it was paused
-  if (au.paused && isLive()) { var lt = T(P.queue[P.i]); if (lt.featured) return loadAt(P.i, true); au.src = lt.url; setLoading(true); playAudio(); return; }
+  if (au.paused && isLive()) { var lt = T(P.queue[P.i]); if (lt.featured) return loadAt(P.i, true); setLoading(true); attachSrc(lt.url).then(playAudio); return; }
   if (au.paused) playAudio(); else au.pause();
 }
 function next(auto) {
@@ -1174,6 +1192,31 @@ function resume(play) {
   else { P.pendingSeek = R.t || 0; updateNow(); }
 }
 
+/* HLS (.m3u8) streams, e.g. Akashvani: hls.js where the browser can't play them itself */
+var hlsObj = null, hlsLib = null;
+function loadHlsLib() {
+  if (hlsLib) return hlsLib;
+  hlsLib = new Promise(function (res, rej) {
+    var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
+    sc.onload = function () { res(window.Hls); }; sc.onerror = function () { hlsLib = null; rej(new Error('player library unavailable')); };
+    document.head.appendChild(sc);
+  });
+  return hlsLib;
+}
+function attachSrc(url) {
+  P.curUrl = url;
+  if (hlsObj) { try { hlsObj.destroy(); } catch (e) {} hlsObj = null; }
+  var isHls = /\.m3u8(\?|$)/i.test(url);
+  if (!isHls || (CAN_HLS && !window.MediaSource)) { au.src = url; return Promise.resolve(); }
+  return loadHlsLib().then(function (Hls) {
+    if (P.curUrl !== url) return;
+    if (!Hls || !Hls.isSupported()) { au.src = url; return; }
+    hlsObj = new Hls({ lowLatencyMode: false, maxBufferLength: 30 });
+    hlsObj.on(Hls.Events.ERROR, function (ev, d) { if (d && d.fatal && P.curUrl === url) streamFailed(); });
+    hlsObj.loadSource(url); hlsObj.attachMedia(au);
+  }, function () { au.src = url; });
+}
+
 /* audio events */
 au.volume = S.vol;
 au.addEventListener('playing', function () { setLoading(false); updatePlayIcons(); });
@@ -1195,17 +1238,18 @@ au.addEventListener('ended', function () {
   if (S.repeat === 'one') { au.currentTime = 0; playAudio(); return; }
   next(true);
 });
-au.addEventListener('error', function () {
-  if (!au.getAttribute('src') || !P.loadedId) return;
+au.addEventListener('error', function () { if (!hlsObj) streamFailed(); });
+function streamFailed() {
+  if (!P.loadedId || (!au.getAttribute('src') && !hlsObj)) return;
   var ft = T(P.queue[P.i]);
-  if (ft && ft.featured && P.alts && P.alts.length) { au.src = P.alts.shift(); playAudio(); return; }  // try the next stream address
+  if (ft && ft.featured && P.alts && P.alts.length) { attachSrc(P.alts.shift()).then(playAudio); return; }  // try the next stream address
   setLoading(false);
   var t = T(P.queue[P.i]);
   if (t && t.src === 'radio' && t.upgraded) toast('“' + t.title + '” only streams over http, which browsers block here — it plays in the Dhun Android app' + (P.i < P.queue.length - 1 ? '. Trying the next station' : ''));
   else if (t && t.src === 'radio') toast('“' + t.title + '” isn’t responding right now' + (P.i < P.queue.length - 1 ? ' — trying the next station' : ''));
   else toast('Couldn’t play “' + (t ? t.title : 'this song') + '”' + (t && t.src === 'ia' ? ' — check your connection' : ''));
   if (t && (t.src === 'ia' || t.src === 'radio') && P.i < P.queue.length - 1) setTimeout(function () { next(true); }, t.src === 'radio' ? 3200 : 1800);
-});
+}
 au.addEventListener('timeupdate', function () { if (Math.floor(au.currentTime) % 5 === 0) saveResume(); updatePosState(); });
 
 /* ================= now playing UI ================= */
@@ -1708,8 +1752,8 @@ var VIEWS = {
     if (qf) { fmState.f = decodeURIComponent(qf); fmState.cc = 'IN'; fmState.q = ''; history.replaceState(null, '', '#/radio'); }
     var h = '<div class="fm-hero"><h1 class="page-title">Radio</h1><span class="src-badge live">LIVE</span></div>';
     h += '<form class="ia-search" id="fmForm"><label class="search"><svg class="ic sm"><use href="#i-search"/></svg><input id="fmQ" type="search" placeholder="Find a station, e.g. Vividh Bharati, Mirchi, BBC" value="' + esc(fmState.q) + '"></label><button class="btn primary" type="submit">Search</button></form>';
-    var featNew = FEATURED.filter(function (f) { return !isLiked(f.id); });
-    if (featNew.length) h += shelf('Featured stations', stationCards(featNew, true), { kicker: 'Odia & Telugu · music & devotional' });
+    var featNew = FEATURED.filter(function (f) { return f.pick && !isLiked(f.id); });
+    if (featNew.length) h += shelf('Featured stations', stationCards(featNew, true), { kicker: 'Odia & Telugu', more: '#/radio?f=' + encodeURIComponent('lang:Telugu'), moreLabel: 'All Telugu' });
     if (S.fmFav.length) h += shelf('Your stations', stationCards(S.fmFav, true));
     if (S.fmRecent.length) h += shelf('Recently played', stationCards(S.fmRecent, true));
     if (fmState.q) {
