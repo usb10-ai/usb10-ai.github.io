@@ -20,10 +20,8 @@ class MagicTest {
         assertTrue(Magic.isMagicHabit("read 🪄📚"))
     }
 
-    @Test fun sharedPageBelongsToBothPractices() {
-        val health = Magic.AREAS[0].practices[0]   // Magical Health p58
-        assertEquals(58..66, Magic.pagesOf(health)) // Magic Money starts on 66
-        val money = Magic.AREAS[1].practices[0]
-        assertTrue(66 in Magic.pagesOf(health) && 66 in Magic.pagesOf(money))
+    @Test fun practiceEndsAtLastConsecutivePage() {
+        assertEquals(76, Magic.contiguousEnd(74, setOf(74, 75, 76, 99)))
+        assertEquals(74, Magic.contiguousEnd(74, setOf(74, 99)))
     }
 }

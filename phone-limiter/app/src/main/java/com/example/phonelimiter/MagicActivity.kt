@@ -77,9 +77,9 @@ class MagicActivity : Activity() {
                 setOnClickListener { viewing = null; build() }
             })
             val photos = Magic.photos(c, shown)
-            val range = Magic.pagesOf(shown)
-            addView(Ui.text(c, "Pages ${range.first}–${range.last}. A page shared with the next practice shows in both.", 13f, Ui.MUTED).apply { setPadding(0, Ui.dp(c, 2), 0, Ui.dp(c, 4)) })
-            if (photos.isEmpty()) addView(Ui.text(c, "Take a photo of each page (${range.first} to ${range.last}) to read it here. Photos stay only on your phone.", 14f, Ui.MUTED))
+            val range = Magic.pagesOf(c, shown)
+            if (photos.isNotEmpty()) addView(Ui.text(c, (if (range.first == range.last) "Page ${range.first}" else "Pages ${range.first}–${range.last}") + ". If the practice continues, add the next page.", 13f, Ui.MUTED).apply { setPadding(0, Ui.dp(c, 2), 0, Ui.dp(c, 4)) })
+            if (photos.isEmpty()) addView(Ui.text(c, "Starts on page ${range.first}. Add a photo of each page of this practice to read it here. Photos stay only on your phone.", 14f, Ui.MUTED))
             for (ph in photos) {
                 addView(Ui.text(c, "Page ${ph.page}  ✎", 15f, gold, true).apply {
                     setPadding(0, Ui.dp(c, 12), 0, Ui.dp(c, 4))
@@ -178,7 +178,7 @@ class MagicActivity : Activity() {
     }.getOrNull()
 
     private fun takePhoto(p: Magic.Practice) {
-        val f = Magic.newPhotoFile(this, Magic.nextMissingPage(this, p))
+        val f = Magic.newPhotoFile(this, p, Magic.nextMissingPage(this, p))
         pendingPhoto = f; pickFor = p
         val uri = FileProvider.getUriForFile(this, "$packageName.files", f)
         val i = Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, uri)
@@ -204,7 +204,7 @@ class MagicActivity : Activity() {
         AlertDialog.Builder(this).setTitle("Which page is this photo?")
             .setMessage("If the photo shows two pages, use the page this practice continues on.")
             .setView(input)
-            .setPositiveButton("Save") { _, _ -> input.text.toString().toIntOrNull()?.let { Magic.setPage(this, ph, it); build() } }
+            .setPositiveButton("Save") { _, _ -> input.text.toString().toIntOrNull()?.let { Magic.setPage(this, viewing ?: Magic.today(this)?.second, ph, it); build() } }
             .setNegativeButton("Cancel", null).show()
     }
 
@@ -232,7 +232,7 @@ class MagicActivity : Activity() {
             uris.forEachIndexed { n, u ->
                 runCatching {
                     contentResolver.openInputStream(u)?.use { inp ->
-                        Magic.newPhotoFile(this, page, n).outputStream().use { inp.copyTo(it) }
+                        Magic.newPhotoFile(this, p, page, n).outputStream().use { inp.copyTo(it) }
                     }
                     page++
                 }

@@ -61,14 +61,23 @@ object Magic {
     }
 
     // ---- page photos, kept only on the phone ----
-    // One shared pool: magic/pages/<page>_<time>.jpg. A practice shows every photo whose page falls
-    // between its first page and the first page of the next practice in the book (inclusive), so a
-    // page where one practice ends and the next begins appears in both.
-    private val starts by lazy { AREAS.flatMap { it.practices }.map { it.page }.distinct().sorted() }
+    // One shared pool: magic/pages/<page>_<time>.jpg. A practice shows the pages from its first page
+    // up to the last page you added for it, so pages you add once appear wherever that practice
+    // (or a page it shares with another practice) comes up.
+    private fun ends(c: Context) = c.getSharedPreferences("magic_pages", Context.MODE_PRIVATE)
 
-    /** Last page of a practice = first page of the next practice in the book. */
-    fun endPage(p: Practice): Int = starts.firstOrNull { it > p.page } ?: (p.page + 6)
-    fun pagesOf(p: Practice) = p.page..endPage(p)
+    /** Last page added for this practice (its first page until you add more). */
+    fun endPage(c: Context, p: Practice): Int {
+        val saved = ends(c).getInt("end${p.page}", -1)
+        if (saved >= p.page) return saved
+        return contiguousEnd(p.page, allPhotos(c).map { it.page }.toSet())
+    }
+    fun pagesOf(c: Context, p: Practice) = p.page..endPage(c, p)
+    private fun extend(c: Context, p: Practice, page: Int) {
+        if (page >= p.page && page > endPage(c, p)) ends(c).edit().putInt("end${p.page}", page).apply()
+    }
+    /** Older photos have no saved end: use the run of consecutive pages from the first page. */
+    fun contiguousEnd(start: Int, pages: Set<Int>): Int { var e = start; while (e + 1 in pages) e++; return e }
 
     data class Photo(val file: java.io.File, val page: Int)
 
@@ -82,16 +91,21 @@ object Magic {
             ?.mapNotNull { f -> pageOf(f)?.let { Photo(f, it) } }
             ?.sortedWith(compareBy({ it.page }, { it.file.name })) ?: emptyList()
     }
-    fun photos(c: Context, p: Practice): List<Photo> = allPhotos(c).filter { it.page in pagesOf(p) }
+    fun photos(c: Context, p: Practice): List<Photo> { val r = pagesOf(c, p); return allPhotos(c).filter { it.page in r } }
 
-    /** Next page of this practice that has no photo yet (to number new photos automatically). */
+    /** Page number for the next photo: the first page, or the page after the last one added. */
     fun nextMissingPage(c: Context, p: Practice): Int {
-        val have = photos(c, p).map { it.page }.toSet()
-        return pagesOf(p).firstOrNull { it !in have } ?: p.page
+        val have = allPhotos(c).map { it.page }.toSet()
+        return if (p.page !in have) p.page else endPage(c, p) + 1
     }
-    fun newPhotoFile(c: Context, page: Int, n: Int = 0) = File(poolDir(c), "${page}_${System.currentTimeMillis()}_$n.jpg")
-    fun setPage(c: Context, ph: Photo, page: Int): Boolean =
-        ph.file.renameTo(File(poolDir(c), "${page}_" + ph.file.name.substringAfter('_')))
+    fun newPhotoFile(c: Context, p: Practice, page: Int, n: Int = 0): File {
+        extend(c, p, page)
+        return File(poolDir(c), "${page}_${System.currentTimeMillis()}_$n.jpg")
+    }
+    fun setPage(c: Context, p: Practice?, ph: Photo, page: Int): Boolean {
+        if (p != null) extend(c, p, page)
+        return ph.file.renameTo(File(poolDir(c), "${page}_" + ph.file.name.substringAfter('_')))
+    }
 
     /** Build 40 kept photos per practice (magic/p58/...); move them into the shared pool. */
     private fun migrate(c: Context) {
