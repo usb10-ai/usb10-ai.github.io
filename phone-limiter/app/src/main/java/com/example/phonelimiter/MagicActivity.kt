@@ -68,9 +68,17 @@ class MagicActivity : Activity() {
         content.addView(Ui.card(c).apply {
             addView(Ui.text(c, "Your page photos", 18f, bold = true))
             val photos = Magic.photos(c, practice)
-            if (photos.isEmpty()) addView(Ui.text(c, "Take a photo of page ${practice.page} (and the next pages of this practice) to read it here. Photos stay only on your phone.", 14f, Ui.MUTED))
-            for (f in photos) addView(photoView(f), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dp(c, 10) })
-            if (photos.isNotEmpty()) addView(Ui.text(c, "Tap a photo to zoom · long-press to delete", 13f, Ui.MUTED).apply { setPadding(0, Ui.dp(c, 6), 0, 0) })
+            val range = Magic.pagesOf(practice)
+            addView(Ui.text(c, "Pages ${range.first}–${range.last}. A page shared with the next practice shows in both.", 13f, Ui.MUTED).apply { setPadding(0, Ui.dp(c, 2), 0, Ui.dp(c, 4)) })
+            if (photos.isEmpty()) addView(Ui.text(c, "Take a photo of each page (${range.first} to ${range.last}) to read it here. Photos stay only on your phone.", 14f, Ui.MUTED))
+            for (ph in photos) {
+                addView(Ui.text(c, "Page ${ph.page}  ✎", 15f, gold, true).apply {
+                    setPadding(0, Ui.dp(c, 12), 0, Ui.dp(c, 4))
+                    setOnClickListener { editPage(ph) }
+                })
+                addView(photoView(ph.file), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            }
+            if (photos.isNotEmpty()) addView(Ui.text(c, "Tap a photo to zoom · long-press to delete · tap ✎ to change its page number", 13f, Ui.MUTED).apply { setPadding(0, Ui.dp(c, 6), 0, 0) })
             addView(Ui.button(c, "📷 Take page photo").apply { setOnClickListener { takePhoto(practice) } })
             addView(Ui.button(c, "🖼 Add from gallery", Color.parseColor("#263449")).apply { setOnClickListener { pickPhotos(practice) } })
         })
@@ -133,8 +141,8 @@ class MagicActivity : Activity() {
     }.getOrNull()
 
     private fun takePhoto(p: Magic.Practice) {
-        val f = File(Magic.photoDir(this, p), "${System.currentTimeMillis()}.jpg")
-        pendingPhoto = f
+        val f = Magic.newPhotoFile(this, Magic.nextMissingPage(this, p))
+        pendingPhoto = f; pickFor = p
         val uri = FileProvider.getUriForFile(this, "$packageName.files", f)
         val i = Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, uri)
             .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -142,29 +150,57 @@ class MagicActivity : Activity() {
     }
 
     private var pickFor: Magic.Practice? = null
+    /** Lets you select several photos at once (Android photo picker, else the gallery). */
     private fun pickPhotos(p: Magic.Practice) {
         pickFor = p
-        val i = Intent(Intent.ACTION_GET_CONTENT).setType("image/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-        runCatching { startActivityForResult(Intent.createChooser(i, "Choose page photos"), GALLERY) }
+        val picker = Intent(MediaStore.ACTION_PICK_IMAGES).putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, 20)
+        val fallback = Intent(Intent.ACTION_GET_CONTENT).setType("image/*")
+            .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+        val usePicker = android.os.Build.VERSION.SDK_INT >= 33 && picker.resolveActivity(packageManager) != null
+        runCatching { startActivityForResult(if (usePicker) picker else fallback, GALLERY) }
+            .onFailure { Toast.makeText(this, "No gallery app found", Toast.LENGTH_SHORT).show() }
+        Toast.makeText(this, "Tip: select all the pages at once, in page order", Toast.LENGTH_LONG).show()
+    }
+
+    private fun editPage(ph: Magic.Photo) {
+        val input = EditText(this).apply { inputType = android.text.InputType.TYPE_CLASS_NUMBER; setText(ph.page.toString()); setSelectAllOnFocus(true) }
+        AlertDialog.Builder(this).setTitle("Which page is this photo?")
+            .setMessage("If the photo shows two pages, use the page this practice continues on.")
+            .setView(input)
+            .setPositiveButton("Save") { _, _ -> input.text.toString().toIntOrNull()?.let { Magic.setPage(this, ph, it); build() } }
+            .setNegativeButton("Cancel", null).show()
     }
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(req: Int, res: Int, data: Intent?) {
         super.onActivityResult(req, res, data)
         if (req == CAMERA) {
-            pendingPhoto?.let { if (res != RESULT_OK || it.length() == 0L) it.delete() }
-            pendingPhoto = null
+            val f = pendingPhoto; pendingPhoto = null
+            if (f != null && (res != RESULT_OK || f.length() == 0L)) { f.delete(); build(); return }
+            build()
+            val p = pickFor
+            if (f != null && p != null) {
+                val next = Magic.nextMissingPage(this, p)
+                val more = Magic.photos(this, p).none { it.page == next }
+                AlertDialog.Builder(this).setMessage("Saved page ${Magic.pageOf(f)}." + if (more) " Take page $next next?" else "")
+                    .setPositiveButton(if (more) "📷 Next page" else "📷 Another") { _, _ -> takePhoto(p) }
+                    .setNegativeButton("Done", null).show()
+            }
+            return
         }
         if (req == GALLERY && res == RESULT_OK && data != null) {
             val p = pickFor ?: return
             val uris = data.clipData?.let { cd -> (0 until cd.itemCount).map { cd.getItemAt(it).uri } } ?: listOfNotNull(data.data)
+            var page = Magic.nextMissingPage(this, p)
             uris.forEachIndexed { n, u ->
                 runCatching {
                     contentResolver.openInputStream(u)?.use { inp ->
-                        File(Magic.photoDir(this, p), "${System.currentTimeMillis()}_$n.jpg").outputStream().use { inp.copyTo(it) }
+                        Magic.newPhotoFile(this, page, n).outputStream().use { inp.copyTo(it) }
                     }
+                    page++
                 }
             }
+            if (uris.isNotEmpty()) Toast.makeText(this, "Added ${uris.size} photo(s). Tap ✎ on a photo if its page number is wrong.", Toast.LENGTH_LONG).show()
         }
         build()
     }

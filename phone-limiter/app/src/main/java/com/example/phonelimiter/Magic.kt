@@ -11,8 +11,6 @@ import java.time.LocalDate
  */
 object Magic {
     data class Practice(val title: String, val page: Int) {
-        /** Photos are keyed by page, so a practice repeated in several areas shares its photos. */
-        val key get() = "p$page"
     }
     data class Area(val name: String, val emoji: String, val practices: List<Practice>)
 
@@ -63,7 +61,47 @@ object Magic {
     }
 
     // ---- page photos, kept only on the phone ----
-    fun photoDir(c: Context, p: Practice) = File(c.filesDir, "magic/${p.key}").apply { mkdirs() }
-    fun photos(c: Context, p: Practice): List<File> =
-        photoDir(c, p).listFiles()?.filter { it.length() > 0 }?.sortedBy { it.name } ?: emptyList()
+    // One shared pool: magic/pages/<page>_<time>.jpg. A practice shows every photo whose page falls
+    // between its first page and the first page of the next practice in the book (inclusive), so a
+    // page where one practice ends and the next begins appears in both.
+    private val starts by lazy { AREAS.flatMap { it.practices }.map { it.page }.distinct().sorted() }
+
+    /** Last page of a practice = first page of the next practice in the book. */
+    fun endPage(p: Practice): Int = starts.firstOrNull { it > p.page } ?: (p.page + 6)
+    fun pagesOf(p: Practice) = p.page..endPage(p)
+
+    data class Photo(val file: java.io.File, val page: Int)
+
+    private fun poolDir(c: Context) = File(c.filesDir, "magic/pages").apply { mkdirs() }
+
+    fun pageOf(f: File): Int? = f.name.substringBefore('_').toIntOrNull()
+
+    fun allPhotos(c: Context): List<Photo> {
+        migrate(c)
+        return poolDir(c).listFiles()?.filter { it.length() > 0 }
+            ?.mapNotNull { f -> pageOf(f)?.let { Photo(f, it) } }
+            ?.sortedWith(compareBy({ it.page }, { it.file.name })) ?: emptyList()
+    }
+    fun photos(c: Context, p: Practice): List<Photo> = allPhotos(c).filter { it.page in pagesOf(p) }
+
+    /** Next page of this practice that has no photo yet (to number new photos automatically). */
+    fun nextMissingPage(c: Context, p: Practice): Int {
+        val have = photos(c, p).map { it.page }.toSet()
+        return pagesOf(p).firstOrNull { it !in have } ?: p.page
+    }
+    fun newPhotoFile(c: Context, page: Int, n: Int = 0) = File(poolDir(c), "${page}_${System.currentTimeMillis()}_$n.jpg")
+    fun setPage(c: Context, ph: Photo, page: Int): Boolean =
+        ph.file.renameTo(File(poolDir(c), "${page}_" + ph.file.name.substringAfter('_')))
+
+    /** Build 40 kept photos per practice (magic/p58/...); move them into the shared pool. */
+    private fun migrate(c: Context) {
+        val root = File(c.filesDir, "magic")
+        root.listFiles()?.filter { it.isDirectory && it.name.startsWith("p") }?.forEach { dir ->
+            val start = dir.name.drop(1).toIntOrNull() ?: return@forEach
+            dir.listFiles()?.sortedBy { it.name }?.forEachIndexed { k, f ->
+                f.renameTo(File(poolDir(c), "${start + k}_${f.name}"))
+            }
+            dir.delete()
+        }
+    }
 }
