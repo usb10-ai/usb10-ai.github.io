@@ -32,6 +32,7 @@
                 <data android:mimeType="application/msword" />
                 <data android:mimeType="application/rtf" />
                 <data android:mimeType="text/rtf" />
+                <data android:mimeType="application/vnd.ms-powerpoint" />
             </intent-filter>
             <!-- some file managers send these as a generic type -->
             <intent-filter>
@@ -53,6 +54,7 @@
                 <data android:mimeType="application/msword" />
                 <data android:mimeType="application/rtf" />
                 <data android:mimeType="text/rtf" />
+                <data android:mimeType="application/vnd.ms-powerpoint" />
             </intent-filter>
         </activity>
     </application>

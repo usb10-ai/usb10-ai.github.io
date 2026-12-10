@@ -32,8 +32,8 @@ const App = {
   },
   async openFile(file) {
     const ext = file.name.split('.').pop().toLowerCase();
-    if (ext === 'ppt' || ext === 'xls') return toast(`Old .${ext} files are not supported yet. Open them in Office or LibreOffice and save as .${ext}x first.`, 6000);
-    const kind = { docx: 'word', doc: 'word', rtf: 'word', pptx: 'ppt', xlsx: 'xls', xlsm: 'xls', csv: 'xls' }[ext];
+    if (ext === 'xls') return toast('Old .xls files are not supported yet. Open them in Excel or LibreOffice and save as .xlsx first.', 6000);
+    const kind = { docx: 'word', doc: 'word', rtf: 'word', pptx: 'ppt', ppt: 'ppt', pps: 'ppt', xlsx: 'xls', xlsm: 'xls', csv: 'xls' }[ext];
     if (!kind) return toast('Please choose a .docx, .xlsx or .pptx file');
     const target = this.editors()[kind];
     if (target.dirty && !confirm(`You have unsaved changes in ${target.fileName}. Discard them?`)) return;
@@ -43,6 +43,14 @@ const App = {
       await this.setMode(kind);
       if (ext === 'csv') await XlsxEditor.openCsv(new TextDecoder().decode(buf), file.name);
       else if (ext === 'doc' || ext === 'rtf') { await WordEditor.openLegacy(buf, file.name); return; }
+      else if (ext === 'ppt' || ext === 'pps') {
+        if (new Uint8Array(buf)[0] === 0x50) { await PptEditor.open(buf, baseName(file.name) + '.pptx'); return; } // really a .pptx
+        const { blob, count } = await ppt97ToPptx(buf);
+        await PptEditor.open(await blob.arrayBuffer(), baseName(file.name) + '.pptx');
+        PptEditor.markDirty();
+        toast(`Opened ${file.name} (PowerPoint 97–2003): ${count} slide${count > 1 ? 's' : ''}. Text, sizes, colours, bullets, shapes and pictures are converted; backgrounds, themes, charts and animations are not. It will be saved as .pptx.`, 8000);
+        return;
+      }
       else await target.open(buf, file.name);
       Drafts.del(kind);
       this.fileHandle = null;
@@ -164,7 +172,7 @@ const App = {
       const f = e.dataTransfer.files && e.dataTransfer.files[0];
       if (!f) return;
       e.preventDefault();
-      if (/\.(docx|pptx|xlsx|xlsm|csv|doc|rtf|ppt|xls)$/i.test(f.name)) this.openFile(f);
+      if (/\.(docx|pptx|xlsx|xlsm|csv|doc|rtf|ppt|pps|xls)$/i.test(f.name)) this.openFile(f);
       else if (/^image\//.test(f.type)) {
         e.preventDefault();
         if (this.mode === 'ppt') PptEditor.insertImage(f);

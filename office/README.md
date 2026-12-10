@@ -35,13 +35,15 @@ entirely in the browser — nothing is uploaded anywhere, and it works offline
 - Insert text boxes, rectangles, ellipses, pictures; drag to move, handles to resize, arrow keys to nudge, Ctrl+D to duplicate, Delete to remove, bring to front / send to back, shape fill, slide background
 - New slide from any layout, duplicate, delete, reorder (buttons or drag thumbnails)
 - Speaker notes, undo/redo, full-screen slideshow (F5, arrow keys, Esc)
+- Old **.ppt** / **.pps** files (PowerPoint 97–2003) are converted on opening: slide text with sizes, bold/italic/underline,
+  colours, alignment and bullet levels, shape positions and fills, and pictures (PNG/JPEG/BMP); saved as .pptx
 - Editing is done on the original XML, so content the editor doesn't understand (charts, SmartArt, animations, transitions) is preserved on save
 
 ## Shortcuts
 Ctrl+O open · Ctrl+S save · Ctrl+Z / Ctrl+Y undo/redo · F5 present
 
 ## Limitations
-- Legacy `.xls` / `.ppt` files are not supported; `.doc` opens as text and tables only (no fonts, colours or pictures) (save them as .docx/.pptx first).
+- Legacy `.xls` files are not supported; `.doc` opens as text and tables only (no fonts, colours or pictures); `.ppt` keeps text, formatting, shapes and pictures but not backgrounds, master designs, charts or animations.
 - Word files are converted to HTML for editing, so advanced layout (headers/footers, columns, text boxes, tracked changes, comments) is not kept when saving.
 - Charts and SmartArt in slides are shown as placeholders and kept unchanged; they can be moved/resized but not edited.
 
@@ -51,6 +53,7 @@ Ctrl+O open · Ctrl+S save · Ctrl+Z / Ctrl+Y undo/redo · F5 present
 - `ppt.js` – .pptx package model, slide renderer and text serializer
 - `main.js`, `common.js` – app shell and helpers
 - `blank.pptx` – template for new presentations
+- `ppt97.js` – reader for old .ppt (PowerPoint 97–2003 binary), rebuilt as .pptx
 - `doc97.js` – reader for old .doc (Word 97–2003 binary), RTF and web-page .doc files
 - `xlsx.js` – .xlsx workbook model, number formats, formula evaluation and grid editor
 - `blank.xlsx` – template for new workbooks
