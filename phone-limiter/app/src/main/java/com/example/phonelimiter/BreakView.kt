@@ -25,6 +25,12 @@ object BreakView {
     }
 
     /** Centered when it fits, scrollable when it doesn't. */
+    /** Phone Limiter itself never counts as phone use, so it can always be opened from here. */
+    private fun openAppButton(c: Context, onOpenApp: () -> Unit) =
+        Ui.button(c, "📋 Open Phone Limiter (habits, priorities, reading)", Color.parseColor("#263449")).apply {
+            setOnClickListener { onOpenApp() }
+        }
+
     private fun scrollable(c: Context, content: LinearLayout, night: Boolean): View =
         android.widget.ScrollView(c).apply {
             isFillViewport = true
@@ -54,7 +60,7 @@ object BreakView {
         root.addView(android.view.View(c), LinearLayout.LayoutParams(1, Ui.dp(c, 12)))
     }
 
-    fun build(c: Context, night: Boolean, mins: Int, onStop: () -> Unit, onSnooze: () -> Unit): View {
+    fun build(c: Context, night: Boolean, mins: Int, onStop: () -> Unit, onSnooze: () -> Unit, onOpenApp: (() -> Unit)? = null): View {
         val root = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
             setBackgroundColor(if (night) Color.parseColor("#070B14") else Ui.BG)
@@ -95,12 +101,14 @@ object BreakView {
             override fun onViewDetachedFromWindow(v: View) { timer.cancel() }
         })
         stop.setOnClickListener { Badges.recordBreak(c, night); onStop() }
+        if (onOpenApp != null) root.addView(openAppButton(c, onOpenApp))
         return scrollable(c, root, night)
     }
 
     /** "Only <app> is allowed right now" prompt. */
     fun buildRestricted(c: Context, appLabel: String, night: Boolean,
-                        onOpenAllowed: () -> Unit, onHome: () -> Unit, onSnooze: (() -> Unit)?): View {
+                        onOpenAllowed: () -> Unit, onHome: () -> Unit, onSnooze: (() -> Unit)?,
+                        onOpenApp: (() -> Unit)? = null): View {
         val root = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
             setBackgroundColor(if (night) Color.parseColor("#070B14") else Ui.BG)
@@ -118,6 +126,7 @@ object BreakView {
         root.addView(Ui.button(c, "Go to home screen", Color.parseColor("#263449")).apply { setOnClickListener { Badges.recordBreak(c, night); onHome() } })
         if (onSnooze != null && !canSnooze(c)) root.addView(noSnoozeNote(c))
         if (onSnooze != null && canSnooze(c)) root.addView(Ui.button(c, snoozeLabel(c), Color.parseColor("#263449")).apply { setOnClickListener { onSnooze() } })
+        if (onOpenApp != null) root.addView(openAppButton(c, onOpenApp))
         return scrollable(c, root, night)
     }
 }

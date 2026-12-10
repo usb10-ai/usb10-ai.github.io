@@ -16,6 +16,10 @@ class BreakActivity : Activity() {
             onSnooze = {
                 startService(Intent(this, UsageService::class.java).setAction(UsageService.ACTION_SNOOZE))
                 finish()
+            },
+            onOpenApp = {
+                startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                finish()
             }))
     }
 

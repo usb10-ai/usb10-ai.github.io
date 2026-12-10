@@ -196,7 +196,8 @@ class UsageService : Service() {
                 packageManager.getLaunchIntentForPackage(allowed)?.let { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             },
             onHome = { dismissOverlay(); BreakActivity.goHome(this) },
-            onSnooze = if (night) null else ({ dismissOverlay(); onStartCommand(Intent(ACTION_SNOOZE), 0, 0) }))
+            onSnooze = if (night) null else ({ dismissOverlay(); onStartCommand(Intent(ACTION_SNOOZE), 0, 0) }),
+            onOpenApp = { dismissOverlay(); openSelf() })
         val lp = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
@@ -208,6 +209,10 @@ class UsageService : Service() {
             .vibrate(VibrationEffect.createWaveform(longArrayOf(0, 300, 150, 300), -1))
     }
 
+    private fun openSelf() {
+        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+    }
+
     /** Drawn straight on top of every app (YouTube included) — no activity launch needed. */
     private fun showOverlay(night: Boolean, mins: Int) {
         if (overlay != null) return
@@ -215,7 +220,8 @@ class UsageService : Service() {
         fun dismiss() { overlay?.let { runCatching { wm.removeView(it) } }; overlay = null }
         val v = BreakView.build(this, night, mins,
             onStop = { dismiss(); BreakActivity.goHome(this) },
-            onSnooze = { dismiss(); onStartCommand(Intent(ACTION_SNOOZE), 0, 0) })
+            onSnooze = { dismiss(); onStartCommand(Intent(ACTION_SNOOZE), 0, 0) },
+            onOpenApp = { dismiss(); openSelf() })
         val lp = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
