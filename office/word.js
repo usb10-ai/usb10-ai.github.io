@@ -536,7 +536,13 @@ const DocxWriter = {
         return;
       }
       if (n.nodeType !== 1) return;
-      if (n.tagName === 'BR') { runs.push(new D.TextRun({ ...f, text: '', break: 1 })); return; }
+      if (n.tagName === 'BR') {
+        // a <br> at the very end of a block is only the browser's placeholder for an empty line
+        const last = !n.nextSibling || (n.nextSibling.nodeType === 3 && !n.nextSibling.textContent && !n.nextSibling.nextSibling);
+        if (last && n.parentNode && /^(P|DIV|LI|TD|TH|H[1-6]|BLOCKQUOTE)$/.test(n.parentNode.tagName)) return;
+        runs.push(new D.TextRun({ ...f, text: '', break: 1 }));
+        return;
+      }
       if (n.tagName === 'IMG') { const r = await this.image(n); if (r) runs.push(r); return; }
       if (n.tagName === 'A' && n.getAttribute('href')) {
         const sub = [];
@@ -889,6 +895,20 @@ const WordEditor = {
     App.updateTitle();
     this.page.scrollIntoView();
     $('#wordCanvas').scrollTop = 0;
+  },
+  /** .doc (Word 97–2003, or RTF / web page saved as .doc): converted to an editable document saved as .docx */
+  async openLegacy(buf, name) {
+    const res = legacyDocToHtml(buf);
+    if (res.docx) return this.open(buf, name.replace(/\.doc$/i, '.docx'));
+    this.page.innerHTML = res.html;
+    this.page.style.fontSize = '';
+    this.fileName = baseName(name) + '.docx';
+    this.dirty = true;
+    this.version++;
+    this.stats();
+    App.updateTitle();
+    $('#wordCanvas').scrollTop = 0;
+    toast(`Opened ${name} (${res.kind}). Text, paragraphs and tables are kept; fonts and colours are not. It will be saved as .docx.`, 7000);
   },
   async save() {
     const clone = this.page.cloneNode(true);

@@ -5,7 +5,7 @@ APK's assets at build time, so it works fully offline and any change to `office/
 updated APK.
 
 ## Features on top of the web version
-- **Open with / Share to Office Editor** from any file manager, email or chat app (.docx, .xlsx, .pptx, .csv)
+- **Open with / Share to Office Editor** from any file manager, email or chat app (.docx, .doc, .rtf, .xlsx, .pptx, .csv)
 - Saving uses Android's "Save as" screen, so you choose the name and folder (Downloads, Drive, …)
 - Print or save Word documents as PDF through Android's print service
 - Full-screen slideshow (swipe or tap to change slides, Back to exit)

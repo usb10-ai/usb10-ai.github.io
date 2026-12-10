@@ -32,8 +32,8 @@ const App = {
   },
   async openFile(file) {
     const ext = file.name.split('.').pop().toLowerCase();
-    if (ext === 'doc' || ext === 'ppt' || ext === 'xls') return toast(`Old .${ext} files are not supported. Save them as .${ext}x first.`, 5000);
-    const kind = { docx: 'word', pptx: 'ppt', xlsx: 'xls', xlsm: 'xls', csv: 'xls' }[ext];
+    if (ext === 'ppt' || ext === 'xls') return toast(`Old .${ext} files are not supported yet. Open them in Office or LibreOffice and save as .${ext}x first.`, 6000);
+    const kind = { docx: 'word', doc: 'word', rtf: 'word', pptx: 'ppt', xlsx: 'xls', xlsm: 'xls', csv: 'xls' }[ext];
     if (!kind) return toast('Please choose a .docx, .xlsx or .pptx file');
     const target = this.editors()[kind];
     if (target.dirty && !confirm(`You have unsaved changes in ${target.fileName}. Discard them?`)) return;
@@ -42,6 +42,7 @@ const App = {
       const buf = await readFileAsArrayBuffer(file);
       await this.setMode(kind);
       if (ext === 'csv') await XlsxEditor.openCsv(new TextDecoder().decode(buf), file.name);
+      else if (ext === 'doc' || ext === 'rtf') { await WordEditor.openLegacy(buf, file.name); return; }
       else await target.open(buf, file.name);
       Drafts.del(kind);
       this.fileHandle = null;
@@ -163,7 +164,7 @@ const App = {
       const f = e.dataTransfer.files && e.dataTransfer.files[0];
       if (!f) return;
       e.preventDefault();
-      if (/\.(docx|pptx|xlsx|xlsm|csv|doc|ppt|xls)$/i.test(f.name)) this.openFile(f);
+      if (/\.(docx|pptx|xlsx|xlsm|csv|doc|rtf|ppt|xls)$/i.test(f.name)) this.openFile(f);
       else if (/^image\//.test(f.type)) {
         e.preventDefault();
         if (this.mode === 'ppt') PptEditor.insertImage(f);

@@ -12,6 +12,9 @@ entirely in the browser — nothing is uploaded anywhere, and it works offline
 - Tables (insert, add/delete rows & columns, Tab to move between cells), pictures (insert, paste, drag corner to resize), links, page breaks
 - Find & replace (Ctrl+H), word count, print / save as PDF
 
+- Old **.doc** files (Word 97–2003), plus RTF or web pages saved with a .doc name, open as editable documents
+  (text, paragraphs, line/page breaks and tables; fonts and colours are not read) and are saved as .docx
+
 ## Excel (.xlsx, .xlsm, .csv)
 - Open, edit, and save workbooks; create new ones; CSV files are imported and saved as .xlsx
 - Grid with the file's own fonts, fills, borders, alignment, column widths, row heights and merged cells
@@ -38,7 +41,7 @@ entirely in the browser — nothing is uploaded anywhere, and it works offline
 Ctrl+O open · Ctrl+S save · Ctrl+Z / Ctrl+Y undo/redo · F5 present
 
 ## Limitations
-- Legacy binary `.doc` / `.xls` / `.ppt` files are not supported (save them as .docx/.pptx first).
+- Legacy `.xls` / `.ppt` files are not supported; `.doc` opens as text and tables only (no fonts, colours or pictures) (save them as .docx/.pptx first).
 - Word files are converted to HTML for editing, so advanced layout (headers/footers, columns, text boxes, tracked changes, comments) is not kept when saving.
 - Charts and SmartArt in slides are shown as placeholders and kept unchanged; they can be moved/resized but not edited.
 
@@ -48,6 +51,7 @@ Ctrl+O open · Ctrl+S save · Ctrl+Z / Ctrl+Y undo/redo · F5 present
 - `ppt.js` – .pptx package model, slide renderer and text serializer
 - `main.js`, `common.js` – app shell and helpers
 - `blank.pptx` – template for new presentations
+- `doc97.js` – reader for old .doc (Word 97–2003 binary), RTF and web-page .doc files
 - `xlsx.js` – .xlsx workbook model, number formats, formula evaluation and grid editor
 - `blank.xlsx` – template for new workbooks
 - `vendor/` – JSZip 3.10.1, mammoth 1.8.0 (fallback reader), docx 8.5.0, fast-formula-parser 1.0.19 and formula.js 4.6.1 (both MIT)

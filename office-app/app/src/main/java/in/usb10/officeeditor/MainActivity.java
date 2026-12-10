@@ -141,14 +141,15 @@ public class MainActivity extends Activity {
                     for (String part : t.split(",")) {
                         part = part.trim();
                         if (part.contains("/")) mimes.add(part);
-                        if (part.equals(".docx") || part.equals(".pptx") || part.equals(".xlsx")) office = true;
+                        if (part.equals(".docx") || part.equals(".pptx") || part.equals(".xlsx") || part.equals(".doc")) office = true;
                     }
                 }
                 if (office) {
                     if (!mimes.contains(DOCX)) mimes.add(DOCX);
                     if (!mimes.contains(PPTX)) mimes.add(PPTX);
                     if (!mimes.contains(XLSX)) mimes.add(XLSX);
-                    for (String m : new String[]{XLSM, "text/csv", "text/comma-separated-values"}) if (!mimes.contains(m)) mimes.add(m);
+                    for (String m : new String[]{XLSM, "text/csv", "text/comma-separated-values", "application/msword", "application/rtf", "text/rtf"})
+                        if (!mimes.contains(m)) mimes.add(m);
                     mimes.add("application/octet-stream"); // some providers don't know Office types
                 }
                 if (mimes.isEmpty()) i.setType("*/*");
@@ -255,11 +256,13 @@ public class MainActivity extends Activity {
                     String name = displayName(src);
                     if (name == null) name = "Document";
                     String lower = name.toLowerCase();
-                    if (!lower.matches(".*\\.(docx|pptx|xlsx|xlsm|csv)$")) {
+                    if (!lower.matches(".*\\.(docx|doc|rtf|pptx|xlsx|xlsm|csv)$")) {
                         if (PPTX.equals(type)) name += ".pptx";
                         else if (XLSX.equals(type)) name += ".xlsx";
                         else if (XLSM.equals(type)) name += ".xlsm";
                         else if (type != null && type.contains("csv")) name += ".csv";
+                        else if ("application/msword".equals(type)) name += ".doc";
+                        else if (type != null && type.contains("rtf")) name += ".rtf";
                         else name += "." + sniffKind(data);
                     }
                     incomingData = Base64.encodeToString(data, Base64.NO_WRAP);
@@ -278,6 +281,8 @@ public class MainActivity extends Activity {
 
     /** Guess the Office type from the zip's part names: ppt/ = PowerPoint, xl/ = Excel, otherwise Word. */
     private static String sniffKind(byte[] zip) {
+        if (zip.length > 4 && (zip[0] & 0xff) == 0xd0 && (zip[1] & 0xff) == 0xcf && (zip[2] & 0xff) == 0x11 && (zip[3] & 0xff) == 0xe0) return "doc"; // old binary Word
+        if (zip.length > 5 && zip[0] == '{' && zip[1] == '\\' && zip[2] == 'r') return "rtf";
         int n = zip.length, from = Math.max(0, n - (1 << 20));
         String tail = new String(zip, from, n - from, java.nio.charset.StandardCharsets.ISO_8859_1);
         if (tail.contains("ppt/presentation.xml")) return "pptx";
