@@ -709,6 +709,23 @@ const tokens = s => s.split(" ");
 const normEn = s => s.toLowerCase().replace(/[?.!,]/g, "").replace(/\s+/g, " ").trim();
 // Indian languages have no articles, so "chilli is very spicy" is as right as "The chilli is very spicy"
 const looseEn = s => normEn(s).split(" ").filter(w => !["the", "a", "an"].includes(w)).join(" ");
+/* Other correct English word orders for the same sentence: a time phrase may stand at the start
+   or the end ("It is very hot today" = "Today it is very hot" = "Today is very hot"). */
+const TIME_PHRASES = ["every day", "next week", "in the evening", "in the morning", "at night", "at ten", "at six", "at eight",
+  "today", "tomorrow", "yesterday", "now", "later", "tonight", "always", "here", "there"];
+function enVariants(answer) {
+  const base = looseEn(answer), out = new Set([base]);
+  for (const p of TIME_PHRASES) {
+    if (base.endsWith(" " + p)) {
+      const rest = base.slice(0, -p.length - 1);
+      out.add(p + " " + rest);                                                  // move it to the front
+      if (/^it (is|was) /.test(rest)) out.add(p + " " + rest.replace(/^it /, "")); // "today is very hot"
+    }
+    if (base.startsWith(p + " ")) out.add(base.slice(p.length + 1) + " " + p);   // move it to the end
+  }
+  return out;
+}
+const enMatches = (got, answer) => enVariants(answer).has(looseEn(got));
 const normN = s => s.replace(/[?.!,]/g, "").replace(/\s+/g, " ").trim();
 
 function distractors(item, field, pool, n = 3) {
@@ -1154,7 +1171,7 @@ function check() {
   } else if (ex.type === "build") {
     if (!R.built.length) return;
     const got = R.built.map(i => ex.bank[i]).join(" ");
-    ok = ex.target === "n" ? normN(got) === normN(ex.answer) : looseEn(got) === looseEn(ex.answer);
+    ok = ex.target === "n" ? normN(got) === normN(ex.answer) : enMatches(got, ex.answer);
     document.querySelectorAll(".tile").forEach(b => b.disabled = true);
   }
   feedback(ok);
