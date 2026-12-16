@@ -26,4 +26,10 @@ class StepsTest {
         assertEquals(10000, Steps.goalOf("10,000 Steps daily"))
         assertNull(Steps.goalOf("50 bench press"))
     }
+
+    @org.junit.Test fun stepGoalRisesToAverage() {
+        org.junit.Assert.assertEquals("walk 4200 steps", Steps.raiseStepGoal("walk 3300 steps", 4200))
+        org.junit.Assert.assertEquals("walk 3300 steps", Steps.raiseStepGoal("walk 3300 steps", 3000))
+        org.junit.Assert.assertEquals("walk 4,200 steps", Steps.raiseStepGoal("walk 3,300 steps", 4200))
+    }
 }

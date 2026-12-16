@@ -352,11 +352,20 @@ class MainActivity : Activity() {
                     fun show() {
                         label.text = when {
                             !Steps.permitted(c) && !Steps.fromHealth(c) -> "Allow Physical activity (Settings tab) to count steps automatically"
-                            Steps.fromHealth(c) -> "👟 ${Steps.fmt(Steps.today(c))} / ${Steps.fmt(goal.toLong())} steps (Samsung Health) · ticks itself"
-                            else -> "👟 ${Steps.fmt(Steps.today(c))} / ${Steps.fmt(goal.toLong())} steps · tap to sync with Samsung Health"
+                            Steps.fromHealth(c) -> "👟 ${Steps.fmt(Steps.today(c))} / ${Steps.fmt(goal.toLong())} steps · 7-day avg ${Steps.fmt(Steps.avg7(c).toLong())} (Samsung Health) · ticks itself"
+                            else -> "👟 ${Steps.fmt(Steps.today(c))} / ${Steps.fmt(goal.toLong())} steps · 7-day avg ${Steps.fmt(Steps.avg7(c).toLong())} · tap to sync with Samsung Health"
                         }
                     }
-                    label.setOnClickListener { if (!Steps.fromHealth(c)) connectHealth() }
+                    label.setOnClickListener {
+                        if (!Steps.fromHealth(c)) { connectHealth(); return@setOnClickListener }
+                        val days = Habits.last7(Steps.history(c), java.time.LocalDate.now())
+                        android.app.AlertDialog.Builder(c).setTitle("👟 Steps, last 7 days")
+                            .setMessage(days.joinToString("\n") { (d, n) ->
+                                "${d.dayOfWeek.name.take(3).lowercase().replaceFirstChar { it.uppercase() }} ${d.dayOfMonth}:  ${Steps.fmt(n.toLong())}" } +
+                                "\n\nAverage: ${Steps.fmt(Steps.avg7(c).toLong())}  ·  goal: ${Steps.fmt(goal.toLong())}" +
+                                "\n(Tomorrow's goal = the higher of the two)")
+                            .setPositiveButton("OK", null).show()
+                    }
                     show(); stepLabelUpdaters.add(::show)
                     nameCol.addView(label)
                 }

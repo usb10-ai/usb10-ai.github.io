@@ -67,6 +67,7 @@ object Steps {
     /** Ticks every step habit whose goal is reached. Returns true if anything changed. */
     fun autoTick(c: Context): Boolean {
         val steps = today(c); var changed = false
+        if (steps > 0 && steps > (history(c)[LocalDate.now().toString()] ?: 0)) putHistory(c, mapOf(LocalDate.now().toString() to steps.toInt()))
         for (i in 0 until Habits.count(c)) {
             val goal = goalOf(Habits.name(c, i)) ?: continue
             if (steps >= goal && !Habits.doneToday(c, i)) { Habits.setDoneToday(c, i, true); changed = true }
@@ -76,4 +77,46 @@ object Steps {
     }
 
     fun fmt(n: Long) = "%,d".format(n)
+
+    // ---- daily history, for the 7-day average ----
+    fun history(c: Context): Map<String, Int> =
+        (sp(c).getString("hist", "") ?: "").split(",").mapNotNull {
+            val k = it.substringBefore(':', ""); val v = it.substringAfter(':', "").toIntOrNull()
+            if (k.isNotBlank() && v != null) k to v else null
+        }.toMap()
+
+    private fun putHistory(c: Context, add: Map<String, Int>) {
+        val m = history(c).toMutableMap().apply { putAll(add) }.toSortedMap().entries.toList().takeLast(40)
+        sp(c).edit().putString("hist", m.joinToString(",") { "${it.key}:${it.value}" }).apply()
+    }
+
+    fun historyFetchedToday(c: Context) = sp(c).getString("histOn", "") == LocalDate.now().toString()
+    fun saveHistory(c: Context, days: List<Pair<LocalDate, Long>>) {
+        putHistory(c, days.associate { (d, n) -> d.toString() to n.toInt() })
+        sp(c).edit().putString("histOn", LocalDate.now().toString()).apply()
+    }
+
+    /** Average of the 7 days before today (days with no data count as 0). */
+    fun avg7(c: Context): Int = Habits.avg7(history(c), LocalDate.now())
+
+    /** Like the counted habits: each day the step goal becomes max(7-day average, current goal). */
+    fun raiseGoalsToAverage(c: Context) {
+        val t = LocalDate.now().toString()
+        if (sp(c).getString("raisedOn", "") == t) return
+        val avg = avg7(c)
+        for (i in 0 until Habits.count(c)) {
+            val name = Habits.name(c, i); val g = goalOf(name) ?: continue
+            if (avg > g) Habits.setName(c, i, raiseStepGoal(name, avg))
+        }
+        sp(c).edit().putString("raisedOn", t).apply()
+    }
+
+    /** "walk 3300 steps", 4000 -> "walk 4000 steps" (never lowers it). */
+    fun raiseStepGoal(name: String, avg: Int): String {
+        val m = Regex("""(\d[\d,]*)(\s*steps)""", RegexOption.IGNORE_CASE).find(name) ?: return name
+        val g = m.groupValues[1].replace(",", "").toIntOrNull() ?: return name
+        if (avg <= g) return name
+        val num = if (',' in m.groupValues[1]) "%,d".format(java.util.Locale.US, avg) else avg.toString()
+        return name.replaceRange(m.groups[1]!!.range, num)
+    }
 }

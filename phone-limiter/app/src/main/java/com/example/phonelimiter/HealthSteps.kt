@@ -61,24 +61,32 @@ object HealthSteps {
         Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.apps.healthdata")))
 
     /** Steps since midnight, or null if not allowed/available. Call off the main thread. */
-    fun readToday(c: Context): Long? {
+    fun readToday(c: Context): Long? =
+        readRange(c, LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant(), Instant.now())
+
+    /** Steps on one whole past day, or null if not allowed/available. Off main thread. */
+    fun readDay(c: Context, day: LocalDate): Long? {
+        val z = ZoneId.systemDefault()
+        return readRange(c, day.atStartOfDay(z).toInstant(), day.plusDays(1).atStartOfDay(z).toInstant())
+    }
+
+    private fun readRange(c: Context, start: Instant, end: Instant): Long? {
         if (!granted(c)) return null
-        val start = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant()
-        return if (builtIn) readBuiltIn(c, start) else runCatching {
+        return if (builtIn) readBuiltIn(c, start, end) else runCatching {
             runBlocking {
                 HealthConnectClient.getOrCreate(c).aggregate(
-                    AggregateRequest(setOf(StepsRecord.COUNT_TOTAL), TimeRangeFilter.between(start, Instant.now()))
+                    AggregateRequest(setOf(StepsRecord.COUNT_TOTAL), TimeRangeFilter.between(start, end))
                 )[StepsRecord.COUNT_TOTAL] ?: 0L
             }
         }.getOrNull()
     }
 
     @RequiresApi(34)
-    private fun readBuiltIn(c: Context, start: Instant): Long? = runCatching {
+    private fun readBuiltIn(c: Context, start: Instant, end: Instant): Long? = runCatching {
         val hcm = c.getSystemService(android.health.connect.HealthConnectManager::class.java) ?: return null
         val total = android.health.connect.datatypes.StepsRecord.STEPS_COUNT_TOTAL
         val req = android.health.connect.AggregateRecordsRequest.Builder<Long>(
-            android.health.connect.TimeInstantRangeFilter.Builder().setStartTime(start).setEndTime(Instant.now()).build()
+            android.health.connect.TimeInstantRangeFilter.Builder().setStartTime(start).setEndTime(end).build()
         ).addAggregationType(total).build()
         val latch = CountDownLatch(1); var out: Long? = null
         val pool = Executors.newSingleThreadExecutor()
@@ -95,6 +103,13 @@ object HealthSteps {
     fun sync(c: Context): Boolean {
         val hc = readToday(c) ?: return false
         Steps.calibrate(c, hc)
+        // Fill in the last 7 days from Samsung Health (once a day), for the 7-day average
+        if (!Steps.historyFetchedToday(c)) {
+            val today = LocalDate.now()
+            val days = (1..7).mapNotNull { n -> val d = today.minusDays(n.toLong()); readDay(c, d)?.let { d to it } }
+            if (days.isNotEmpty()) Steps.saveHistory(c, days)
+        }
+        Steps.raiseGoalsToAverage(c)
         return true
     }
 }
