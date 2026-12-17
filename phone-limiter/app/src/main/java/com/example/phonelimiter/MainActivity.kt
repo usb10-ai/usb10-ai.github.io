@@ -370,7 +370,13 @@ class MainActivity : Activity() {
                                 Thread {
                                     val ok = HealthSteps.sync(c)
                                     if (ok) Steps.autoTick(c)
-                                    val msg = if (ok) "Health Connect says ${Steps.fmt(Steps.today(c))} steps today. If Samsung Health shows more, open Samsung Health once so it shares its latest steps, then sync again."
+                                    val names = mapOf(HealthSteps.SAMSUNG_HEALTH to "Samsung Health", "com.google.android.apps.fitness" to "Google Fit",
+                                        "com.google.android.apps.healthdata" to "Health Connect", packageName to "Phone Limiter")
+                                    val detail = HealthSteps.lastBreakdown.entries.sortedByDescending { it.value }
+                                        .joinToString("\n") { "  ${names[it.key] ?: it.key}: ${Steps.fmt(it.value)}" }
+                                    val msg = if (ok) "Today: ${Steps.fmt(Steps.today(c))} steps\n\nHealth Connect total: ${HealthSteps.lastAggregate?.let { Steps.fmt(it) } ?: "—"}" +
+                                        "\nRecords by app:\n" + detail.ifEmpty { "  (none readable)" } +
+                                        "\n\nIf Samsung Health still shows more, please send me a screenshot of this."
                                               else "Couldn't read steps: ${HealthSteps.lastError ?: "unknown reason"}"
                                     runOnUiThread {
                                         habitsHook?.invoke()

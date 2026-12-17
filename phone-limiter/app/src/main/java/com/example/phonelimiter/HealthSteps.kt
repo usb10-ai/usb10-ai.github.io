@@ -73,17 +73,65 @@ object HealthSteps {
     /** Why the last read failed (shown by "Sync now"). */
     @Volatile var lastError: String? = null
 
+    /** Last per-app breakdown of today's steps (shown by "Sync now"): package -> steps. */
+    @Volatile var lastBreakdown: Map<String, Long> = emptyMap()
+    @Volatile var lastAggregate: Long? = null
+    const val SAMSUNG_HEALTH = "com.sec.android.app.shealth"
+
+    /**
+     * Health Connect's own total can be lower than Samsung Health's (it de-duplicates overlapping
+     * phone/watch records its own way). When Samsung Health's own records add up to more, use those,
+     * so the number matches what the Samsung Health app shows.
+     */
     private fun readRange(c: Context, start: Instant, end: Instant): Long? {
         lastError = null
         if (!granted(c)) { lastError = "Steps permission is not allowed in Health Connect"; return null }
-        return if (builtIn) readBuiltIn(c, start, end) else runCatching {
+        val agg = if (builtIn) readBuiltIn(c, start, end) else runCatching {
             runBlocking {
                 HealthConnectClient.getOrCreate(c).aggregate(
                     AggregateRequest(setOf(StepsRecord.COUNT_TOTAL), TimeRangeFilter.between(start, end))
                 )[StepsRecord.COUNT_TOTAL] ?: 0L
             }
         }.onFailure { lastError = it.message ?: it.javaClass.simpleName }.getOrNull()
+        val bySource = (if (builtIn) sourcesBuiltIn(c, start, end) else sourcesLib(c, start, end)) ?: emptyMap()
+        lastAggregate = agg; lastBreakdown = bySource
+        val samsung = bySource[SAMSUNG_HEALTH]
+        return when {
+            agg == null -> samsung
+            samsung != null && samsung > agg -> samsung
+            else -> agg
+        }
     }
+
+    private fun sourcesLib(c: Context, start: Instant, end: Instant): Map<String, Long>? = runCatching {
+        runBlocking {
+            HealthConnectClient.getOrCreate(c).readRecords(
+                androidx.health.connect.client.request.ReadRecordsRequest(StepsRecord::class, TimeRangeFilter.between(start, end), pageSize = 5000)
+            ).records.filter { !it.startTime.isBefore(start) }
+                .groupBy { it.metadata.dataOrigin.packageName }.mapValues { (_, l) -> l.sumOf { it.count } }
+        }
+    }.getOrNull()
+
+    @RequiresApi(34)
+    private fun sourcesBuiltIn(c: Context, start: Instant, end: Instant): Map<String, Long>? = runCatching {
+        val hcm = c.getSystemService(android.health.connect.HealthConnectManager::class.java) ?: return null
+        val req = android.health.connect.ReadRecordsRequestUsingFilters.Builder(android.health.connect.datatypes.StepsRecord::class.java)
+            .setTimeRangeFilter(android.health.connect.TimeInstantRangeFilter.Builder().setStartTime(start).setEndTime(end).build())
+            .setPageSize(5000).build()
+        val latch = CountDownLatch(1); var out: Map<String, Long>? = null
+        val pool = Executors.newSingleThreadExecutor()
+        hcm.readRecords(req, pool, object : android.os.OutcomeReceiver<
+                android.health.connect.ReadRecordsResponse<android.health.connect.datatypes.StepsRecord>, android.health.connect.HealthConnectException> {
+            override fun onResult(r: android.health.connect.ReadRecordsResponse<android.health.connect.datatypes.StepsRecord>) {
+                out = r.records.filter { !it.startTime.isBefore(start) }
+                    .groupBy { it.metadata.dataOrigin.packageName ?: "?" }.mapValues { (_, l) -> l.sumOf { it.count } }
+                latch.countDown()
+            }
+            override fun onError(e: android.health.connect.HealthConnectException) { latch.countDown() }
+        })
+        latch.await(10, TimeUnit.SECONDS); pool.shutdown()
+        out
+    }.getOrNull()
 
     @RequiresApi(34)
     private fun readBuiltIn(c: Context, start: Instant, end: Instant): Long? = runCatching {
