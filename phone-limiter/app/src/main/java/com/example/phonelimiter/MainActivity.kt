@@ -20,6 +20,8 @@ class MainActivity : Activity() {
     }
     private var habitsHook: (() -> Unit)? = null
     private var statusHook: (() -> Unit)? = null
+    /** Top layer for the fireworks when everything is done. */
+    private var fxLayer: FrameLayout? = null
     override fun onResume() { super.onResume(); Japa.ownScreensOpen++; refreshAllowedHook?.invoke(); statusHook?.invoke(); habitsHook?.invoke(); ui.postDelayed(periodic, 60_000L) }
     /** Pull today's steps from Samsung Health (via Health Connect), then auto-tick step habits. */
     @Suppress("unused") private fun syncSteps() {
@@ -220,6 +222,7 @@ class MainActivity : Activity() {
         badgeCard.addView(badgeGrid)
         fun refreshBadges() {
             Badges.check(c)
+            Celebrate.check(c, fxLayer)
             val earned = Badges.earnedIds(c); val st = Badges.stats(c)
             badgeTitle.text = "Badges  ${earned.size}/${Badges.ALL.size}"
             badgeGrid.removeAllViews()
@@ -584,7 +587,9 @@ class MainActivity : Activity() {
             }
         })
         refresh()
-        setContentView(ScrollView(c).apply { setBackgroundColor(Ui.BG); addView(root) })
+        fxLayer = FrameLayout(c).apply { addView(ScrollView(c).apply { setBackgroundColor(Ui.BG); addView(root) }) }
+        setContentView(fxLayer)
+        fxLayer?.post { Celebrate.check(c, fxLayer) }
         if (b == null) Updater.check(this, silent = true) // quietly look for a newer build on launch
     }
 }
