@@ -133,6 +133,52 @@ class MainActivity : Activity() {
         if (edge != dragEdge) { dragEdge = edge; ui.removeCallbacks(autoScroll); if (edge != 0) ui.post(autoScroll) }
     }
 
+    /** The Reminders tab: today's count, the last 7 days, which apps, and each reminder's time. */
+    private fun buildReminders(page: LinearLayout) {
+        val c = this
+        page.removeAllViews()
+        val d0 = java.time.LocalDate.now()
+        val log = ScreenTime.reminderLog(c, d0)
+        val count = ScreenTime.reminders(c, d0)
+        page.addView(Ui.card(c).apply {
+            addView(Ui.text(c, "Reminders today", 14f, Ui.MUTED))
+            addView(Ui.text(c, "$count", 44f, bold = true))
+            val y = ScreenTime.reminders(c, d0.minusDays(1))
+            addView(Ui.text(c, when { count < y -> "▼ ${y - count} fewer than yesterday ($y)"; count > y -> "▲ ${count - y} more than yesterday ($y)"; else -> "Same as yesterday ($y)" }, 15f, Ui.MUTED))
+            val days = (6 downTo 0).map { d0.minusDays(it.toLong()) }
+            addView(BarChart(c).apply {
+                unit = 1L; fmt = { it.toString() }
+                values = days.map { ScreenTime.reminders(c, it).toLong() }
+                labels = days.map { if (it == d0) "Today" else it.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault()) }
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, 140)).apply { topMargin = Ui.dp(c, 12) })
+        })
+        val byApp = log.filter { it.app.isNotBlank() }.groupingBy { it.app }.eachCount().entries.sortedByDescending { it.value }
+        if (byApp.isNotEmpty()) page.addView(Ui.card(c).apply {
+            addView(Ui.text(c, "Reminded while using", 18f, bold = true))
+            byApp.take(8).forEach { (app, n) ->
+                addView(LinearLayout(c).apply {
+                    setPadding(0, Ui.dp(c, 6), 0, 0)
+                    addView(Ui.text(c, app, 16f), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                    addView(Ui.text(c, "$n×", 16f, Ui.MUTED))
+                })
+            }
+        })
+        page.addView(Ui.card(c).apply {
+            addView(Ui.text(c, "Today's reminders", 18f, bold = true))
+            if (log.isEmpty()) addView(Ui.text(c,
+                if (count > 0) "$count reminders today. Times are listed from now on (this build started keeping them)." else "No reminders yet today 👍",
+                14f, Ui.MUTED).apply { setPadding(0, Ui.dp(c, 6), 0, 0) })
+            log.asReversed().forEach { r ->
+                addView(LinearLayout(c).apply {
+                    setPadding(0, Ui.dp(c, 8), 0, 0)
+                    addView(Ui.text(c, r.time, 16f, Ui.ACCENT, true), LinearLayout.LayoutParams(Ui.dp(c, 64), ViewGroup.LayoutParams.WRAP_CONTENT))
+                    addView(Ui.text(c, r.kind + if (r.app.isNotBlank()) "  ·  ${r.app}" else "", 15f),
+                        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                })
+            }
+        })
+    }
+
     /** The ⠿ grip: press and drag it to move a row. */
     private fun dragHandle() = TextView(this).apply {
         text = "⠿"; textSize = 22f; setTextColor(Ui.MUTED)
@@ -185,23 +231,27 @@ class MainActivity : Activity() {
         root.addView(Ui.text(c, "Phone Limiter", 30f, bold = true))
         root.addView(Ui.text(c, "Take breaks. Sleep at night.  ·  ${BuildConfig.VERSION_NAME}", 15f, Ui.MUTED))
 
-        // Two tabs: Today (daily things) and Settings
+        // Three tabs: Today (daily things), Reminders, Settings
         val today = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+        val remindersPage = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; visibility = android.view.View.GONE }
         val settingsPage = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; visibility = android.view.View.GONE }
-        val tabToday = Ui.button(c, "Today"); val tabSettings = Ui.button(c, "Settings")
+        val tabToday = Ui.button(c, "Today"); val tabRem = Ui.button(c, "Reminders"); val tabSettings = Ui.button(c, "Settings")
+        val pages = listOf(today, remindersPage, settingsPage); val tabs = listOf(tabToday, tabRem, tabSettings)
         fun showTab(t: Int) {
-            today.visibility = if (t == 0) android.view.View.VISIBLE else android.view.View.GONE
-            settingsPage.visibility = if (t == 1) android.view.View.VISIBLE else android.view.View.GONE
-            tabToday.background = Ui.rounded(if (t == 0) Ui.ACCENT else Ui.CARD, 14f, c)
-            tabSettings.background = Ui.rounded(if (t == 1) Ui.ACCENT else Ui.CARD, 14f, c)
+            pages.forEachIndexed { i, p -> p.visibility = if (i == t) android.view.View.VISIBLE else android.view.View.GONE }
+            tabs.forEachIndexed { i, b -> b.background = Ui.rounded(if (i == t) Ui.ACCENT else Ui.CARD, 14f, c) }
+            if (t == 1) buildReminders(remindersPage)
         }
-        tabToday.setOnClickListener { showTab(0) }; tabSettings.setOnClickListener { showTab(1) }
+        tabs.forEachIndexed { i, b -> b.setOnClickListener { showTab(i) }; b.textSize = 15f }
         root.addView(LinearLayout(c).apply {
             setPadding(0, Ui.dp(c, 8), 0, 0)
-            addView(tabToday, LinearLayout.LayoutParams(0, Ui.dp(c, 46), 1f).apply { rightMargin = Ui.dp(c, 6) })
-            addView(tabSettings, LinearLayout.LayoutParams(0, Ui.dp(c, 46), 1f).apply { leftMargin = Ui.dp(c, 6) })
+            tabs.forEachIndexed { i, b ->
+                addView(b, LinearLayout.LayoutParams(0, Ui.dp(c, 46), 1f).apply {
+                    if (i > 0) leftMargin = Ui.dp(c, 4); if (i < tabs.lastIndex) rightMargin = Ui.dp(c, 4)
+                })
+            }
         })
-        root.addView(today); root.addView(settingsPage)
+        root.addView(today); root.addView(remindersPage); root.addView(settingsPage)
         showTab(0)
 
         // Status + start/stop
@@ -258,7 +308,7 @@ class MainActivity : Activity() {
                         diff <= 0 -> "▼ ${ScreenTime.format(-diff)} less than yesterday so far"
                         else -> "▲ ${ScreenTime.format(diff)} more than yesterday"
                     }
-                    stCompare.text = "$cmp  ·  Reminders today: ${ScreenTime.reminders(c, d0)}"
+                    stCompare.text = cmp
                     chart.values = values
                     chart.labels = days.map { if (it == d0) "Today" else it.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault()) }
                 }

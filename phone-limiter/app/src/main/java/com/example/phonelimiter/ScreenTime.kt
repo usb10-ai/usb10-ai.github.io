@@ -16,10 +16,23 @@ object ScreenTime {
     }
     fun msOn(c: Context, day: LocalDate) = sp(c).getLong("ms_$day", 0L)
 
-    fun addReminder(c: Context) {
-        val k = "rem_${LocalDate.now()}"
-        sp(c).edit().putInt(k, sp(c).getInt(k, 0) + 1).apply()
+    data class Reminder(val time: String, val kind: String, val app: String)
+
+    /** Counts a reminder and logs when it came, what kind it was and which app was open. */
+    fun addReminder(c: Context, kind: String = "Break", app: String = "") {
+        val d = LocalDate.now()
+        val k = "rem_$d"
+        val time = java.time.LocalTime.now().withNano(0).toString().take(5)
+        val line = listOf(time, kind, app).joinToString("|") { it.replace("|", " ").replace("\n", " ") }
+        val old = sp(c).getString("log_$d", "") ?: ""
+        sp(c).edit().putInt(k, sp(c).getInt(k, 0) + 1)
+            .putString("log_$d", if (old.isEmpty()) line else "$old\n$line")
+            .remove("log_${d.minusDays(8)}").apply()
     }
+    fun reminderLog(c: Context, day: LocalDate): List<Reminder> =
+        (sp(c).getString("log_$day", "") ?: "").split("\n").filter { it.isNotBlank() }.map {
+            val p = it.split("|"); Reminder(p.getOrElse(0) { "" }, p.getOrElse(1) { "" }, p.getOrElse(2) { "" })
+        }
     fun reminders(c: Context, day: LocalDate) = sp(c).getInt("rem_$day", 0)
 
     /** e.g. 0m, 45m, 2h 5m */

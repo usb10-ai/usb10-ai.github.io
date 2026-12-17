@@ -147,8 +147,13 @@ class UsageService : Service() {
         }
     }
 
+    /** Name of the app on screen now (for the reminder log). */
+    private fun fgLabel(): String = runCatching {
+        if (!Restriction.usageAccessGranted(this)) "" else detector.foreground()?.let { Restriction.appLabel(this, it) } ?: ""
+    }.getOrDefault("")
+
     private fun nudge(title: String, text: String, mins: Int, night: Boolean) {
-        ScreenTime.addReminder(this)
+        ScreenTime.addReminder(this, if (night) "🌙 Night" else "⏸ Break · $mins min", fgLabel())
         val breakIntent = Intent(this, BreakActivity::class.java)
             .putExtra("minutes", mins).putExtra("night", night).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val pi = PendingIntent.getActivity(this, 0, breakIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -200,7 +205,7 @@ class UsageService : Service() {
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.OPAQUE)
         runCatching { wm.addView(v, lp); overlay = v; overlayIsRestriction = true }
-        ScreenTime.addReminder(this)
+        ScreenTime.addReminder(this, if (night) "🔒 Blocked at night" else "🔒 Blocked", Restriction.appLabel(this, fg))
         (getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
             .vibrate(VibrationEffect.createWaveform(longArrayOf(0, 300, 150, 300), -1))
     }
