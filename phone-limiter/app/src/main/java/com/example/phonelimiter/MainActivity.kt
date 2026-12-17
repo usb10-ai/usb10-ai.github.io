@@ -16,7 +16,7 @@ class MainActivity : Activity() {
     private var summaryHook: (() -> Unit)? = null
     private val ui = android.os.Handler(android.os.Looper.getMainLooper())
     private val periodic = object : Runnable {
-        override fun run() { summaryHook?.invoke(); statusHook?.invoke(); syncSteps(); ui.postDelayed(this, 60_000L) }
+        override fun run() { summaryHook?.invoke(); statusHook?.invoke(); ui.postDelayed(this, 60_000L) }
     }
     private var habitsHook: (() -> Unit)? = null
     private var statusHook: (() -> Unit)? = null

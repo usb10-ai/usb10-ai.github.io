@@ -38,7 +38,7 @@ class UsageService : Service() {
             }
             if (++ticks % 10 == 0) updateStatus()
             // every ~5 minutes of screen-on time, line steps up with Samsung Health
-            if (ticks % 20 == 0 && Steps.hasStepHabit(this@UsageService)) syncHealth() // every minute
+            // No background Health Connect sync (saves battery): it syncs when Phone Limiter is opened.
             handler.postDelayed(this, 3_000L)
         }
     }
@@ -63,10 +63,6 @@ class UsageService : Service() {
         }
         override fun onAccuracyChanged(s: android.hardware.Sensor?, a: Int) {}
     }
-
-    private fun syncHealth() = Thread {
-        if (HealthSteps.sync(this) && Steps.autoTick(this)) handler.post { updateStatus() }
-    }.start()
 
     private fun ensureStepListener() {
         if (stepListening || !Steps.permitted(this)) return
