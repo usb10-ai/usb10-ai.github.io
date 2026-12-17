@@ -152,6 +152,19 @@ class MainActivity : Activity() {
                 labels = days.map { if (it == d0) "Today" else it.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault()) }
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, 140)).apply { topMargin = Ui.dp(c, 12) })
         })
+        // Today's reminders by hour
+        page.addView(Ui.card(c).apply {
+            addView(Ui.text(c, "Today by hour", 18f, bold = true))
+            val now = java.time.LocalTime.now().hour
+            val perHour = LongArray(24).also { a -> log.forEach { r -> r.time.take(2).toIntOrNull()?.let { h -> if (h in 0..23) a[h]++ } } }
+            val hours = (0..now).toList()
+            addView(BarChart(c).apply {
+                unit = 1L; fmt = { it.toString() }
+                values = hours.map { perHour[it] }
+                labels = hours.map { h -> if (h % 3 == 0 || h == now) "${h}h" else "" }
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, 140)).apply { topMargin = Ui.dp(c, 8) })
+            if (log.isEmpty() && count > 0) addView(Ui.text(c, "Times are kept from this update on.", 13f, Ui.MUTED))
+        })
         val byApp = log.filter { it.app.isNotBlank() }.groupingBy { it.app }.eachCount().entries.sortedByDescending { it.value }
         if (byApp.isNotEmpty()) page.addView(Ui.card(c).apply {
             addView(Ui.text(c, "Reminded while using", 18f, bold = true))
