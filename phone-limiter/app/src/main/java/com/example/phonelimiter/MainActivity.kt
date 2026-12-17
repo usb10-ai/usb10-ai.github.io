@@ -366,6 +366,17 @@ class MainActivity : Activity() {
                                 "\n(Tomorrow's goal = the higher of the two)" +
                                 "\n\nLast synced with Samsung Health: ${Steps.syncedAt(c)}")
                             .setPositiveButton("OK", null)
+                            .setNegativeButton("✏️ Enter") { _, _ ->
+                                val input = EditText(c).apply { inputType = android.text.InputType.TYPE_CLASS_NUMBER; hint = "e.g. 5132" }
+                                android.app.AlertDialog.Builder(c).setTitle("Steps in Samsung Health now")
+                                    .setMessage("Type the number Samsung Health shows (it includes your watch). Later steps keep adding on top of it today.")
+                                    .setView(input)
+                                    .setPositiveButton("Save") { _, _ ->
+                                        input.text.toString().replace(",", "").toLongOrNull()?.let {
+                                            Steps.enterToday(c, it); Steps.autoTick(c); habitsHook?.invoke()
+                                        }
+                                    }.setNegativeButton("Cancel", null).show()
+                            }
                             .setNeutralButton("🔄 Sync now") { _, _ ->
                                 Thread {
                                     val ok = HealthSteps.sync(c)

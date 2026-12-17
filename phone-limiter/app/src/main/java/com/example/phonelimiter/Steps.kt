@@ -46,9 +46,22 @@ object Steps {
     fun sensorToday(c: Context): Long = load(c)?.takeIf { it.day == LocalDate.now().toString() }?.steps ?: 0L
 
     /** Best figure: the sensor count shifted to match Samsung Health at the last sync. */
-    fun today(c: Context): Long {
+    fun today(c: Context): Long = autoToday(c) + extraToday(c)
+
+    /** What Health Connect / the phone sensor count (no watch steps). */
+    fun autoToday(c: Context): Long {
         val off = if (sp(c).getString("offDay", "") == LocalDate.now().toString()) sp(c).getLong("offset", 0L) else 0L
         return (sensorToday(c) + off).coerceAtLeast(0L)
+    }
+
+    /** Steps only Samsung Health sees (e.g. from the watch), from the number typed in today. */
+    private fun extraToday(c: Context): Long =
+        if (sp(c).getString("extraDay", "") == LocalDate.now().toString()) sp(c).getLong("extra", 0L) else 0L
+
+    /** User typed Samsung Health's figure: keep the difference and add it on top as the day goes on. */
+    fun enterToday(c: Context, samsung: Long) {
+        sp(c).edit().putString("extraDay", LocalDate.now().toString())
+            .putLong("extra", (samsung - autoToday(c)).coerceAtLeast(0L)).apply()
     }
 
     /** Remember the difference to Samsung Health's total so later sensor steps add on top of it. */
