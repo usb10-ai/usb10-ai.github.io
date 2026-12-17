@@ -363,8 +363,21 @@ class MainActivity : Activity() {
                             .setMessage(days.joinToString("\n") { (d, n) ->
                                 "${d.dayOfWeek.name.take(3).lowercase().replaceFirstChar { it.uppercase() }} ${d.dayOfMonth}:  ${Steps.fmt(n.toLong())}" } +
                                 "\n\nAverage: ${Steps.fmt(Steps.avg7(c).toLong())}  ·  goal: ${Steps.fmt(goal.toLong())}" +
-                                "\n(Tomorrow's goal = the higher of the two)")
-                            .setPositiveButton("OK", null).show()
+                                "\n(Tomorrow's goal = the higher of the two)" +
+                                "\n\nLast synced with Samsung Health: ${Steps.syncedAt(c)}")
+                            .setPositiveButton("OK", null)
+                            .setNeutralButton("🔄 Sync now") { _, _ ->
+                                Thread {
+                                    val ok = HealthSteps.sync(c)
+                                    if (ok) Steps.autoTick(c)
+                                    val msg = if (ok) "Health Connect says ${Steps.fmt(Steps.today(c))} steps today. If Samsung Health shows more, open Samsung Health once so it shares its latest steps, then sync again."
+                                              else "Couldn't read steps: ${HealthSteps.lastError ?: "unknown reason"}"
+                                    runOnUiThread {
+                                        habitsHook?.invoke()
+                                        android.app.AlertDialog.Builder(c).setMessage(msg).setPositiveButton("OK", null).show()
+                                    }
+                                }.start()
+                            }.show()
                     }
                     show(); stepLabelUpdaters.add(::show)
                     nameCol.addView(label)

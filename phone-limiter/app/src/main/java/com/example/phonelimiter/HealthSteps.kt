@@ -70,15 +70,19 @@ object HealthSteps {
         return readRange(c, day.atStartOfDay(z).toInstant(), day.plusDays(1).atStartOfDay(z).toInstant())
     }
 
+    /** Why the last read failed (shown by "Sync now"). */
+    @Volatile var lastError: String? = null
+
     private fun readRange(c: Context, start: Instant, end: Instant): Long? {
-        if (!granted(c)) return null
+        lastError = null
+        if (!granted(c)) { lastError = "Steps permission is not allowed in Health Connect"; return null }
         return if (builtIn) readBuiltIn(c, start, end) else runCatching {
             runBlocking {
                 HealthConnectClient.getOrCreate(c).aggregate(
                     AggregateRequest(setOf(StepsRecord.COUNT_TOTAL), TimeRangeFilter.between(start, end))
                 )[StepsRecord.COUNT_TOTAL] ?: 0L
             }
-        }.getOrNull()
+        }.onFailure { lastError = it.message ?: it.javaClass.simpleName }.getOrNull()
     }
 
     @RequiresApi(34)
@@ -93,11 +97,12 @@ object HealthSteps {
         hcm.aggregate(req, pool, object : android.os.OutcomeReceiver<
                 android.health.connect.AggregateRecordsResponse<Long>, android.health.connect.HealthConnectException> {
             override fun onResult(r: android.health.connect.AggregateRecordsResponse<Long>) { out = r.get(total) ?: 0L; latch.countDown() }
-            override fun onError(e: android.health.connect.HealthConnectException) { latch.countDown() }
+            override fun onError(e: android.health.connect.HealthConnectException) { lastError = e.message ?: "error ${e.errorCode}"; latch.countDown() }
         })
-        latch.await(10, TimeUnit.SECONDS); pool.shutdown()
+        if (!latch.await(10, TimeUnit.SECONDS)) lastError = "Health Connect did not answer"
+        pool.shutdown()
         out
-    }.getOrNull()
+    }.onFailure { lastError = it.message ?: it.javaClass.simpleName }.getOrNull()
 
     /** Lines the app's step count up with Samsung Health. Returns true if it worked. Off main thread. */
     fun sync(c: Context): Boolean {
