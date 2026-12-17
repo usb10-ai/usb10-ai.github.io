@@ -113,6 +113,26 @@ class MainActivity : Activity() {
             .show()
     }
 
+    // ---- auto-scroll while dragging a row near the top/bottom of the screen ----
+    private var mainScroll: ScrollView? = null
+    private var dragEdge = 0
+    private val autoScroll = object : Runnable {
+        override fun run() {
+            val sv = mainScroll ?: return
+            if (dragEdge == 0) return
+            sv.scrollBy(0, dragEdge * Ui.dp(this@MainActivity, 14))
+            ui.postDelayed(this, 16L)
+        }
+    }
+    /** Finger at screen y [rawY] during a drag: scroll when it is near an edge. */
+    private fun dragAt(rawY: Float) {
+        val sv = mainScroll ?: return
+        val l = IntArray(2); sv.getLocationOnScreen(l)
+        val zone = Ui.dp(this, 90)
+        val edge = when { rawY < l[1] + zone -> -1; rawY > l[1] + sv.height - zone -> 1; else -> 0 }
+        if (edge != dragEdge) { dragEdge = edge; ui.removeCallbacks(autoScroll); if (edge != 0) ui.post(autoScroll) }
+    }
+
     /** The ⠿ grip: press and drag it to move a row. */
     private fun dragHandle() = TextView(this).apply {
         text = "⠿"; textSize = 22f; setTextColor(Ui.MUTED)
@@ -140,7 +160,8 @@ class MainActivity : Activity() {
                     ((e.localState as? Pair<*, *>)?.second as? Int)?.let { from -> if (from != index) onMove(from, index) }
                     true
                 }
-                android.view.DragEvent.ACTION_DRAG_ENDED -> { v.background = null; v.alpha = 1f; true }
+                android.view.DragEvent.ACTION_DRAG_LOCATION -> { val l = IntArray(2); v.getLocationOnScreen(l); dragAt(l[1] + e.y); true }
+                android.view.DragEvent.ACTION_DRAG_ENDED -> { v.background = null; v.alpha = 1f; dragEdge = 0; true }
                 else -> true
             }
         }
@@ -626,7 +647,19 @@ class MainActivity : Activity() {
             }
         })
         refresh()
-        fxLayer = FrameLayout(c).apply { addView(ScrollView(c).apply { setBackgroundColor(Ui.BG); addView(root) }) }
+        mainScroll = ScrollView(c).apply {
+            setBackgroundColor(Ui.BG); addView(root)
+            // also follow the finger over parts of the page that aren't rows
+            setOnDragListener { v, e ->
+                when (e.action) {
+                    android.view.DragEvent.ACTION_DRAG_STARTED -> true
+                    android.view.DragEvent.ACTION_DRAG_LOCATION -> { val l = IntArray(2); v.getLocationOnScreen(l); dragAt(l[1] + e.y); true }
+                    android.view.DragEvent.ACTION_DRAG_ENDED -> { dragEdge = 0; true }
+                    else -> true
+                }
+            }
+        }
+        fxLayer = FrameLayout(c).apply { addView(mainScroll) }
         setContentView(fxLayer)
         fxLayer?.post { Celebrate.check(c, fxLayer) }
         if (b == null) Updater.check(this, silent = true) // quietly look for a newer build on launch
