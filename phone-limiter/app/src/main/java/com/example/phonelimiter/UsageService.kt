@@ -38,7 +38,7 @@ class UsageService : Service() {
             }
             if (++ticks % 10 == 0) updateStatus()
             // every ~5 minutes of screen-on time, line steps up with Samsung Health
-            if (ticks % 100 == 0 && Steps.hasStepHabit(this@UsageService)) syncHealth()
+            if (ticks % 20 == 0 && Steps.hasStepHabit(this@UsageService)) syncHealth() // every minute
             handler.postDelayed(this, 3_000L)
         }
     }

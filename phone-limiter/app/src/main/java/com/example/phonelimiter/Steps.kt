@@ -54,10 +54,12 @@ object Steps {
     /** Remember the difference to Samsung Health's total so later sensor steps add on top of it. */
     fun calibrate(c: Context, healthTotal: Long) {
         sp(c).edit().putString("offDay", LocalDate.now().toString())
-            .putLong("offset", healthTotal - sensorToday(c)).putBoolean("fromHealth", true).apply()
+            .putLong("offset", healthTotal - sensorToday(c)).putBoolean("fromHealth", true)
+            .putLong("syncedAt", System.currentTimeMillis()).apply()
     }
 
     fun fromHealth(c: Context) = sp(c).getBoolean("fromHealth", false)
+    fun syncedAt(c: Context): String = sp(c).getLong("syncedAt", 0L).let { if (it == 0L) "—" else Prefs.clock(it) }
 
     fun hasStepHabit(c: Context) = (0 until Habits.count(c)).any { goalOf(Habits.name(c, it)) != null }
 

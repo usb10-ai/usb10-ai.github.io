@@ -16,7 +16,7 @@ class MainActivity : Activity() {
     private var summaryHook: (() -> Unit)? = null
     private val ui = android.os.Handler(android.os.Looper.getMainLooper())
     private val periodic = object : Runnable {
-        override fun run() { summaryHook?.invoke(); statusHook?.invoke(); ui.postDelayed(this, 60_000L) }
+        override fun run() { summaryHook?.invoke(); statusHook?.invoke(); syncSteps(); ui.postDelayed(this, 60_000L) }
     }
     private var habitsHook: (() -> Unit)? = null
     private var statusHook: (() -> Unit)? = null
@@ -352,7 +352,7 @@ class MainActivity : Activity() {
                     fun show() {
                         label.text = when {
                             !Steps.permitted(c) && !Steps.fromHealth(c) -> "Allow Physical activity (Settings tab) to count steps automatically"
-                            Steps.fromHealth(c) -> "👟 ${Steps.fmt(Steps.today(c))} / ${Steps.fmt(goal.toLong())} steps · 7-day avg ${Steps.fmt(Steps.avg7(c).toLong())} (Samsung Health) · ticks itself"
+                            Steps.fromHealth(c) -> "👟 ${Steps.fmt(Steps.today(c))} / ${Steps.fmt(goal.toLong())} steps · 7-day avg ${Steps.fmt(Steps.avg7(c).toLong())} · Samsung Health, synced ${Steps.syncedAt(c)} · ticks itself"
                             else -> "👟 ${Steps.fmt(Steps.today(c))} / ${Steps.fmt(goal.toLong())} steps · 7-day avg ${Steps.fmt(Steps.avg7(c).toLong())} · tap to sync with Samsung Health"
                         }
                     }
