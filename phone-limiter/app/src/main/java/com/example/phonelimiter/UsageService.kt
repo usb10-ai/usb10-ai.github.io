@@ -27,7 +27,7 @@ class UsageService : Service() {
     }
     private val tick = object : Runnable {
         override fun run() {
-            accrue(); ensureStepListener()
+            accrue()
             val t = now(); val dt = if (lastTick > 0) (t - lastTick).coerceIn(0L, 10_000L) else 0L; lastTick = t
             when {
                 // Chanting on the counter screen is a break from the phone: fresh session after.
@@ -64,7 +64,8 @@ class UsageService : Service() {
         override fun onAccuracyChanged(s: android.hardware.Sensor?, a: Int) {}
     }
 
-    private fun ensureStepListener() {
+    /** Not used: steps are only read when you tap Sync now (saves battery). */
+    @Suppress("unused") private fun ensureStepListener() {
         if (stepListening || !Steps.permitted(this)) return
         val sm = getSystemService(SENSOR_SERVICE) as android.hardware.SensorManager
         val sensor = sm.getDefaultSensor(android.hardware.Sensor.TYPE_STEP_COUNTER) ?: return
@@ -74,7 +75,6 @@ class UsageService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        ensureStepListener()
         tracker = SessionTracker(Prefs.limitMin(this) * 60_000L, Prefs.breakMin(this) * 60_000L)
         val pm = getSystemService(POWER_SERVICE) as PowerManager
         if (pm.isInteractive) { lastAccrue = now(); tracker.onScreenOn(now()); startTicking() }
@@ -93,7 +93,7 @@ class UsageService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_REFRESH -> { ensureStepListener(); updateStatus() }
+            ACTION_REFRESH -> updateStatus()
             ACTION_SNOOZE -> {
                 tracker.snooze(now(), Habits.snoozeMs(this))
                 getSystemService(NotificationManager::class.java).cancel(2)

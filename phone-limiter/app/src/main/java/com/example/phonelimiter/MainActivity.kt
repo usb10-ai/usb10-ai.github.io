@@ -20,9 +20,9 @@ class MainActivity : Activity() {
     }
     private var habitsHook: (() -> Unit)? = null
     private var statusHook: (() -> Unit)? = null
-    override fun onResume() { super.onResume(); Japa.ownScreensOpen++; refreshAllowedHook?.invoke(); statusHook?.invoke(); habitsHook?.invoke(); syncSteps(); ui.postDelayed(periodic, 60_000L) }
+    override fun onResume() { super.onResume(); Japa.ownScreensOpen++; refreshAllowedHook?.invoke(); statusHook?.invoke(); habitsHook?.invoke(); ui.postDelayed(periodic, 60_000L) }
     /** Pull today's steps from Samsung Health (via Health Connect), then auto-tick step habits. */
-    private fun syncSteps() {
+    @Suppress("unused") private fun syncSteps() {
         if (!Steps.hasStepHabit(this)) return
         Thread {
             if (HealthSteps.sync(this)) { Steps.autoTick(this); runOnUiThread { habitsHook?.invoke() } }
@@ -352,7 +352,7 @@ class MainActivity : Activity() {
                     fun show() {
                         label.text = when {
                             !Steps.permitted(c) && !Steps.fromHealth(c) -> "Allow Physical activity (Settings tab) to count steps automatically"
-                            Steps.fromHealth(c) -> "👟 ${Steps.fmt(Steps.today(c))} / ${Steps.fmt(goal.toLong())} steps · 7-day avg ${Steps.fmt(Steps.avg7(c).toLong())} · Samsung Health, synced ${Steps.syncedAt(c)} · ticks itself"
+                            Steps.fromHealth(c) -> "👟 ${Steps.fmt(Steps.today(c))} / ${Steps.fmt(goal.toLong())} steps · 7-day avg ${Steps.fmt(Steps.avg7(c).toLong())} · synced ${Steps.syncedAt(c)} · tap to sync"
                             else -> "👟 ${Steps.fmt(Steps.today(c))} / ${Steps.fmt(goal.toLong())} steps · 7-day avg ${Steps.fmt(Steps.avg7(c).toLong())} · tap to sync with Samsung Health"
                         }
                     }
