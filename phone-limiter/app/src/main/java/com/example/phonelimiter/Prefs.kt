@@ -66,6 +66,31 @@ object Prefs {
         e.apply()
     }
 
+    /** Drag-and-drop reorder: moves priority [from] to position [to]. */
+    fun moveTask(c: Context, from: Int, to: Int) { rollover(c); moveRows(sp(c), listOf("task", "done"), taskCount(c), from, to) }
+
+    /** Moves row [from] to [to] for every per-row key ("name0", "dates0", ...), keeping their types. */
+    fun moveRows(p: android.content.SharedPreferences, prefixes: List<String>, count: Int, from: Int, to: Int) {
+        if (from == to || from !in 0 until count || to !in 0 until count) return
+        val all = p.all
+        val rows = (0 until count).map { i -> prefixes.associateWith { all["$it$i"] } }.toMutableList()
+        rows.add(to, rows.removeAt(from))
+        val e = p.edit()
+        rows.forEachIndexed { i, row ->
+            row.forEach { (k, v) ->
+                val key = "$k$i"
+                when (v) {
+                    null -> e.remove(key)
+                    is String -> e.putString(key, v)
+                    is Boolean -> e.putBoolean(key, v)
+                    is Int -> e.putInt(key, v)
+                    is Long -> e.putLong(key, v)
+                }
+            }
+        }
+        e.commit()
+    }
+
     fun pendingTasks(c: Context): List<String> =
         (0 until taskCount(c)).filter { taskText(c, it).isNotBlank() && !taskDone(c, it) }.map { taskText(c, it).trim() }
 }

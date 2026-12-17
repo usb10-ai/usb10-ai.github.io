@@ -113,6 +113,39 @@ class MainActivity : Activity() {
             .show()
     }
 
+    /** The ⠿ grip: press and drag it to move a row. */
+    private fun dragHandle() = TextView(this).apply {
+        text = "⠿"; textSize = 22f; setTextColor(Ui.MUTED)
+        setPadding(0, Ui.dp(this@MainActivity, 8), Ui.dp(this@MainActivity, 4), Ui.dp(this@MainActivity, 8))
+    }
+
+    /** Drag [row] by its [handle]; dropping it on another row calls [onMove](from, to). */
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    private fun draggable(row: android.view.View, handle: android.view.View, index: Int, list: String, onMove: (Int, Int) -> Unit) {
+        handle.setOnTouchListener { _, e ->
+            if (e.action == android.view.MotionEvent.ACTION_DOWN) {
+                row.startDragAndDrop(android.content.ClipData.newPlainText("row", index.toString()),
+                    android.view.View.DragShadowBuilder(row), list to index, 0)
+                row.alpha = 0.3f
+            }
+            true
+        }
+        row.setOnDragListener { v, e ->
+            when (e.action) {
+                android.view.DragEvent.ACTION_DRAG_STARTED -> (e.localState as? Pair<*, *>)?.first == list
+                android.view.DragEvent.ACTION_DRAG_ENTERED -> { v.setBackgroundColor(Color.parseColor("#263449")); true }
+                android.view.DragEvent.ACTION_DRAG_EXITED -> { v.background = null; true }
+                android.view.DragEvent.ACTION_DROP -> {
+                    v.background = null
+                    ((e.localState as? Pair<*, *>)?.second as? Int)?.let { from -> if (from != index) onMove(from, index) }
+                    true
+                }
+                android.view.DragEvent.ACTION_DRAG_ENDED -> { v.background = null; v.alpha = 1f; true }
+                else -> true
+            }
+        }
+    }
+
     override fun onPause() { Japa.ownScreensOpen = (Japa.ownScreensOpen - 1).coerceAtLeast(0); ui.removeCallbacks(periodic); UsageService.refresh(this); super.onPause() }
 
     override fun onCreate(b: Bundle?) {
@@ -283,11 +316,14 @@ class MainActivity : Activity() {
                     setPadding(Ui.dp(c, 12), Ui.dp(c, 8), Ui.dp(c, 4), Ui.dp(c, 8))
                     setOnClickListener { Prefs.removeTask(c, i); refreshTasks() }
                 }
+                val handle = dragHandle()
                 list.addView(LinearLayout(c).apply {
                     gravity = android.view.Gravity.CENTER_VERTICAL
+                    addView(handle)
                     addView(box)
                     addView(field, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                     addView(del)
+                    draggable(this, handle, i, "prio") { from, to -> Prefs.moveTask(c, from, to); list.post { refreshTasks() } }
                 })
             }
         }
@@ -426,11 +462,14 @@ class MainActivity : Activity() {
                         setOnClickListener { startActivity(Intent(c, CounterActivity::class.java)) }
                     })
                 }
+                val handle = dragHandle()
                 habitList.addView(LinearLayout(c).apply {
                     gravity = android.view.Gravity.CENTER_VERTICAL
+                    addView(handle)
                     addView(box)
                     addView(nameCol, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                     addView(streak); addView(del)
+                    draggable(this, handle, i, "habit") { from, to -> Habits.move(c, from, to); habitList.post { refreshHabits(); UsageService.refresh(c) } }
                 })
             }
         }

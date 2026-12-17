@@ -134,6 +134,10 @@ object Habits {
 
     fun add(c: Context) { val n = count(c); if (n < MAX) sp(c).edit().putInt("count", n + 1).putString("name$n", "").remove("dates$n").remove("since$n").remove("levelOn$n").remove("reps$n").apply() }
 
+    /** Drag-and-drop reorder: moves habit [from] to position [to] with its streak and history. */
+    fun move(c: Context, from: Int, to: Int) =
+        Prefs.moveRows(sp(c), listOf("name", "dates", "since", "levelOn", "reps"), count(c), from, to)
+
     fun remove(c: Context, i: Int) {
         val n = count(c); val e = sp(c).edit()
         for (j in i until n - 1) {
