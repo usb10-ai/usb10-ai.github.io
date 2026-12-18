@@ -108,6 +108,13 @@ th{font-size:.85rem;color:var(--ink-soft);font-weight:600}
 .chip:hover{border-color:var(--accent)}
 .qimg{display:block;max-width:100%;height:auto;background:#fff;padding:6px;border-radius:6px;border:1px solid var(--line)}
 .rv .qimg{max-width:720px}
+.qt-html p{margin:0 0 .6em}.qt-html p.c{text-align:center}
+.qf{display:block;margin:8px 0;max-width:100%;height:auto;background:#fff;padding:4px;border-radius:4px}
+table.qt{border-collapse:collapse;margin:8px 0;max-width:100%;display:block;overflow-x:auto}table.qt td{border:1px solid var(--ink-faint);padding:3px 8px;text-align:center}
+.ov{text-decoration:overline}.qt-html p .li{display:block;padding-left:1.4em;text-indent:-1em}.qt-html p .li::before{content:'• '}.qt-html p .li.n::before{content:none}.qt-html p .li.n{padding-left:2.2em;text-indent:-1.8em}.qt-html p:has(.li){margin-left:1em}
+.qt-html .li{display:block;margin:2px 0 2px 1em}
+.opt .qf{margin:2px 0}.katex{font-size:1.08em}.katex-display{overflow-x:auto;overflow-y:hidden}
+details.orig{margin:6px 0 12px;font-size:.82rem;color:var(--ink-faint)}details.orig summary{cursor:pointer}details.orig .qimg{margin-top:6px}
 .src{font-size:.8rem;color:var(--ink-faint);margin:-8px 0 12px}
 .chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 
@@ -262,7 +269,7 @@ th{font-size:.85rem;color:var(--ink-soft);font-weight:600}
           <thead><tr><th>Subject</th><th>Tests</th></tr></thead>
           <tbody id="subjBody"></tbody>
         </table></div>
-        <p class="faint">Tap a test to select it, then sign in. <b>GATE papers / PYQ tests</b> use the official GATE CE question papers and final answer keys of 2022–2026 (CE-1 and CE-2), reproduced from the official GATE website (gate2026.iitg.ac.in); question copyright rests with the organising institutes. <b>Practice</b> tests use original questions written in the GATE pattern.</p>
+        <p class="faint">Tap a test to select it, then sign in. <b>GATE papers / PYQ tests</b> use the official GATE CE question papers and final answer keys of 2022–2026 (CE-1 and CE-2), typed from the official papers on the GATE website (gate2026.iitg.ac.in), with figures taken from the papers; question copyright rests with the organising institutes. <b>Practice</b> tests use original questions written in the GATE pattern.</p>
       </div>
       <div class="card">
         <h2>Candidate login</h2>
@@ -441,6 +448,9 @@ Transportation Engineering; Geomatics Engineering. Or set "subject":"Any name" t
 
 <div id="modal" class="modal hidden"><div class="card" id="modalCard"></div></div>
 
+<link rel="stylesheet" href="katex/katex.min.css">
+<script src="katex/katex.min.js"></script>
+<script src="katex/contrib/auto-render.min.js"></script>
 <script src="version.js"></script>
 <script src="questions.js"></script>
 <script src="questions-mock2.js"></script>
@@ -456,6 +466,9 @@ function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){
 function del(k){ try{ localStorage.removeItem(k); }catch(e){} }
 var $ = function(id){ return document.getElementById(id); };
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function typeset(el){ if(el && window.renderMathInElement) try{ renderMathInElement(el,{delimiters:[{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}],throwOnError:false}); }catch(e){} }
+function origLink(q){ return q.orig ? '<details class="orig"><summary>View the original question as printed in the paper</summary><img class="qimg" loading="lazy" src="'+esc(q.orig)+'" alt="'+esc(q.src || "Original")+'"></details>' : ""; }
+function texPlain(h){ return String(h).replace(/\\\((.*?)\\\)/g, function(m,x){ return x.replace(/\\[a-zA-Z]+/g," ").replace(/[{}^_\\]/g,"").replace(/\s+/g," "); }); }
 function strip(h){ var d = document.createElement("div"); d.innerHTML = h; return d.textContent || ""; }
 function fmtT(s){ s = Math.max(0, Math.round(s)); var h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; return [h,m,x].map(function(n){ return n < 10 ? "0"+n : ""+n; }).join(":"); }
 function r2(x){ return Math.round(x*100)/100; }
@@ -702,7 +715,7 @@ function renderQ(){
   $("secTabs").innerHTML = secs.map(function(sc){ return '<button data-sec="'+sc+'" class="'+(sc===sec?"on":"")+'">'+esc(secLabel(sc))+'</button>'; }).join("");
   var neg = q.type === "MCQ" ? (q.marks === 1 ? "−1/3" : "−2/3") : "0";
   $("qmeta").innerHTML = "<b>Question " + (i+1) + "</b><span class='pill'>" + q.type + "</span><span>Marks: <b>+" + q.marks + "</b></span><span>Negative: <b>" + neg + "</b></span>";
-  $("qtext").innerHTML = q.img ? '<img class="qimg" src="'+esc(q.img)+'" alt="Question '+(i+1)+'">' + (q.src ? '<div class="src" style="margin-top:6px">'+esc(q.src)+'</div>' : '') : q.q;
+  $("qtext").innerHTML = q.img ? '<img class="qimg" src="'+esc(q.img)+'" alt="Question '+(i+1)+'">' + (q.src ? '<div class="src" style="margin-top:6px">'+esc(q.src)+'</div>' : '') : '<div class="qt-html">' + q.q + '</div>' + (q.orig ? (q.src ? '<div class="src" style="margin:4px 0 0">'+esc(q.src)+'</div>' : '') + origLink(q) : '');
   var val = S.draft !== undefined ? S.draft : it.ans;
   var h = "";
   if(q.type === "NAT"){
@@ -717,6 +730,7 @@ function renderQ(){
     if(multi) h = '<p class="faint">Select one or more options.</p>' + h;
   }
   $("qresp").innerHTML = h;
+  typeset($("qtext")); typeset($("qresp"));
   $("btnPrev").disabled = i === 0;
 }
 
@@ -878,7 +892,7 @@ function renderResult(rec, bk, topic, sec, mode, auto){
       var q = bk[d.qi]; if(!q) return;
       var tag = { c:'<span class="tag c">Correct</span>', w:'<span class="tag w">Wrong</span>', u:'<span class="tag u">Not attempted</span>' }[d.res];
       h += '<div class="rv" data-r="'+d.res+'"><div class="h"><b>Q'+d.n+'</b>'+tag+'<span class="pill">'+q.type+'</span><span class="pill">'+esc(q.topic)+'</span><span class="faint">Marks: '+(d.m > 0 ? "+" : "")+d.m+'</span>'+(q.src ? '<span class="faint">· '+esc(q.src)+'</span>' : '')+'</div>'+
-        (q.img ? '<img class="qimg" loading="lazy" src="'+esc(q.img)+'" alt="'+esc(q.src || "")+'">' : '<div>'+q.q+'</div>');
+        (q.img ? '<img class="qimg" loading="lazy" src="'+esc(q.img)+'" alt="'+esc(q.src || "")+'">' : '<div class="qt-html">'+q.q+'</div>' + origLink(q));
       if(q.type !== "NAT" && !q.img) h += '<ol type="A" style="margin:8px 0">' + d.perm.map(function(o){ return '<li>'+q.opts[o]+'</li>'; }).join("") + '</ol>';
       h += '<div style="margin-top:6px">Your answer: <span class="'+(d.res === "c" ? "ok" : d.res === "w" ? "bad" : "")+'">'+ansText(q, d.ans, d.perm)+'</span> &nbsp;·&nbsp; Correct answer: <span class="ok">'+keyText(q, d.perm)+'</span></div>';
       if(q.sol) h += '<div class="sol"><b>Solution:</b> '+q.sol+'</div>';
@@ -887,6 +901,7 @@ function renderResult(rec, bk, topic, sec, mode, auto){
     h += '</div>';
   }
   w.innerHTML = h;
+  typeset(w);
   var f = $("rvF");
   if(f) f.onclick = function(e){ var b = e.target.closest("[data-f]"); if(!b) return; f.querySelectorAll("button").forEach(function(x){ x.classList.toggle("on", x === b); });
     var v = b.getAttribute("data-f"); document.querySelectorAll("#rvList .rv").forEach(function(r){ r.classList.toggle("hidden", v !== "all" && r.getAttribute("data-r") !== v); }); };
@@ -1033,7 +1048,7 @@ function renderBank(){
   $("bankSummary").textContent = b.length + " questions — " + (custom ? "custom question bank imported by instructor. " : "default bank of original GATE-pattern practice questions. ") +
     T.filter(function(t){ return t.kind === "full"; }).map(function(t){ return t.name + ": " + t.idx.length + " Q / " + marksOf(t.idx, b) + " marks"; }).join("; ") + ". " +
     "Subject tests: " + T.filter(function(t){ return t.kind === "subj"; }).map(function(t){ return t.name + " (" + t.idx.length + ")"; }).join(", ") + ".";
-  $("bankBody").innerHTML = b.map(function(q,i){ var t = q.img ? "[image] " + (q.src || q.img) : strip(q.q); return '<tr><td>'+(i+1)+'</td><td>'+q.sec+'</td><td>'+q.type+'</td><td>'+q.marks+'</td><td>'+(q.sec === "CE" ? esc(subjOf(q)) + '<br><span class="faint">'+esc(q.topic)+'</span>' : esc(q.topic))+'</td><td class="faint">'+(q.mock === false ? "Subject test" : (isPyq(q) ? q.paper : "Practice Mock " + (q.paper || 1)) + (q.sec === "CE" ? " + subject" : ""))+'</td><td>'+esc(t.length > 110 ? t.slice(0,110)+"…" : t)+'</td><td>'+esc(keyText(q, null))+'</td></tr>'; }).join("");
+  $("bankBody").innerHTML = b.map(function(q,i){ var t = q.img ? "[image] " + (q.src || q.img) : (q.src ? q.src + ": " : "") + strip(texPlain(q.q)); return '<tr><td>'+(i+1)+'</td><td>'+q.sec+'</td><td>'+q.type+'</td><td>'+q.marks+'</td><td>'+(q.sec === "CE" ? esc(subjOf(q)) + '<br><span class="faint">'+esc(q.topic)+'</span>' : esc(q.topic))+'</td><td class="faint">'+(q.mock === false ? "Subject test" : (isPyq(q) ? q.paper : "Practice Mock " + (q.paper || 1)) + (q.sec === "CE" ? " + subject" : ""))+'</td><td>'+esc(t.length > 110 ? t.slice(0,110)+"…" : t)+'</td><td>'+esc(keyText(q, null))+'</td></tr>'; }).join("");
 }
 function validQ(q){
   if(!q || (q.sec !== "GA" && q.sec !== "CE") || [1,2].indexOf(q.marks) < 0 || (typeof q.q !== "string" && typeof q.img !== "string")) return false;
