@@ -2,4 +2,4 @@
  * Read by the web page (update check), by the Android build (versionCode/versionName)
  * and fetched online by older copies to detect that an update is available.
  * Bump "code" by 1 and change "name" whenever the site or app changes. */
-window.GATE_VERSION = { code: 13, name: "2.8", notes: "Update check for the website and the Android app" };
+window.GATE_VERSION = { code: 14, name: "2.9", notes: "Previous-year questions are now typed text with sharp figures" };
