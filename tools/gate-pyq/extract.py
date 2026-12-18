@@ -30,7 +30,7 @@ def fixchar(c):
     return {"\uf0b4": "×", "\uf02d": "−", "\uf0b0": "°", "\uf0a3": "≤", "\uf0b3": "≥", "\uf06d": "μ", "\uf071": "θ", "\uf061": "α",
             "\uf062": "β", "\uf067": "γ", "\uf073": "σ", "\uf074": "τ", "\uf066": "φ", "\uf072": "ρ", "\uf070": "π", "\uf044": "Δ",
             "\uf065": "ε", "\uf06c": "λ", "\uf077": "ω", "\uf0ae": "→", "\uf0bb": "≈", "\uf0b1": "±", "\uf0d6": "√", "\uf0a5": "∞",
-            "\uf0b9": "≠", "\uf0e5": "∑", "\uf0f2": "∫", "\uf0b6": "∂", "\uf0d7": "·", "\uf0bc": "…", "\u2212": "−", "\uf0b7": "•", "\uf0a7": "▪", "\uf0d8": "➢", "˂": "<", "ʹ": "′", "ˊ": "′", "˚": "°", "\u030a": "°", "₋": "−", "⦁": "·", "ℎ": "h"}.get(c) or symbol_font(c)
+            "\uf0b9": "≠", "\uf0e5": "∑", "\uf0f2": "∫", "\uf0b6": "∂", "\uf0d7": "·", "\uf0bc": "…", "\u2212": "−", "\uf0b7": "•", "\uf0a7": "▪", "\uf0d8": "➢", "\uf0e0": "→", "˂": "<", "ʹ": "′", "ˊ": "′", "˚": "°", "\u030a": "°", "₋": "−", "⦁": "·", "ℎ": "h"}.get(c) or symbol_font(c)
 
 
 _SYM = dict(zip("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", "αβχδεφγηιϕκλμνοπθρστυϖωξψζΑΒΧΔΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖ"))
@@ -527,7 +527,7 @@ def extract(doc, pages, paper, outdir):
                 parts.append(items)
             return parts
         def to_html(parts):
-            out = []; para = []; lastbase = None; lastx1 = None
+            out = []; para = []; lastbase = None; lastx1 = None; lastfrac = False
             allx1 = [p[3] for items in parts for y, kind, p in items if kind == "line"]
             right = max(max(allx1) if allx1 else 520, 500)
             allx0 = [p[1] for items in parts for y, kind, p in items if kind == "line"]
@@ -551,7 +551,7 @@ def extract(doc, pages, paper, outdir):
                         bullet = numbered or h.startswith("•") or h.startswith("▪") or h.startswith("➢")
                         centered = (not bullet) and x0 - left > 30 and abs((x0 - left) - (right - x1)) < 30
                         cont = inbullet and not bullet and x0 > left + 8 and lastbase is not None and base - lastbase < 34
-                        newpara = (lastbase is None) or (base - lastbase > pgap) or centered or bullet or (lastx1 is not None and lastx1 < right - 55 and not cont)
+                        newpara = (lastbase is None) or (base - lastbase - (8 if lastfrac or '\\dfrac' in h else 0) > pgap) or centered or bullet or (lastx1 is not None and lastx1 < right - 55 and not cont)
                         if inbullet and not bullet and x0 <= left + 8: newpara = True
                         if cont: newpara = False
                         if cont and para and para[-1].endswith("</span>"):
@@ -562,7 +562,7 @@ def extract(doc, pages, paper, outdir):
                         elif newpara: inbullet = False
                         para.append(h)
                         if centered: flush(); out[-1] = out[-1].replace("<p>", '<p class="c">', 1)
-                        lastbase, lastx1 = base, x1
+                        lastbase, lastx1, lastfrac = base, x1, '\\dfrac' in h
                     else:
                         flush(); lastbase = None; lastx1 = None
                         if kind == "html": out.append(p)
