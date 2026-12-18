@@ -283,6 +283,12 @@ def grid_table(page, box, drs, spans):
             txt = "<br>".join(line_html(L["sp"], body) for L in group_lines(content, body))
             tds.append('<td%s>%s</td>' % (' colspan="%d"' % span if span > 1 else "", txt))
             j += span
+        parts = [re.sub(r"^<td>|</td>$", "", t).split("<br>") for t in tds]
+        if len(tds) > 1 and not any("colspan" in t for t in tds) and len(set(map(len, parts))) == 1 \
+                and len(parts[0]) > 1 and all(len(re.sub("<[^>]+>", "", x)) < 40 for pp in parts for x in pp):
+            for k in range(len(parts[0])):
+                rows.append("<tr>" + "".join("<td>%s</td>" % pp[k] for pp in parts) + "</tr>")
+            continue
         rows.append("<tr>" + "".join(tds) + "</tr>")
     return '<table class="qt">' + "".join(rows) + "</table>"
 
