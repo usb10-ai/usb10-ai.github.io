@@ -131,6 +131,21 @@ def spans_of(page):
                         bb.y0, bb.y1 = s["bbox"][1], s["bbox"][3]
                         out.append(dict(text="".join(ch["c"] for ch in cc), bbox=bb, size=s["size"], font=s["font"], flags=s["flags"], base=s["origin"][1], chars=cc))
                     continue
+                # split at runs of 3+ spaces (room left for a drawn fill-in blank)
+                groups, cur, sp = [], [], 0
+                for ch in chars:
+                    if ch["c"] == " ":
+                        sp += 1; cur.append(ch); continue
+                    if sp >= 3 and cur[:len(cur) - sp]:
+                        groups.append(cur[:len(cur) - sp]); cur = []
+                    sp = 0; cur.append(ch)
+                if cur: groups.append(cur)
+                if len(groups) > 1:
+                    for cc in groups:
+                        bb = pymupdf.Rect(cc[0]["bbox"]) | pymupdf.Rect(cc[-1]["bbox"])
+                        bb.y0, bb.y1 = s["bbox"][1], s["bbox"][3]
+                        out.append(dict(text="".join(ch["c"] for ch in cc), bbox=bb, size=s["size"], font=s["font"], flags=s["flags"], base=s["origin"][1], chars=cc))
+                    continue
                 out.append(dict(text=text, bbox=pymupdf.Rect(s["bbox"]), size=s["size"], font=s["font"], flags=s["flags"],
                                 base=s["origin"][1], chars=chars))
     return out
@@ -211,6 +226,8 @@ def line_html(spans, body):
     t = re.sub(r"<sup>\s*[o°]\s*</sup>\s*", "°", t)
     t = re.sub(r"(\d)\s+°", r"\1°", t)
     t = re.sub(r"√\s*(\d+(?:\.\d+)?)(?![\d.])", r"\\(\\sqrt{\1}\\)", t)
+    t = re.sub(r"(_{4,})(?=[A-Za-z(<])(?!\([ivxa-h]+\)_)", r"\1 ", t)
+    t = re.sub(r"([A-Za-z,;:])(_{4,})", r"\1 \2", t)
     return re.sub(r"\s+", " ", t).strip()
 
 
