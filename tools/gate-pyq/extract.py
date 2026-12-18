@@ -30,7 +30,7 @@ def fixchar(c):
     return {"\uf0b4": "×", "\uf02d": "−", "\uf0b0": "°", "\uf0a3": "≤", "\uf0b3": "≥", "\uf06d": "μ", "\uf071": "θ", "\uf061": "α",
             "\uf062": "β", "\uf067": "γ", "\uf073": "σ", "\uf074": "τ", "\uf066": "φ", "\uf072": "ρ", "\uf070": "π", "\uf044": "Δ",
             "\uf065": "ε", "\uf06c": "λ", "\uf077": "ω", "\uf0ae": "→", "\uf0bb": "≈", "\uf0b1": "±", "\uf0d6": "√", "\uf0a5": "∞",
-            "\uf0b9": "≠", "\uf0e5": "∑", "\uf0f2": "∫", "\uf0b6": "∂", "\uf0d7": "·", "\uf0bc": "…", "\u2212": "−", "\uf0b7": "•", "\uf0a7": "▪", "\uf0d8": "➢", "˂": "<", "ʹ": "′", "ˊ": "′", "˚": "°", "\u030a": "°", "₋": "−", "⦁": "·"}.get(c) or symbol_font(c)
+            "\uf0b9": "≠", "\uf0e5": "∑", "\uf0f2": "∫", "\uf0b6": "∂", "\uf0d7": "·", "\uf0bc": "…", "\u2212": "−", "\uf0b7": "•", "\uf0a7": "▪", "\uf0d8": "➢", "˂": "<", "ʹ": "′", "ˊ": "′", "˚": "°", "\u030a": "°", "₋": "−", "⦁": "·", "ℎ": "h"}.get(c) or symbol_font(c)
 
 
 _SYM = dict(zip("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", "αβχδεφγηιϕκλμνοπθρστυϖωξψζΑΒΧΔΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖ"))
@@ -49,7 +49,7 @@ def symbol_font(c):
 
 def is_math_italic(c):
     o = ord(c)
-    return 0x1D400 <= o <= 0x1D7FF and "ITALIC" in unicodedata.name(c, "")
+    return c == "ℎ" or 0x1D400 <= o <= 0x1D7FF and "ITALIC" in unicodedata.name(c, "")
 
 
 def hrules(page):
@@ -206,6 +206,8 @@ def line_html(spans, body):
     t = re.sub(r"(?:(?<=[\w)\]])|(?<=</i>)|(?<=</sub>)|(?<=</sup>))\s*([=+−×≤≥])\s*(?=[\w(\[−]|<i>|<b>|\\\()", lambda m: " " + m.group(1) + " ", t)
     t = re.sub(r"((?:<i>[^<]+</i>)|[A-Z]+)\u0305+", r'<span class="ov">\1</span>', t)
     t = t.replace("\u0305", "")
+    t = re.sub(r"(?:<i>)?([A-Za-z])(?:</i>)?\s?\u20d7+", lambda m: "\\(\\vec{%s}\\)" % m.group(1), t)
+    t = re.sub(r"(?:<i>)?([A-Za-z])(?:</i>)?\s?\u0302", lambda m: "\\(\\hat{%s}\\)" % {"i": "\\imath", "j": "\\jmath"}.get(m.group(1), m.group(1)), t)
     t = re.sub(r"<sup>\s*[o°]\s*</sup>\s*", "°", t)
     t = re.sub(r"(\d)\s+°", r"\1°", t)
     t = re.sub(r"√\s*(\d+(?:\.\d+)?)(?![\d.])", r"\\(\\sqrt{\1}\\)", t)
@@ -363,26 +365,35 @@ def extract(doc, pages, paper, outdir):
                     if rr.height < 2.5 and rr.width < 60 and any("√" in fixchar(c["c"]) and abs(c["bbox"][2] - rr.x0) < 3 and c["bbox"][1] - 3 < rr.y0 < c["bbox"][3]
                                                                  for s2 in r["content"] for c in s2["chars"] if "bbox" in c):
                         dropped.append(rr); continue  # vinculum of a square root
-                    if rr.height < 2.5 and 8 < rr.width < 160 and not any(o is not dr and not (o["rect"].height < 2.5 and o["rect"].width < 160) and (o["rect"] + (-4, -4, 4, 4)).intersects(rr) for o in drs):
+                    if rr.height < 2.5 and 3 < rr.width < 300 and not any(o is not dr and not (o["rect"].height < 2.5 and o["rect"].width < 160) and (o["rect"] + (-4, -4, 4, 4)).intersects(rr) for o in drs):
                         body0 = collections.Counter(round(s2["size"]) for s2 in r["content"]).most_common(1)[0][0] if r["content"] else 12
                         inx = lambda s2: rr.x0 - 1 <= (s2["bbox"].x0 + s2["bbox"].x1) / 2 <= rr.x1 + 1
                         below = [s2 for s2 in r["content"] if 0 <= s2["bbox"].y0 - rr.y1 < 9 and inx(s2)]
-                        above = [s2 for s2 in r["content"] if -1 <= rr.y0 - s2["bbox"].y1 < 9 and inx(s2)]
+                        above = [s2 for s2 in r["content"] if -1 <= rr.y0 - s2["bbox"].y1 < 12 and inx(s2)]
                         rom = lambda s2: re.match(r"^\(?[ivxIVX]+\)?$", s2["text"].strip())
                         below = [s2 for s2 in below if s2["bbox"].y0 - rr.y1 < 7]
-                        if below and above and not any(rom(s2) for s2 in above):
+                        above_f = [s2 for s2 in above if rr.y0 - s2["bbox"].y1 < 7]
+                        if above_f:
+                            top = min(s2["bbox"].y0 for s2 in above_f)
+                            above_f += [s2 for s2 in above if s2 not in above_f and s2["bbox"].y1 > top + 1]
+                        if below and above_f and not any(rom(s2) for s2 in above_f):
+                            above = above_f
                             flags.append("frac"); dropped.append(rr)
                             def ff(L):
                                 L = sorted(L, key=lambda s2: s2["bbox"].x0); big = max(s2["size"] for s2 in L)
                                 bb = [s2["base"] for s2 in L if s2["size"] >= 0.82 * big]; b0 = sum(bb) / len(bb)
                                 return "".join((("_{%s}" if s2["base"] > b0 + 0.5 else "^{%s}") if s2["size"] < 0.82 * big else "%s") % "".join(fixchar(c["c"]) for c in s2["chars"]).strip() for s2 in L).strip()
-                            t = "\\(\\dfrac{%s}{%s}\\)" % (ff(above), ff(below))
+                            tx = lambda x: ("\\text{%s}" % x) if re.search(r"[A-Za-z]{3,}", x) and "^" not in x and "_" not in x else x
+                            t = "\\(\\dfrac{%s}{%s}\\)" % (tx(ff(above)), tx(ff(below)))
                             for s2 in above + below:
                                 if s2 in r["content"]: r["content"].remove(s2)
                             r["content"].append(dict(text=t, bbox=pymupdf.Rect(rr.x0, rr.y0 - 4, rr.x1, rr.y1 + 4), size=body0, font="frac", flags=0,
-                                                     base=rr.y1 + body0 * 0.3, chars=[{"c": ch} for ch in t]))
+                                                     base=next((s2["base"] for s2 in r["content"] if s2["bbox"].y0 < rr.y0 < s2["bbox"].y1 and s2["size"] >= 0.82 * body0
+                                                                and not rr.x0 - 1 <= (s2["bbox"].x0 + s2["bbox"].x1) / 2 <= rr.x1 + 1), rr.y1 + body0 * 0.3),
+                                                     chars=[{"c": ch} for ch in t]))
                             continue
-                        lab = [s2 for s2 in above if s2["size"] < 0.88 * body0]
+                        if rr.width <= 8 or rr.width >= 160: keep.append(dr); continue
+                        lab = [s2 for s2 in above if s2["size"] < 0.92 * body0]
                         for s2 in lab: r["content"].remove(s2)
                         t = "______" + ("".join(s2["text"].strip() for s2 in lab) + "______" if lab else "")
                         r["content"].append(dict(text=t, bbox=pymupdf.Rect(rr.x0, rr.y0 - body0 * 0.8, rr.x1, rr.y0), size=body0, font="blank", flags=0,
@@ -411,7 +422,7 @@ def extract(doc, pages, paper, outdir):
                         items.append((bx.y0, "html", tbl)); flags.append("table")
                     else: figboxes.append(bx)
                 # pieces of one diagram (sub-figures, P/Q/R/S panels) form a single figure with their short labels
-                short = lambda s: (len(s["text"].strip()) <= 8 and not re.match(r"^[a-z]{3,}[?.:,;]$", s["text"].strip())) or re.match(r"^\(?[ivxIVX]+\)?$|^Fig", s["text"].strip())
+                short = lambda s: (len(s["text"].strip()) <= 8 and not re.search(r"[a-z]{2,}[?.:,;]$", s["text"].strip())) or re.match(r"^\(?[ivxIVX]+\)?$|^Fig", s["text"].strip())
                 changed = True
                 while changed:
                     changed = False
@@ -420,9 +431,11 @@ def extract(doc, pages, paper, outdir):
                         for s in r["content"]:
                             if id(s) in used: continue
                             c = pymupdf.Point((s["bbox"].x0 + s["bbox"].x1) / 2, (s["bbox"].y0 + s["bbox"].y1) / 2)
-                            inline = lambda s: any(t is not s and id(t) not in used and len(t["text"].strip()) > 8 and abs(t["base"] - s["base"]) < 3 and
-                                                   (abs(t["bbox"].x0 - s["bbox"].x1) < 15 or abs(s["bbox"].x0 - t["bbox"].x1) < 15) for t in r["content"])
-                            if (bx + (-2, -2, 2, 2)).contains(c) or (short(s) and (bx + (-24, -14, 24, 26)).intersects(s["bbox"]) and not inline(s)):
+                            inline = lambda s: sum(len(t["text"].strip()) for t in r["content"] if t is not s and id(t) not in used and abs(t["base"] - s["base"]) < 3 and
+                                                   max(t["bbox"].x0 - s["bbox"].x1, s["bbox"].x0 - t["bbox"].x1) < 60) > 20
+                            linelen = lambda s: sum(len(t["text"].strip()) for t in r["content"] if id(t) not in used and abs(t["base"] - s["base"]) < 3 and
+                                                    max(t["bbox"].x0 - s["bbox"].x1, s["bbox"].x0 - t["bbox"].x1) < 60)
+                            if ((bx + (-2, -2, 2, 2)).contains(c) and linelen(s) < 45) or (short(s) and (bx + (-24, -14, 24, 26)).intersects(s["bbox"]) and not inline(s)):
                                 figboxes[i] = pymupdf.Rect(figboxes[i]) | s["bbox"]; used.add(id(s)); changed = True
                 if tag and len(figboxes) > 1: figboxes = cluster(figboxes, 400)
                 merged = True
@@ -436,7 +449,17 @@ def extract(doc, pages, paper, outdir):
                                 figboxes[i] = pymupdf.Rect(a) | b; del figboxes[j]; merged = True; break
                         if merged: break
                 figboxes = [bx for bx in figboxes if bx.width > 8 or bx.height > 8]
+                def shrink(figboxes):  # keep running text out of figure crops
+                    for i, bx in enumerate(figboxes):
+                        for s2 in r["content"]:
+                            if id(s2) in used or not (bx + (-4, -4, 4, 4)).intersects(s2["bbox"]): continue
+                            if (s2["bbox"].y0 + s2["bbox"].y1) / 2 < (bx.y0 + bx.y1) / 2: bx.y0 = max(bx.y0, s2["bbox"].y1 + 4.5)
+                            else: bx.y1 = min(bx.y1, s2["bbox"].y0 - 4.5)
+                        figboxes[i] = bx
+                    return [bx for bx in figboxes if bx.height > 4]
+                figboxes = shrink(figboxes)
                 figboxes = grow_by_ink(page, cell, figboxes, [s["bbox"] for s in r["content"] if id(s) not in used] + [bx for bx in boxes if bx not in figboxes] + dropped)
+                figboxes = shrink(figboxes)
                 for bx in figboxes:
                     if True:
                         clip = (bx + (-4, -4, 4, 4)) & pymupdf.Rect(115, r["rect"].y0 + 0.5, 522.5, r["rect"].y1 - 0.5)
@@ -463,6 +486,9 @@ def extract(doc, pages, paper, outdir):
             allx0 = [p[1] for items in parts for y, kind, p in items if kind == "line"]
             left = min(allx0) if allx0 else 120
             inbullet = False
+            bases = sorted(p[2] for items in parts for y, kind, p in items if kind == "line")
+            dif = sorted(b - a for a, b in zip(bases, bases[1:]) if 6 < b - a < 60)
+            pgap = max(19.5, 1.3 * dif[len(dif) // 2]) if dif else 19.5
             def flush():
                 if para: out.append("<p>" + " ".join(para) + "</p>"); para.clear()
             for items in parts:
@@ -473,7 +499,7 @@ def extract(doc, pages, paper, outdir):
                         bullet = numbered or h.startswith("•") or h.startswith("▪") or h.startswith("➢")
                         centered = (not bullet) and x0 - left > 30 and abs((x0 - left) - (right - x1)) < 30
                         cont = inbullet and not bullet and x0 > left + 8 and lastbase is not None and base - lastbase < 34
-                        newpara = (lastbase is None) or (base - lastbase > 19.5) or centered or bullet or (lastx1 is not None and lastx1 < right - 55 and not cont)
+                        newpara = (lastbase is None) or (base - lastbase > pgap) or centered or bullet or (lastx1 is not None and lastx1 < right - 55 and not cont)
                         if inbullet and not bullet and x0 <= left + 8: newpara = True
                         if cont: newpara = False
                         if cont and para and para[-1].endswith("</span>"):
