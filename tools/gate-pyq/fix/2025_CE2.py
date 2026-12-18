@@ -1,0 +1,17 @@
+F = {
+4: {"q": r'<p>In the context of the given figure, which one of the following options correctly represents the entries in the blocks labelled (i), (ii), (iii), and (iv), respectively?</p><table class="qt"><tr><td>N</td><td>U</td><td>F</td><td>(i)</td></tr><tr><td>21</td><td>14</td><td>9</td><td>6</td></tr><tr><td>H</td><td>L</td><td>(ii)</td><td>O</td></tr><tr><td>12</td><td>(iv)</td><td>15</td><td>(iii)</td></tr></table>'},
+11: {"q": r'<p>For the matrix [<i>A</i>] given below, the transpose is ______.</p><p class="c">\([A]=\begin{bmatrix}2&3&4\\1&4&5\\4&3&2\end{bmatrix}\)</p>',
+     "opts": [r"\(\begin{bmatrix}2&1&4\\3&4&3\\4&5&2\end{bmatrix}\)", r"\(\begin{bmatrix}4&3&2\\5&4&1\\2&3&4\end{bmatrix}\)", r"\(\begin{bmatrix}4&2&3\\5&1&4\\2&4&3\end{bmatrix}\)", r"\(\begin{bmatrix}2&3&4\\1&4&5\\4&3&2\end{bmatrix}\)"]},
+21: {"q": r'<p>Consider a velocity vector, \(\vec V\) in (<i>x</i>, <i>y</i>, <i>z</i>) coordinates given below. Pick one or more <b>CORRECT</b> statements(s) from the choices given below.</p><p class="c">\(\vec V=u\vec x+v\vec y\)</p>',
+     "opts": [r"z-component of Curl of velocity; \(\nabla\times\vec V=\left(\dfrac{\partial v}{\partial x}-\dfrac{\partial u}{\partial y}\right)\vec z\)",
+              r"z-component of Curl of velocity; \(\nabla\times\vec V=\left(\dfrac{\partial u}{\partial x}-\dfrac{\partial v}{\partial y}\right)\vec z\)",
+              r"Divergence of velocity; \(\nabla\cdot\vec V=\left(\dfrac{\partial u}{\partial x}+\dfrac{\partial v}{\partial y}\right)\)",
+              r"Divergence of velocity; \(\nabla\cdot\vec V=\left(\dfrac{\partial u}{\partial y}+\dfrac{\partial v}{\partial x}\right)\)"]},
+22: {},
+29: {"q": r'<p>The “order” of the following ordinary differential equation is ______.</p><p class="c">\(\dfrac{d^3y}{dx^3}+\left(\dfrac{d^2y}{dx^2}\right)^6+\left(\dfrac{dy}{dx}\right)^4+y=0\)</p>'},
+38: {"opts": [r"\(\dfrac{3M}{2L}-\dfrac{6EI\Delta}{L^3}\)", r"\(\dfrac{8M}{3L}-\dfrac{2EI\Delta}{L^3}\)", r"\(\dfrac{3M}{2L}-\dfrac{3EI\Delta}{L^3}\)", r"\(\dfrac{M}{L}-\dfrac{8EI\Delta}{L^3}\)"]},
+44: {"sub": [[r'<p>3 2 + 18<i>x</i> + 20</p><p><i>f</i>(<i>x</i>) = <i>x</i> − \(\dfrac{15}{2}\)<i>x</i></p>', r'<p class="c">\(f(x)=x^3-\dfrac{15}{2}x^2+18x+20\)</p>']]},
+45: {"sub": [['<p><sub>[<i>A</i>] = [</sub>6 8<sub>]</sub></p><p>4 2</p>', r'<p class="c">\([A]=\begin{bmatrix}6&8\\4&2\end{bmatrix}\)</p>']]},
+49: {"sub": [[r'<p>C H O N + \(\dfrac{(4a + b − 2c − 3d)}{4}\)O →aCO +<sup>b − 3d</sup> H O + dNH</p><p><sup>abcd22</sup> 2<sup>23</sup></p>', r'<p class="c">\(\mathrm{C_aH_bO_cN_d}+\dfrac{(4a+b-2c-3d)}{4}\mathrm{O_2}\rightarrow a\,\mathrm{CO_2}+\dfrac{b-3d}{2}\mathrm{H_2O}+d\,\mathrm{NH_3}\)</p>']]},
+61: {"sub": [["CaCO3", "CaCO<sub>3</sub>"], ["HCO3", "HCO<sub>3</sub>"], ["<p>CO3", "<p>CO<sub>3</sub>"]]},
+}

@@ -36,7 +36,7 @@ def fixchar(c):
 _SYM = dict(zip("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", "αβχδεφγηιϕκλμνοπθρστυϖωξψζΑΒΧΔΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖ"))
 _SYM.update({"\xa2": "′", "\xb2": "″", "\xa3": "≤", "\xb3": "≥", "\xb4": "×", "\xb8": "÷", "\xa5": "∞", "\xb1": "±", "\xb0": "°",
              "\xae": "→", "\xac": "←", "\xad": "↑", "\xaf": "↓", "\xb6": "∂", "\xd6": "√", "\xb9": "≠", "\xba": "≡", "\xbb": "≈", "\xce": "∈",
-             "\xc6": "∅", "\x2d": "−", "\x2a": "∗", "\xd7": "·", "\xe5": "∑", "\xf2": "∫", "\xd0": "∠", "\xbc": "…", "\xc5": "⊕", "\xa7": "▪", "\xb7": "•"})
+             "\xc6": "∅", "\x2d": "−", "\x2a": "∗", "\xd7": "·", "\xe5": "∑", "\xf2": "∫", "\xd0": "∠", "\xbc": "…", "\xc5": "⊕", "\xc7": "∩", "\xc8": "∪", "\xcc": "⊂", "\xc9": "⊃", "\xcd": "⊆", "\xca": "⊇", "\xcb": "⊄", "\xcf": "∉", "\xc4": "⊗", "\xd1": "∇", "\xd9": "∧", "\xda": "∨", "\xa7": "▪", "\xb7": "•"})
 
 
 def symbol_font(c):
@@ -363,7 +363,7 @@ def extract(doc, pages, paper, outdir):
                     if rr.height < 2.5 and rr.width < 60 and any("√" in fixchar(c["c"]) and abs(c["bbox"][2] - rr.x0) < 3 and c["bbox"][1] - 3 < rr.y0 < c["bbox"][3]
                                                                  for s2 in r["content"] for c in s2["chars"] if "bbox" in c):
                         dropped.append(rr); continue  # vinculum of a square root
-                    if rr.height < 2.5 and 8 < rr.width < 160 and not any(o is not dr and (o["rect"] + (-4, -4, 4, 4)).intersects(rr) for o in drs):
+                    if rr.height < 2.5 and 8 < rr.width < 160 and not any(o is not dr and not (o["rect"].height < 2.5 and o["rect"].width < 160) and (o["rect"] + (-4, -4, 4, 4)).intersects(rr) for o in drs):
                         body0 = collections.Counter(round(s2["size"]) for s2 in r["content"]).most_common(1)[0][0] if r["content"] else 12
                         inx = lambda s2: rr.x0 - 1 <= (s2["bbox"].x0 + s2["bbox"].x1) / 2 <= rr.x1 + 1
                         below = [s2 for s2 in r["content"] if 0 <= s2["bbox"].y0 - rr.y1 < 9 and inx(s2)]
@@ -425,6 +425,16 @@ def extract(doc, pages, paper, outdir):
                             if (bx + (-2, -2, 2, 2)).contains(c) or (short(s) and (bx + (-24, -14, 24, 26)).intersects(s["bbox"]) and not inline(s)):
                                 figboxes[i] = pymupdf.Rect(figboxes[i]) | s["bbox"]; used.add(id(s)); changed = True
                 if tag and len(figboxes) > 1: figboxes = cluster(figboxes, 400)
+                merged = True
+                while merged:  # panels side by side form one figure
+                    merged = False
+                    for i in range(len(figboxes)):
+                        for j in range(i + 1, len(figboxes)):
+                            a, b = figboxes[i], figboxes[j]
+                            ov = min(a.y1, b.y1) - max(a.y0, b.y0)
+                            if min(a.height, b.height) > 20 and ov > 0.5 * min(a.height, b.height):
+                                figboxes[i] = pymupdf.Rect(a) | b; del figboxes[j]; merged = True; break
+                        if merged: break
                 figboxes = [bx for bx in figboxes if bx.width > 8 or bx.height > 8]
                 figboxes = grow_by_ink(page, cell, figboxes, [s["bbox"] for s in r["content"] if id(s) not in used] + [bx for bx in boxes if bx not in figboxes] + dropped)
                 for bx in figboxes:
