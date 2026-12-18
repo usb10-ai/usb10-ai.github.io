@@ -19,6 +19,7 @@ const L = 'ABCD';
 let h = `<!doctype html><meta charset=utf-8><link rel=stylesheet href="katex/katex.min.css"><style>${css}</style><body>`;
 for (const k of qs) {
   const f = ov[k] || {}; const d = Object.assign({}, data[k], f);
+  if (f.keepfigs) { const orig = data[k].q; for (const n of f.keepfigs) { const m = orig.match(new RegExp('<img[^>]*' + n.replace('.', '\\.') + '[^>]*>')); if (m) d.q += m[0]; } }
   if (f.o) { d.opts = d.opts.slice(); for (const [l, v] of Object.entries(f.o)) d.opts['ABCD'.indexOf(l)] = v; }
   if (f.sub) for (const [a, b] of f.sub) { d.q = d.q.split(a).join(b); if (d.opts) d.opts = d.opts.map(o => o.split(a).join(b)); }
   const n = String(k).padStart(2, '0');

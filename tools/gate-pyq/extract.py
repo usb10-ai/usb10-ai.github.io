@@ -343,7 +343,7 @@ def extract(doc, pages, paper, outdir):
         if mo and cur is not None:
             part = mo.group(1); Q[cur]["opts"][part] = [r]; continue
         if cur is None: continue
-        if not text or HEAD_RE.search(text) and len(text) < 90: continue
+        if text and HEAD_RE.search(text) and len(text) < 90: continue
         if part == "q": Q[cur]["rows"].append(r)
         else: Q[cur]["opts"][part].append(r)
     res = {}
