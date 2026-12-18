@@ -434,7 +434,8 @@ class MainActivity : Activity() {
             if (Habits.count(c) == 0)
                 habitList.addView(Ui.text(c, "No habits yet. e.g. Walk 30 min, Read 10 pages, Drink water", 14f, Ui.MUTED)
                     .apply { setPadding(0, Ui.dp(c, 10), 0, 0) })
-            for (i in 0 until Habits.count(c)) {
+            // Done habits drop to the bottom (your own order is kept inside each group)
+            for (i in (0 until Habits.count(c)).sortedBy { Habits.doneToday(c, it) }) {
                 val streak = Ui.text(c, "", 15f, Color.parseColor("#FFB347"))
                 fun showStreak() { val n = Habits.streak(c, i); streak.text = if (n > 0) "🔥 $n" else "" }
                 val field = EditText(c).apply {
@@ -455,6 +456,7 @@ class MainActivity : Activity() {
                             Magic.markDone(c, v); habitList.post { refreshHabits() }
                         }
                         strike(field, v); showStreak(); Badges.onHabitToggled(c); refreshBadges(); UsageService.refresh(c)
+                        habitList.postDelayed({ refreshHabits() }, 350L) // let the tick show, then move it
                         if (grown != null) Toast.makeText(c, "🎉 10-day streak! From tomorrow: $grown (streak starts again)", Toast.LENGTH_LONG).show()
                         if (Habits.name(c, i) != before) habitList.post { refreshHabits() }
                     }
