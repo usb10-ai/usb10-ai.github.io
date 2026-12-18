@@ -11,4 +11,5 @@ F = {
 38: {"opts": [r"\(\dfrac{AE}{L}\begin{bmatrix}1&1\\1&1\end{bmatrix}\)", r"\(\dfrac{AE}{L}\begin{bmatrix}1&0.5\\0.5&1\end{bmatrix}\)",
              r"\(\dfrac{AE}{L}\begin{bmatrix}1&0\\0&1\end{bmatrix}\)", r"\(\dfrac{AE}{L}\begin{bmatrix}1&-1\\-1&1\end{bmatrix}\)"]},
 49: {"sub": [["<i>P</i>2(", "<i>P</i><sub>2</sub>("]]},
+50: {"sub": [["<i>rounded off to two </i> <i>decimal places</i></p>", "<i>rounded off to two decimal places</i>).</p>"]]},
 }

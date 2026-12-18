@@ -63,7 +63,7 @@ def hrules(page):
             elif it[0] == "re":
                 r = it[1]
                 if r.height < 2.5: segs[round((r.y0 + r.y1) / 2)].append((r.x0, r.x1))
-    ys = []
+    ys, ys2 = [], []
     for y, ss in segs.items():
         ss.sort(); merged = []
         for x0, x1 in ss:
@@ -71,6 +71,8 @@ def hrules(page):
             else: merged.append([x0, x1])
         # a question-table rule starts at the left edge of the label column and runs to the right edge
         if any(a <= 78 and b >= 515 for a, b in merged): ys.append(y)
+        elif any(a <= 118 and b >= 510 and b - a > 390 for a, b in merged): ys2.append(y)
+    if not ys and len(ys2) >= 4: ys = ys2   # rules drawn over the content column only
     ys.sort(); out = []
     for y in ys:
         if not out or y - out[-1] > 2: out.append(y)
@@ -158,8 +160,10 @@ def drawings_in(page, rect, rules):
         r = dr["rect"]
         if not rect.intersects(r): continue
         if r.height < 2.5 and r.width > 400 and r.x0 < 78: continue  # question-table rule
+        if r.height < 2.5 and r.width > 390 and r.x0 < 118 and r.x1 > 508: continue  # rule over the content column
+        if r.width < 2.5 and 510 <= r.x0 <= 519.5 and r.height > 0.5 * rect.height: continue  # right border of a cell
         if (dr.get("fill_opacity") or 1) < 0.8 and not dr.get("color"): continue  # translucent watermark
-        if r.width < 2.5 and (abs(r.x0 - 114.5) < 3 or abs(r.x0 - 72.5) < 3 or abs(r.x0 - 523) < 3 or abs(r.x0 - 126) < 3): continue  # column borders
+        if r.width < 2.5 and (abs(r.x0 - 114.5) < 3 or abs(r.x0 - 72.5) < 3 or abs(r.x0 - 523) < 3 or abs(r.x0 - 126) < 3 or abs(r.x0 - 107.1) < 1.5): continue  # column borders
         if r.width > 440 and r.height > 0.9 * rect.height: continue  # cell box
         if dr.get("fill") and r.width > 400 and not dr.get("color"): continue  # shading of whole cell
         if dr.get("fill") and min(dr["fill"]) > 0.95 and not (dr.get("color") and min(dr["color"]) < 0.9): continue  # invisible white fill
@@ -297,7 +301,9 @@ def grid_table(page, box, drs, spans):
             span = 1
             while j + span < nc and not vline(xs[j + span], ys[i], ys[i + 1]): span += 1
             content = [s for k in range(j, j + span) for s in cells[i][k]]
-            txt = "<br>".join(line_html(L["sp"], body) for L in group_lines(content, body))
+            txt = ""
+            for lh in (line_html(L["sp"], body) for L in group_lines(content, body)):
+                txt += (" " if re.match(r"(?:<i>)?[a-z]", lh) and not re.match(r"(?:<i>)?(?:[ivx]+|[a-z])\s*[-–).:]", lh) and txt else "<br>" if txt else "") + lh
             tds.append('<td%s>%s</td>' % (' colspan="%d"' % span if span > 1 else "", txt))
             j += span
         parts = [re.sub(r"^<td>|</td>$", "", t).split("<br>") for t in tds]
@@ -321,6 +327,10 @@ def grow_by_ink(page, cell, figboxes, masks, z=2):
     def px(r):
         return (max(0, int((r.x0 - cell.x0) * z) - 1), max(0, int((r.y0 - cell.y0) * z) - 1),
                 min(pix.width, int((r.x1 - cell.x0) * z) + 2), min(pix.height, int((r.y1 - cell.y0) * z) + 2))
+    for dr in page.get_drawings():   # table borders running the full height/width of the cell
+        r = dr["rect"]
+        if r.intersects(cell) and (r.width < 2.5 and r.height > 0.6 * cell.height or r.height < 2.5 and r.width > 0.8 * cell.width):
+            masks = list(masks) + [r]
     for m in masks:
         x0, y0, x1, y1 = px(pymupdf.Rect(m)); ink[y0:y1, x0:x1] = False
     if not ink.any(): return figboxes
@@ -356,6 +366,13 @@ def extract(doc, pages, paper, outdir):
             labtxt = " ".join(s["text"].strip() for s in sorted(lab, key=lambda s: s["bbox"].x0)).strip()
             content = [s for s in inside if s not in lab]
             rows.append(dict(page=pno, rect=rect, label=labtxt, content=content))
+    # body line spacing of this paper (most common gap between consecutive baselines inside a row)
+    gaps = collections.Counter()
+    for r in rows:
+        bs = sorted(set(round(s["base"], 1) for s in r["content"] if s["size"] >= 9))
+        for a, b in zip(bs, bs[1:]):
+            if 8 < b - a < 40: gaps[round(b - a)] += 1
+    LINESP = gaps.most_common(1)[0][0] if gaps else 14
     # assemble
     Q = {}; cur = None; part = None
     for r in rows:
@@ -416,6 +433,12 @@ def extract(doc, pages, paper, outdir):
                                                      chars=[{"c": ch} for ch in t]))
                             continue
                         if rr.width <= 8 or rr.width >= 160: keep.append(dr); continue
+                        def inkx(s2):
+                            cs = [c["bbox"] for c in s2["chars"] if "bbox" in c and c["c"].strip()]
+                            return (min(c[0] for c in cs), max(c[2] for c in cs)) if cs else (0, 0)
+                        if any(s2["size"] >= 0.92 * body0 and s2["text"].strip() and s2["bbox"].y1 - 6 <= rr.y0 <= s2["bbox"].y1 + 2
+                               and min(rr.x1, inkx(s2)[1]) - max(rr.x0, inkx(s2)[0]) > 0.6 * rr.width for s2 in r["content"]):
+                            dropped.append(rr); continue   # underline of a word, not a blank
                         lab = [s2 for s2 in above if s2["size"] < 0.92 * body0]
                         for s2 in lab: r["content"].remove(s2)
                         t = "______" + ("".join(s2["text"].strip() for s2 in lab) + "______" if lab else "")
@@ -486,6 +509,7 @@ def extract(doc, pages, paper, outdir):
                 for bx in figboxes:
                     if True:
                         clip = (bx + (-4, -4, 4, 4)) & pymupdf.Rect(115, r["rect"].y0 + 0.5, 522.5, r["rect"].y1 - 0.5)
+                        if clip.is_empty or clip.width < 3 or clip.height < 3: continue
                         name = "q%02d%s_%d.png" % (qn, tag, len(figs) + 1)
                         pix = page.get_pixmap(matrix=pymupdf.Matrix(ZOOM, ZOOM), clip=clip, colorspace=pymupdf.csGRAY)
                         from PIL import Image
@@ -511,7 +535,12 @@ def extract(doc, pages, paper, outdir):
             inbullet = False
             bases = sorted(p[2] for items in parts for y, kind, p in items if kind == "line")
             dif = sorted(b - a for a, b in zip(bases, bases[1:]) if 6 < b - a < 60)
-            pgap = max(19.5, 1.3 * dif[len(dif) // 2]) if dif else 19.5
+            if not dif or any(abs(d - LINESP) <= 1.5 for d in dif): lsp = LINESP
+            else:
+                cnt = collections.Counter(round(d) for d in dif)
+                rep = sorted(v for v, c in cnt.items() if c >= 2 or cnt.get(v - 1, 0) + cnt.get(v + 1, 0) + c >= 2)
+                lsp = rep[0] if rep else LINESP
+            pgap = max(19.5, 1.3 * lsp)
             def flush():
                 if para: out.append("<p>" + " ".join(para) + "</p>"); para.clear()
             for items in parts:
