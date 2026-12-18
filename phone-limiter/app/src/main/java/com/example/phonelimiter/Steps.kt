@@ -117,11 +117,17 @@ object Steps {
     /** Like the counted habits: each day the step goal becomes max(7-day average, current goal). */
     fun raiseGoalsToAverage(c: Context) {
         val t = LocalDate.now().toString()
+        // One-time fix: a goal raised to the average before this update didn't restart its streak.
+        if (!sp(c).getBoolean("restartFix", false)) {
+            val a = avg7(c)
+            for (i in 0 until Habits.count(c)) if (goalOf(Habits.name(c, i)) == a) Habits.restartStreak(c, i)
+            sp(c).edit().putBoolean("restartFix", true).apply()
+        }
         if (sp(c).getString("raisedOn", "") == t) return
         val avg = avg7(c)
         for (i in 0 until Habits.count(c)) {
             val name = Habits.name(c, i); val g = goalOf(name) ?: continue
-            if (avg > g) Habits.setName(c, i, raiseStepGoal(name, avg))
+            if (avg > g) { Habits.setName(c, i, raiseStepGoal(name, avg)); Habits.restartStreak(c, i) }
         }
         sp(c).edit().putString("raisedOn", t).apply()
     }

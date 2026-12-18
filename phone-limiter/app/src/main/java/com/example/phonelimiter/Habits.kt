@@ -69,7 +69,7 @@ object Habits {
         for (i in 0 until n) {
             val nm = name(c, i)
             val up = raiseToAverage(nm, avg7(repsLog(c, i), today()))
-            if (up != nm) p.edit().putString("name$i", up).commit()
+            if (up != nm) p.edit().putString("name$i", up).putString("since$i", today().minusDays(1).toString()).remove("levelOn$i").commit()
         }
         checkedDay = t
     }
@@ -133,6 +133,10 @@ object Habits {
     fun snoozeMs(c: Context): Long = if (pending(c).isNotEmpty()) 60_000L else 5 * 60_000L
 
     fun add(c: Context) { val n = count(c); if (n < MAX) sp(c).edit().putInt("count", n + 1).putString("name$n", "").remove("dates$n").remove("since$n").remove("levelOn$n").remove("reps$n").apply() }
+
+    /** The target went up (7-day average): the streak starts again from today. */
+    fun restartStreak(c: Context, i: Int) =
+        sp(c).edit().putString("since$i", today().minusDays(1).toString()).remove("levelOn$i").apply()
 
     /** Drag-and-drop reorder: moves habit [from] to position [to] with its streak and history. */
     fun move(c: Context, from: Int, to: Int) =
