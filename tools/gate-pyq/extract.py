@@ -77,14 +77,24 @@ def hrules(page):
     return out
 
 
+_REP = {}
+def repeated_dims(doc):
+    if id(doc) not in _REP:
+        c = collections.Counter()
+        for pg in doc:
+            c.update(set((im[2], im[3]) for im in pg.get_images(full=True)))
+        _REP[id(doc)] = {k for k, v in c.items() if v >= max(3, doc.page_count // 2)}
+    return _REP[id(doc)]
+
+
 def watermark_names(doc, page):
-    names = []
+    names = []; rep = repeated_dims(doc)
     for img in page.get_images(full=True):
         xref, name = img[0], img[7]
         try: rects = page.get_image_rects(xref)
         except Exception: rects = []
         for r in rects:
-            if r.width * r.height > 0.15 * page.rect.width * page.rect.height or (r.y1 < 85) or (r.y0 > 770):
+            if (r.width * r.height > 0.15 * page.rect.width * page.rect.height and (img[2], img[3]) in rep) or (r.y1 < 85) or (r.y0 > 770):
                 names.append(name)
     return set(names)
 
@@ -350,6 +360,9 @@ def extract(doc, pages, paper, outdir):
                 keep = []; dropped = []
                 for dr in drs:
                     rr = dr["rect"]
+                    if rr.height < 2.5 and rr.width < 60 and any("√" in fixchar(c["c"]) and abs(c["bbox"][2] - rr.x0) < 3 and c["bbox"][1] - 3 < rr.y0 < c["bbox"][3]
+                                                                 for s2 in r["content"] for c in s2["chars"] if "bbox" in c):
+                        dropped.append(rr); continue  # vinculum of a square root
                     if rr.height < 2.5 and 8 < rr.width < 160 and not any(o is not dr and (o["rect"] + (-4, -4, 4, 4)).intersects(rr) for o in drs):
                         body0 = collections.Counter(round(s2["size"]) for s2 in r["content"]).most_common(1)[0][0] if r["content"] else 12
                         inx = lambda s2: rr.x0 - 1 <= (s2["bbox"].x0 + s2["bbox"].x1) / 2 <= rr.x1 + 1
@@ -361,7 +374,8 @@ def extract(doc, pages, paper, outdir):
                             flags.append("frac"); dropped.append(rr)
                             def ff(L):
                                 L = sorted(L, key=lambda s2: s2["bbox"].x0); big = max(s2["size"] for s2 in L)
-                                return "".join(("^{%s}" if s2["size"] < 0.82 * big else "%s") % "".join(fixchar(c["c"]) for c in s2["chars"]).strip() for s2 in L).strip()
+                                bb = [s2["base"] for s2 in L if s2["size"] >= 0.82 * big]; b0 = sum(bb) / len(bb)
+                                return "".join((("_{%s}" if s2["base"] > b0 + 0.5 else "^{%s}") if s2["size"] < 0.82 * big else "%s") % "".join(fixchar(c["c"]) for c in s2["chars"]).strip() for s2 in L).strip()
                             t = "\\(\\dfrac{%s}{%s}\\)" % (ff(above), ff(below))
                             for s2 in above + below:
                                 if s2 in r["content"]: r["content"].remove(s2)
@@ -380,7 +394,7 @@ def extract(doc, pages, paper, outdir):
                 for info in page.get_image_info():
                     br = pymupdf.Rect(info["bbox"]) & cell
                     if br.is_empty or br.width < 6 or br.height < 6: continue
-                    if pymupdf.Rect(info["bbox"]).width * pymupdf.Rect(info["bbox"]).height > 0.15 * page.rect.width * page.rect.height: continue
+                    if pymupdf.Rect(info["bbox"]).width * pymupdf.Rect(info["bbox"]).height > 0.3 * page.rect.width * page.rect.height: continue
                     imgs.append(br)
                 boxes = cluster([dr["rect"] for dr in drs] + imgs)
 
@@ -397,7 +411,7 @@ def extract(doc, pages, paper, outdir):
                         items.append((bx.y0, "html", tbl)); flags.append("table")
                     else: figboxes.append(bx)
                 # pieces of one diagram (sub-figures, P/Q/R/S panels) form a single figure with their short labels
-                short = lambda s: len(s["text"].strip()) <= 8 or re.match(r"^\(?[ivxIVX]+\)?$|^Fig", s["text"].strip())
+                short = lambda s: (len(s["text"].strip()) <= 8 and not re.match(r"^[a-z]{3,}[?.:,;]$", s["text"].strip())) or re.match(r"^\(?[ivxIVX]+\)?$|^Fig", s["text"].strip())
                 changed = True
                 while changed:
                     changed = False
@@ -464,7 +478,7 @@ def extract(doc, pages, paper, outdir):
                     else:
                         flush(); lastbase = None; lastx1 = None
                         if kind == "html": out.append(p)
-                        else: out.append('<img class="qf" src="pyq/%s/%s" alt="Figure" style="max-width:%dpx">' % (paper, p[0], int(p[1] * 1.45)))
+                        else: out.append('<img class="qf" src="pyq/%s/%s" alt="Figure" style="width:%dpx">' % (paper, p[0], int(p[1] * 1.45)))
             flush()
             return "".join(out)
         qh = to_html(render(d["rows"], ""))

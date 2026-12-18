@@ -11,7 +11,7 @@ const qs = which === 'all' ? Object.keys(data) : which.split(',');
 const css = `body{font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;margin:0;background:#fff;color:#111}
 .row{display:grid;grid-template-columns:560px 520px;gap:14px;padding:10px;border-bottom:3px solid #888}
 .row img.o{width:560px}
-.t p{margin:0 0 .6em}.t p.c{text-align:center}.t .qf{display:block;margin:6px 0;max-width:100%}
+.t p{margin:0 0 .6em}.t p.c{text-align:center}.t .qf{display:block;margin:6px 0;max-width:100%;height:auto}
 .t table.qt{border-collapse:collapse;margin:6px 0}.t table.qt td{border:1px solid #444;padding:3px 8px;text-align:center}
 .t ol{margin:4px 0;padding-left:0;list-style:none}.t ol li{display:flex;gap:8px;margin:4px 0;padding:4px 6px;border:1px solid #ddd;border-radius:5px}
 .t ol li b.l{min-width:22px}.h{font:bold 13px monospace;color:#a00}.t .ov{text-decoration:overline}.t p .li{display:block;padding-left:1.4em;text-indent:-1em}.t p .li::before{content:'• '}.t p .li.n::before{content:none}.t p .li.n{padding-left:2.2em;text-indent:-1.8em}.t p:has(.li){margin-left:1em}`;
