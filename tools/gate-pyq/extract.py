@@ -30,7 +30,21 @@ def fixchar(c):
     return {"\uf0b4": "×", "\uf02d": "−", "\uf0b0": "°", "\uf0a3": "≤", "\uf0b3": "≥", "\uf06d": "μ", "\uf071": "θ", "\uf061": "α",
             "\uf062": "β", "\uf067": "γ", "\uf073": "σ", "\uf074": "τ", "\uf066": "φ", "\uf072": "ρ", "\uf070": "π", "\uf044": "Δ",
             "\uf065": "ε", "\uf06c": "λ", "\uf077": "ω", "\uf0ae": "→", "\uf0bb": "≈", "\uf0b1": "±", "\uf0d6": "√", "\uf0a5": "∞",
-            "\uf0b9": "≠", "\uf0e5": "∑", "\uf0f2": "∫", "\uf0b6": "∂", "\uf0d7": "·", "\uf0bc": "…", "\u2212": "−", "˂": "<", "ʹ": "′", "ˊ": "′", "˚": "°", "\u030a": "°", "₋": "−", "⦁": "·"}.get(c, c)
+            "\uf0b9": "≠", "\uf0e5": "∑", "\uf0f2": "∫", "\uf0b6": "∂", "\uf0d7": "·", "\uf0bc": "…", "\u2212": "−", "\uf0b7": "•", "\uf0a7": "▪", "\uf0d8": "➢", "˂": "<", "ʹ": "′", "ˊ": "′", "˚": "°", "\u030a": "°", "₋": "−", "⦁": "·"}.get(c) or symbol_font(c)
+
+
+_SYM = dict(zip("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", "αβχδεφγηιϕκλμνοπθρστυϖωξψζΑΒΧΔΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖ"))
+_SYM.update({"\xa2": "′", "\xb2": "″", "\xa3": "≤", "\xb3": "≥", "\xb4": "×", "\xb8": "÷", "\xa5": "∞", "\xb1": "±", "\xb0": "°",
+             "\xae": "→", "\xac": "←", "\xad": "↑", "\xaf": "↓", "\xb6": "∂", "\xd6": "√", "\xb9": "≠", "\xba": "≡", "\xbb": "≈", "\xce": "∈",
+             "\xc6": "∅", "\x2d": "−", "\x2a": "∗", "\xd7": "·", "\xe5": "∑", "\xf2": "∫", "\xd0": "∠", "\xbc": "…", "\xc5": "⊕", "\xa7": "▪", "\xb7": "•"})
+
+
+def symbol_font(c):
+    o = ord(c)
+    if 0xF020 <= o <= 0xF0FF:
+        b = chr(o - 0xF000)
+        return _SYM.get(b, b if b.isascii() else c)
+    return c
 
 
 def is_math_italic(c):
@@ -123,6 +137,7 @@ def drawings_in(page, rect, rules):
         if r.width < 2.5 and (abs(r.x0 - 114.5) < 3 or abs(r.x0 - 72.5) < 3 or abs(r.x0 - 523) < 3 or abs(r.x0 - 126) < 3): continue  # column borders
         if r.width > 440 and r.height > 0.9 * rect.height: continue  # cell box
         if dr.get("fill") and r.width > 400 and not dr.get("color"): continue  # shading of whole cell
+        if dr.get("fill") and min(dr["fill"]) > 0.95 and not (dr.get("color") and min(dr["color"]) < 0.9): continue  # invisible white fill
         out.append(dr)
     return out
 
@@ -150,6 +165,7 @@ def line_html(spans, body):
     spans = sorted(spans, key=lambda s: s["bbox"].x0)
     mains = [s for s in spans if s["size"] >= 0.82 * body]
     base = collections.Counter(round(s["base"]) for s in (mains or spans)).most_common(1)[0][0]
+    base = sorted(s["base"] for s in (mains or spans) if round(s["base"]) == base)[0]
     out = []; prev = None
     for s in spans:
         small = s["size"] < 0.82 * body
@@ -177,6 +193,12 @@ def line_html(spans, body):
     t = "".join(out)
     t = re.sub(r"</i><i>", "", t); t = re.sub(r"</b><b>", "", t)
     t = re.sub(r"</sub><sub>", "", t); t = re.sub(r"</sup><sup>", "", t)
+    t = re.sub(r"(?:(?<=[\w)\]])|(?<=</i>)|(?<=</sub>)|(?<=</sup>))\s*([=+−×≤≥])\s*(?=[\w(\[−]|<i>|<b>|\\\()", lambda m: " " + m.group(1) + " ", t)
+    t = re.sub(r"((?:<i>[^<]+</i>)|[A-Z]+)\u0305+", r'<span class="ov">\1</span>', t)
+    t = t.replace("\u0305", "")
+    t = re.sub(r"<sup>\s*[o°]\s*</sup>\s*", "°", t)
+    t = re.sub(r"(\d)\s+°", r"\1°", t)
+    t = re.sub(r"√\s*(\d+(?:\.\d+)?)(?![\d.])", r"\\(\\sqrt{\1}\\)", t)
     return re.sub(r"\s+", " ", t).strip()
 
 
@@ -194,6 +216,14 @@ def group_lines(spans, body):
         if best is None: lines.append({"base": s["base"], "sp": [s]})
         else: best["sp"].append(s)
     lines.sort(key=lambda L: L["base"])
+    shortL = lambda L: all(len(s["text"].strip()) <= 3 for s in L["sp"])
+    for L in list(lines):
+        if not shortL(L) or len(lines) < 2: continue
+        x0 = min(s["bbox"].x0 for s in L["sp"]); x1 = max(s["bbox"].x1 for s in L["sp"])
+        cands = [M for M in lines if M is not L and not shortL(M) and abs(M["base"] - L["base"]) < 0.62 * body and
+                 min(s["bbox"].x0 for s in M["sp"]) - 4 < x0 and x1 < max(s["bbox"].x1 for s in M["sp"]) + 12]
+        if cands:
+            M = min(cands, key=lambda M: abs(M["base"] - L["base"])); M["sp"].extend(L["sp"]); lines.remove(L)
     return lines
 
 
@@ -245,6 +275,33 @@ def grid_table(page, box, drs, spans):
     return '<table class="qt">' + "".join(rows) + "</table>"
 
 
+def grow_by_ink(page, cell, figboxes, masks, z=2):
+    """Vector content that get_drawings misses (clipped/odd paths): grow figure boxes to the ink connected
+    to them, and add large ink blobs that no box covers. Text and tables are masked out first."""
+    import numpy as np
+    from scipy import ndimage
+    pix = page.get_pixmap(matrix=pymupdf.Matrix(z, z), clip=cell, colorspace=pymupdf.csGRAY)
+    a = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width)
+    ink = a < 190
+    def px(r):
+        return (max(0, int((r.x0 - cell.x0) * z) - 1), max(0, int((r.y0 - cell.y0) * z) - 1),
+                min(pix.width, int((r.x1 - cell.x0) * z) + 2), min(pix.height, int((r.y1 - cell.y0) * z) + 2))
+    for m in masks:
+        x0, y0, x1, y1 = px(pymupdf.Rect(m)); ink[y0:y1, x0:x1] = False
+    if not ink.any(): return figboxes
+    lab, n = ndimage.label(ndimage.binary_dilation(ink, iterations=3))
+    objs = ndimage.find_objects(lab)
+    comps = [pymupdf.Rect(cell.x0 + sl[1].start / z, cell.y0 + sl[0].start / z, cell.x0 + sl[1].stop / z, cell.y0 + sl[0].stop / z) for sl in objs]
+    out = [pymupdf.Rect(b) for b in figboxes]
+    taken = set()
+    for i, b in enumerate(out):
+        for j, c in enumerate(comps):
+            if c.intersects(b + (-1, -1, 1, 1)): out[i] = out[i] | c; taken.add(j)
+    for j, c in enumerate(comps):
+        if j not in taken and (c.width > 30 and c.height > 14 or c.height > 30 and c.width > 14): out.append(c)
+    return cluster(out, 6) if out else out
+
+
 def extract(doc, pages, paper, outdir):
     rows = []
     for pno in pages:
@@ -290,7 +347,7 @@ def extract(doc, pages, paper, outdir):
                 cell = pymupdf.Rect(116, r["rect"].y0 + 1, 522, r["rect"].y1 - 1)
                 drs = drawings_in(page, cell, None)
                 # isolated short horizontal strokes: fill-in blanks (-> "______") or fraction bars (-> flag)
-                keep = []
+                keep = []; dropped = []
                 for dr in drs:
                     rr = dr["rect"]
                     if rr.height < 2.5 and 8 < rr.width < 160 and not any(o is not dr and (o["rect"] + (-4, -4, 4, 4)).intersects(rr) for o in drs):
@@ -298,13 +355,25 @@ def extract(doc, pages, paper, outdir):
                         inx = lambda s2: rr.x0 - 1 <= (s2["bbox"].x0 + s2["bbox"].x1) / 2 <= rr.x1 + 1
                         below = [s2 for s2 in r["content"] if 0 <= s2["bbox"].y0 - rr.y1 < 9 and inx(s2)]
                         above = [s2 for s2 in r["content"] if -1 <= rr.y0 - s2["bbox"].y1 < 9 and inx(s2)]
-                        if below and above and all(s2["size"] >= 0.88 * body0 for s2 in above): flags.append("frac"); continue
+                        rom = lambda s2: re.match(r"^\(?[ivxIVX]+\)?$", s2["text"].strip())
+                        below = [s2 for s2 in below if s2["bbox"].y0 - rr.y1 < 7]
+                        if below and above and not any(rom(s2) for s2 in above):
+                            flags.append("frac"); dropped.append(rr)
+                            def ff(L):
+                                L = sorted(L, key=lambda s2: s2["bbox"].x0); big = max(s2["size"] for s2 in L)
+                                return "".join(("^{%s}" if s2["size"] < 0.82 * big else "%s") % "".join(fixchar(c["c"]) for c in s2["chars"]).strip() for s2 in L).strip()
+                            t = "\\(\\dfrac{%s}{%s}\\)" % (ff(above), ff(below))
+                            for s2 in above + below:
+                                if s2 in r["content"]: r["content"].remove(s2)
+                            r["content"].append(dict(text=t, bbox=pymupdf.Rect(rr.x0, rr.y0 - 4, rr.x1, rr.y1 + 4), size=body0, font="frac", flags=0,
+                                                     base=rr.y1 + body0 * 0.3, chars=[{"c": ch} for ch in t]))
+                            continue
                         lab = [s2 for s2 in above if s2["size"] < 0.88 * body0]
                         for s2 in lab: r["content"].remove(s2)
                         t = "______" + ("".join(s2["text"].strip() for s2 in lab) + "______" if lab else "")
                         r["content"].append(dict(text=t, bbox=pymupdf.Rect(rr.x0, rr.y0 - body0 * 0.8, rr.x1, rr.y0), size=body0, font="blank", flags=0,
                                                  base=rr.y0 - 1, chars=[{"c": ch} for ch in t]))
-                        continue
+                        dropped.append(rr); continue
                     keep.append(dr)
                 drs = keep
                 imgs = []
@@ -314,23 +383,38 @@ def extract(doc, pages, paper, outdir):
                     if pymupdf.Rect(info["bbox"]).width * pymupdf.Rect(info["bbox"]).height > 0.15 * page.rect.width * page.rect.height: continue
                     imgs.append(br)
                 boxes = cluster([dr["rect"] for dr in drs] + imgs)
-                boxes = [bx for bx in boxes if bx.width > 8 or bx.height > 8]
+
                 items = []  # (y, kind, payload)
                 used = set()
-                for bi, bx in enumerate(boxes):
+                tables, figboxes = [], []
+                for bx in boxes:
                     ex = bx + (-3, -3, 3, 3)
                     inner = [s for s in r["content"] if ex.contains(pymupdf.Point((s["bbox"].x0 + s["bbox"].x1) / 2, (s["bbox"].y0 + s["bbox"].y1) / 2))]
                     bdrs = [dr for dr in drs if ex.intersects(dr["rect"])]
                     tbl = None if any(i.intersects(bx) for i in imgs) else grid_table(page, bx, bdrs, inner)
-                    for s in inner: used.add(id(s))
                     if tbl:
+                        for s in inner: used.add(id(s))
                         items.append((bx.y0, "html", tbl)); flags.append("table")
-                    else:
-                        # grow the box to include text labels touching it
+                    else: figboxes.append(bx)
+                # pieces of one diagram (sub-figures, P/Q/R/S panels) form a single figure with their short labels
+                short = lambda s: len(s["text"].strip()) <= 8 or re.match(r"^\(?[ivxIVX]+\)?$|^Fig", s["text"].strip())
+                changed = True
+                while changed:
+                    changed = False
+                    figboxes = cluster(figboxes, 34)
+                    for i, bx in enumerate(figboxes):
                         for s in r["content"]:
                             if id(s) in used: continue
-                            if (bx + (-10, -6, 10, 6)).intersects(s["bbox"]) and s["bbox"].width < 120:
-                                bx |= s["bbox"]; used.add(id(s))
+                            c = pymupdf.Point((s["bbox"].x0 + s["bbox"].x1) / 2, (s["bbox"].y0 + s["bbox"].y1) / 2)
+                            inline = lambda s: any(t is not s and id(t) not in used and len(t["text"].strip()) > 8 and abs(t["base"] - s["base"]) < 3 and
+                                                   (abs(t["bbox"].x0 - s["bbox"].x1) < 15 or abs(s["bbox"].x0 - t["bbox"].x1) < 15) for t in r["content"])
+                            if (bx + (-2, -2, 2, 2)).contains(c) or (short(s) and (bx + (-24, -14, 24, 26)).intersects(s["bbox"]) and not inline(s)):
+                                figboxes[i] = pymupdf.Rect(figboxes[i]) | s["bbox"]; used.add(id(s)); changed = True
+                if tag and len(figboxes) > 1: figboxes = cluster(figboxes, 400)
+                figboxes = [bx for bx in figboxes if bx.width > 8 or bx.height > 8]
+                figboxes = grow_by_ink(page, cell, figboxes, [s["bbox"] for s in r["content"] if id(s) not in used] + [bx for bx in boxes if bx not in figboxes] + dropped)
+                for bx in figboxes:
+                    if True:
                         clip = (bx + (-4, -4, 4, 4)) & pymupdf.Rect(115, r["rect"].y0 + 0.5, 522.5, r["rect"].y1 - 0.5)
                         name = "q%02d%s_%d.png" % (qn, tag, len(figs) + 1)
                         pix = page.get_pixmap(matrix=pymupdf.Matrix(ZOOM, ZOOM), clip=clip, colorspace=pymupdf.csGRAY)
@@ -351,16 +435,29 @@ def extract(doc, pages, paper, outdir):
         def to_html(parts):
             out = []; para = []; lastbase = None; lastx1 = None
             allx1 = [p[3] for items in parts for y, kind, p in items if kind == "line"]
-            right = max(allx1) if allx1 else 520
+            right = max(max(allx1) if allx1 else 520, 500)
+            allx0 = [p[1] for items in parts for y, kind, p in items if kind == "line"]
+            left = min(allx0) if allx0 else 120
+            inbullet = False
             def flush():
                 if para: out.append("<p>" + " ".join(para) + "</p>"); para.clear()
             for items in parts:
                 for y, kind, p in items:
                     if kind == "line":
                         h, x0, base, x1 = p
-                        centered = x0 > 150 and x1 < 490
-                        newpara = (lastbase is None) or (base - lastbase > 34) or centered or (lastx1 is not None and lastx1 < right - 55)
+                        numbered = bool(re.match(r"^\((?:i|ii|iii|iv|v|vi|vii|viii|ix|x|[a-h])\)\s", re.sub(r"<[^>]+>", "", h)))
+                        bullet = numbered or h.startswith("•") or h.startswith("▪") or h.startswith("➢")
+                        centered = (not bullet) and x0 - left > 30 and abs((x0 - left) - (right - x1)) < 30
+                        cont = inbullet and not bullet and x0 > left + 8 and lastbase is not None and base - lastbase < 34
+                        newpara = (lastbase is None) or (base - lastbase > 19.5) or centered or bullet or (lastx1 is not None and lastx1 < right - 55 and not cont)
+                        if inbullet and not bullet and x0 <= left + 8: newpara = True
+                        if cont: newpara = False
+                        if cont and para and para[-1].endswith("</span>"):
+                            para[-1] = para[-1][:-7] + " " + h + "</span>"; lastbase, lastx1 = base, x1; continue
                         if newpara: flush()
+                        if bullet:
+                            inbullet = True; h = ('<span class="li n">' + h + '</span>') if numbered else ('<span class="li">' + h.lstrip("•▪➢ ") + '</span>')
+                        elif newpara: inbullet = False
                         para.append(h)
                         if centered: flush(); out[-1] = out[-1].replace("<p>", '<p class="c">', 1)
                         lastbase, lastx1 = base, x1
@@ -377,7 +474,7 @@ def extract(doc, pages, paper, outdir):
             if len(d["opts"]) != 4: flags.append("opts%d" % len(d["opts"]))
             opts = [re.sub(r"^<p>(.*)</p>$", r"\1", o) if o.count("<p") == 1 else o for o in opts]
         # stacked-math heuristic: short math-only lines or brackets alone
-        raw = " ".join(s["text"] for r in d["rows"] for s in r["content"])
+        raw = " ".join(s["text"] for r in d["rows"] + [x for v in d["opts"].values() for x in v] for s in r["content"])
         if re.search(r"[\[\]⎡⎤⎣⎦⎢⎥]|∫|∑|√|lim|⁄", raw): flags.append("math")
         allt = re.sub(r"<[^>]+>", "", qh + " ".join(opts or []))
         if re.search(r"[\u0c00-\u0dff\u1100-\u137f\uf000-\uf0ff\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u00ff]", allt): flags.append("garbled")
