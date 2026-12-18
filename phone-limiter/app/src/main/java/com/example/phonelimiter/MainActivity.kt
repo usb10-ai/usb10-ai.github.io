@@ -266,6 +266,12 @@ class MainActivity : Activity() {
         })
         root.addView(today); root.addView(remindersPage); root.addView(settingsPage)
         showTab(0)
+        // Gyaan: scroll-and-learn ideas (merged from the Gyaan app). Time there isn't limited.
+        today.addView(Ui.card(c).apply {
+            addView(Ui.text(c, "📚 Gyaan", 18f, bold = true))
+            addView(Ui.text(c, "Learn one small idea instead of scrolling. Doesn't count as phone time.", 14f, Ui.MUTED))
+            addView(Ui.button(c, "Open Gyaan").apply { setOnClickListener { startActivity(Intent(c, GyaanActivity::class.java)) } })
+        })
 
         // Status + start/stop
         val status = Ui.text(c, "", 18f, bold = true)

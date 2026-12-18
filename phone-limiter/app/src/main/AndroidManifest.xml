@@ -17,6 +17,7 @@
         tools:ignore="ProtectedPermissions" />
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
@@ -44,6 +45,8 @@
                 <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
         </activity-alias>
+        <activity android:name=".GyaanActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|uiMode" />
         <activity android:name=".MagicActivity" android:exported="false"
             android:theme="@android:style/Theme.Material.NoActionBar" />
         <activity android:name=".CounterActivity" android:exported="false"

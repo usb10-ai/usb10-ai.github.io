@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gyaan — Scroll &amp; Learn</title>
+<meta name="description" content="Gyaan is a free app for learning in small bites: scroll through short ideas on productivity, psychology, money, health, science, philosophy and more, save the best ones into your own stashes, and build a daily reading streak.">
+<meta name="theme-color" content="#111015">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffb347'/%3E%3Cstop offset='1' stop-color='%23ff5e62'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 13a14 14 0 0 0-8 25.5V44h16v-5.5A14 14 0 0 0 32 13zm-6 35h12v3H26z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#111015; --bg-2:#18171d; --surface:#1f1e25; --surface-2:#2a2832; --hover:rgba(255,255,255,.06); --press:rgba(255,255,255,.12);
+  --ink:#f6f4f8; --ink-soft:#b7b2bf; --ink-faint:#7f7a88; --line:rgba(255,255,255,.09);
+  --accent:#ff8a4c; --accent-ink:#1d0f07; --like:#ff5f7a; --ok:#4fd18b;
+  --grad:linear-gradient(135deg,#ffb347,#ff5e62);
+  --card-l1:24%; --card-l2:13%; --card-s:42%; --card-ink:#fbf8ff; --card-soft:rgba(251,248,255,.74); --card-chip:rgba(255,255,255,.12);
+  --shadow:0 14px 40px rgba(0,0,0,.45);
+  --fs:18px; --nav-h:62px; --top-h:56px;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f7f5f2; --bg-2:#efece7; --surface:#ffffff; --surface-2:#ebe7e1; --hover:rgba(30,20,10,.05); --press:rgba(30,20,10,.1);
+    --ink:#1c1a17; --ink-soft:#5e5850; --ink-faint:#8f877d; --line:rgba(30,20,10,.1);
+    --accent:#e8622a; --accent-ink:#fff; --like:#e23d5c; --ok:#1f9d5c;
+    --card-l1:93%; --card-l2:85%; --card-s:62%; --card-ink:#1c1a17; --card-soft:rgba(28,26,23,.72); --card-chip:rgba(0,0,0,.07);
+    --shadow:0 14px 40px rgba(60,40,20,.14);
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#f7f5f2; --bg-2:#efece7; --surface:#ffffff; --surface-2:#ebe7e1; --hover:rgba(30,20,10,.05); --press:rgba(30,20,10,.1);
+  --ink:#1c1a17; --ink-soft:#5e5850; --ink-faint:#8f877d; --line:rgba(30,20,10,.1);
+  --accent:#e8622a; --accent-ink:#fff; --like:#e23d5c; --ok:#1f9d5c;
+  --card-l1:93%; --card-l2:85%; --card-s:62%; --card-ink:#1c1a17; --card-soft:rgba(28,26,23,.72); --card-chip:rgba(0,0,0,.07);
+  --shadow:0 14px 40px rgba(60,40,20,.14);
+  color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input{font:inherit;color:inherit}
+svg{display:block}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.sm{width:20px;height:20px}
+.serif{font-family:Fraunces,Georgia,serif}
+.hide{display:none!important}
+
+#app{position:relative;height:100%;height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg)}
+@media (min-width:600px){ body{background:var(--bg-2)} #app{border-left:1px solid var(--line);border-right:1px solid var(--line)} }
+
+/* top bar */
+#top{height:var(--top-h);flex:none;display:flex;align-items:center;gap:10px;padding:0 12px 0 16px;padding-top:env(safe-area-inset-top);box-sizing:content-box}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:21px;letter-spacing:-.02em}
+.logo-mark{width:30px;height:30px;border-radius:9px;background:var(--grad);display:grid;place-items:center;box-shadow:0 3px 14px rgba(255,110,80,.35)}
+.logo-mark svg{width:18px;height:18px;fill:#fff}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:4px}
+.icon-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--ink-soft)}
+.icon-btn:hover{background:var(--hover);color:var(--ink)}
+.icon-btn:active{background:var(--press)}
+.goal{display:flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-weight:700;font-size:13px}
+.goal svg{width:28px;height:28px;transform:rotate(-90deg)}
+.goal .trk{stroke:var(--surface-2)} .goal .val{stroke:var(--accent);transition:stroke-dashoffset .5s}
+.goal.done .val{stroke:var(--ok)}
+.streak{display:flex;align-items:center;gap:3px;font-weight:800;font-size:14px;padding:0 6px}
+
+/* views */
+main{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;display:flex;flex-direction:column}
+.scroll-y{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px 28px}
+
+/* chips */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 10px;scrollbar-width:none;flex:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 14px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-weight:600;font-size:13.5px;color:var(--ink-soft);white-space:nowrap}
+.chip:hover{color:var(--ink)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* card feed */
+.feed{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior-y:contain}
+.feed::-webkit-scrollbar{display:none}
+.slot{height:100%;scroll-snap-align:start;scroll-snap-stop:always;padding:2px 12px 12px}
+.card{--h:30;position:relative;height:100%;border-radius:24px;overflow:hidden;color:var(--card-ink);
+  background:radial-gradient(120% 70% at 100% 0%,hsl(calc(var(--h) + 40) var(--card-s) var(--card-l1) / .9),transparent 60%),
+             linear-gradient(165deg,hsl(var(--h) var(--card-s) var(--card-l1)),hsl(calc(var(--h) + 25) var(--card-s) var(--card-l2)));
+  display:flex;flex-direction:column;padding:20px 20px 12px;box-shadow:var(--shadow);user-select:none}
+.card .meta{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.02em;flex:none}
+.tpill{padding:5px 10px;border-radius:99px;background:var(--card-chip);display:inline-flex;gap:5px;align-items:center}
+.card .count{margin-left:auto;color:var(--card-soft);font-weight:600}
+.card .new{padding:3px 8px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-size:11px}
+.card .body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;padding:14px 2px;scrollbar-width:thin}
+.card .inner{margin:auto 0}
+.card h2{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:calc(var(--fs) * 1.6);line-height:1.15;letter-spacing:-.01em;margin:0 0 14px}
+.card p{font-size:var(--fs);line-height:1.6;margin:0;color:var(--card-ink);opacity:.92}
+.card .src{flex:none;display:flex;align-items:center;gap:10px;padding:12px 0 10px;border-top:1px solid var(--card-chip)}
+.card .src .s-ic{width:36px;height:36px;border-radius:10px;background:var(--card-chip);display:grid;place-items:center;font-size:18px;flex:none}
+.card .src b{display:block;font-size:14px}
+.card .src small{color:var(--card-soft);font-size:12.5px}
+.card .src .go{margin-left:auto;font-weight:700;font-size:13px;padding:8px 12px;border-radius:99px;background:var(--card-chip);white-space:nowrap}
+.acts{flex:none;display:flex;justify-content:space-between;align-items:center;padding-top:2px}
+.act{display:flex;align-items:center;gap:6px;padding:9px 12px;border-radius:99px;font-weight:600;font-size:13px;color:var(--card-ink)}
+.act:hover{background:var(--card-chip)}
+.act:active{transform:scale(.94)}
+.act.on.like{color:var(--like)} .act.on.like svg{fill:var(--like);stroke:var(--like)}
+.act.on.save svg{fill:currentColor}
+.act.on.listen{color:var(--accent)}
+.burst{position:absolute;left:50%;top:45%;width:110px;height:110px;margin:-55px 0 0 -55px;pointer-events:none;color:var(--like);animation:burst .8s ease-out forwards}
+.burst svg{width:100%;height:100%;fill:currentColor;stroke:none}
+@keyframes burst{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.1);opacity:1}70%{transform:scale(1);opacity:1}100%{transform:scale(1.3);opacity:0}}
+.special{justify-content:center;align-items:center;text-align:center;gap:14px;padding:30px}
+.special .big{font-size:56px}
+.special h2{margin:0}
+.special p{max-width:34ch;color:var(--card-soft)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:14px;font-weight:700;background:var(--accent);color:var(--accent-ink)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--surface-2);color:var(--ink)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45;pointer-events:none}
+
+/* lists */
+h1.vt{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
+.sub{color:var(--ink-soft);margin:0 0 16px;line-height:1.5}
+h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-faint);margin:24px 0 10px;font-weight:700}
+.search{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0 14px;height:48px;color:var(--ink-faint);margin:6px 0 4px}
+.search:focus-within{border-color:var(--ink-faint)}
+.search input{flex:1;background:none;border:0;outline:0;height:100%;min-width:0;font-size:16px;color:var(--ink)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tcard{--h:30;text-align:left;padding:14px;border-radius:16px;color:var(--card-ink);min-height:92px;display:flex;flex-direction:column;justify-content:space-between;
+  background:linear-gradient(150deg,hsl(var(--h) var(--card-s) var(--card-l1)),hsl(calc(var(--h) + 25) var(--card-s) var(--card-l2)))}
+.tcard .e{font-size:26px} .tcard b{font-size:15px} .tcard small{display:block;color:var(--card-soft);font-size:12px;margin-top:2px}
+.tcard:active,.row:active,.stash:active{transform:scale(.98)}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:16px;background:var(--surface);border:1px solid var(--line);margin-bottom:8px}
+.row:hover{background:var(--surface-2)}
+.row .sw{--h:30;width:46px;height:46px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:22px;background:linear-gradient(150deg,hsl(var(--h) var(--card-s) var(--card-l1)),hsl(calc(var(--h) + 25) var(--card-s) var(--card-l2)))}
+.row .tx{flex:1;min-width:0}
+.row b{display:block;font-size:15px;line-height:1.3}
+.row small{display:block;color:var(--ink-soft);font-size:13px;margin-top:3px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.prog{height:4px;border-radius:4px;background:var(--surface-2);margin-top:8px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.prog.full i{background:var(--ok)}
+.chev{color:var(--ink-faint)}
+.empty{text-align:center;color:var(--ink-soft);padding:40px 20px;line-height:1.6}
+.empty .big{font-size:44px;margin-bottom:6px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stash{text-align:left;padding:16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);min-height:110px;display:flex;flex-direction:column;justify-content:space-between}
+.stash .e{font-size:26px}
+.stash b{font-size:16px;display:block}
+.stash small{color:var(--ink-soft)}
+.stash.new{border-style:dashed;align-items:center;justify-content:center;color:var(--ink-soft);gap:6px}
+
+/* profile */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 12px}
+.stat b{font-size:24px;font-weight:800;display:block;letter-spacing:-.02em}
+.stat small{color:var(--ink-soft);font-size:12.5px}
+.week{display:flex;gap:8px;align-items:flex-end;height:120px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 14px 10px}
+.week .d{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.week .bar{width:100%;max-width:26px;border-radius:6px;background:var(--surface-2);min-height:4px}
+.week .bar.met{background:var(--ok)} .week .bar.some{background:var(--accent)}
+.week .d small{font-size:11px;color:var(--ink-faint);font-weight:600}
+.week .d.today small{color:var(--ink)}
+.set{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.set .row2{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--line)}
+.set .row2:last-child{border-bottom:0}
+.set .row2 span{flex:1;line-height:1.35}
+.set .row2 small{color:var(--ink-soft)}
+.seg{display:flex;background:var(--surface-2);border-radius:10px;padding:3px;gap:2px}
+.seg button{padding:6px 11px;border-radius:8px;font-weight:600;font-size:13px;color:var(--ink-soft)}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.link-btn{color:var(--accent);font-weight:700;padding:6px 4px}
+.danger{color:var(--like)}
+
+/* bottom nav */
+#nav{height:var(--nav-h);flex:none;display:flex;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom);box-sizing:content-box}
+#nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--ink-faint)}
+#nav button.on{color:var(--ink)}
+#nav button.on .ic{stroke:var(--accent)}
+
+/* overlays */
+#reader{position:absolute;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;animation:slideIn .22s ease-out}
+@keyframes slideIn{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.rhead{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 6px;padding-top:calc(8px + env(safe-area-inset-top));flex:none}
+.rhead .tt{flex:1;min-width:0}
+.rhead b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rhead small{color:var(--ink-soft);font-size:12.5px}
+.dots{display:flex;gap:4px;padding:0 16px 10px;flex:none}
+.dots i{flex:1;height:3px;border-radius:3px;background:var(--surface-2);transition:background .2s}
+.dots i.on{background:var(--accent)}
+.scrim{position:absolute;inset:0;z-index:40;background:rgba(0,0,0,.5);animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;background:var(--bg-2);border-radius:22px 22px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom));max-height:80%;overflow-y:auto;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet .grab{width:40px;height:4px;border-radius:4px;background:var(--surface-2);margin:0 auto 12px}
+.sheet h3{margin:0 0 4px;font-size:19px}
+.sheet .opt{display:flex;align-items:center;gap:12px;width:100%;padding:13px 4px;border-bottom:1px solid var(--line);text-align:left;font-weight:600}
+.sheet .opt .e{font-size:22px;width:30px;text-align:center}
+.sheet .opt span{flex:1}
+.sheet .opt small{color:var(--ink-soft);font-weight:500}
+.sheet .opt .check,.check{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--ink-faint);display:grid;place-items:center}
+.check.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.check svg{width:16px;height:16px;stroke-width:3}
+.field{display:flex;gap:8px;margin-top:14px}
+.field input{flex:1;min-width:0;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding:0 14px;font-size:16px;outline:0}
+.field input:focus{border-color:var(--ink-faint)}
+#toast{position:absolute;left:50%;top:calc(var(--top-h) + 52px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-weight:600;font-size:14px;box-shadow:var(--shadow);display:flex;gap:14px;align-items:center;max-width:calc(100% - 32px);animation:up .2s}
+#toast button{color:var(--accent);font-weight:800}
+
+/* onboarding */
+#onboard{position:absolute;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;padding:calc(28px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+#onboard .scroll{flex:1;overflow-y:auto;margin:0 -4px;padding:0 4px}
+#onboard h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:18px 0 8px;font-family:Fraunces,Georgia,serif}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.pick button{display:flex;align-items:center;gap:10px;padding:14px;border-radius:14px;background:var(--surface);border:2px solid var(--line);font-weight:700;text-align:left}
+.pick button .e{font-size:22px}
+.pick button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+
+/* update banner */
+.upd{margin:0 12px 10px;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.upd .t{flex:1;min-width:160px}
+.upd b{display:block;font-size:14px} .upd small{color:var(--ink-soft)}
+.upd.err b{color:var(--like)}
+.upd .bar{flex-basis:100%;height:5px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.upd .bar i{display:block;height:100%;background:var(--accent)}
+
+@media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} .feed{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="logo"><div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2zM9 19h6v1.5a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 20.5z"/></svg></div>Gyaan</div>
+    <div class="top-actions">
+      <div class="streak" id="streak" title="Day streak"></div>
+      <button class="goal" id="goal" data-act="tab" data-tab="me" title="Today's goal"></button>
+    </div>
+  </header>
+  <main id="main"></main>
+  <nav id="nav"></nav>
+</div>
+
+<script src="ideas.js"></script>
+<script>
+"use strict";
+/* ================= Data ================= */
+const TOPICS = window.GYAAN_TOPICS, COLLS = window.GYAAN_COLLECTIONS;
+const TOPIC = Object.fromEntries(TOPICS.map(t => [t.id, t]));
+const COLL = Object.fromEntries(COLLS.map(c => [c.id, c]));
+const IDEAS = [];
+COLLS.forEach(c => c.ideas.forEach((x, i) => IDEAS.push({ id: c.id + "-" + i, t: x.t, b: x.b, topic: c.topic, coll: c.id, n: i + 1, of: c.ideas.length })));
+const IDEA = Object.fromEntries(IDEAS.map(x => [x.id, x]));
+
+/* ================= Storage ================= */
+const KEY = "gyaan.v1";
+const DEFAULT = () => ({ onboarded: false, topics: [], goal: 5, read: {}, days: {}, liked: {}, theme: "system", fs: "m",
+  stashes: [{ id: "saved", name: "Saved", emoji: "🔖", ideas: [] }] });
+let S;
+try { S = Object.assign(DEFAULT(), JSON.parse(localStorage.getItem(KEY) || "null") || {}); } catch (e) { S = DEFAULT(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+/* ================= Helpers ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const dayKey = (d = new Date()) => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+const todayCount = () => S.days[dayKey()] || 0;
+const isSaved = id => S.stashes.some(s => s.ideas.includes(id));
+const readCount = ids => ids.filter(id => S.read[id]).length;
+const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+function streak() {
+  let n = 0; const d = new Date();
+  if ((S.days[dayKey(d)] || 0) < S.goal) d.setDate(d.getDate() - 1); // today still in progress
+  while ((S.days[dayKey(d)] || 0) >= S.goal) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function shuffle(arr, seed) { // deterministic per seed so the feed is stable while you scroll
+  const a = arr.slice(); let s = seed >>> 0 || 1;
+  const r = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+let seed = Math.floor(Math.random() * 1e9);
+
+const I = {
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  explore: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  stash: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/>',
+  me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  heart: '<path d="M12 20s-7.5-4.6-9.3-9.3C1.5 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.7 3.4 4.5 6.7C19.5 15.4 12 20 12 20z"/>',
+  share: '<path d="M12 3v13M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+  sound: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  check: '<path d="m5 12 5 5 9-10"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  chev: '<path d="m9 6 6 6-6 6"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'
+};
+const ic = (n, c = "") => `<svg class="ic ${c}" viewBox="0 0 24 24">${I[n]}</svg>`;
+
+/* ================= Native bridges (Android app) ================= */
+const NATIVE_TTS = window.AndroidTTS || null;
+const APP = window.AndroidApp || null;
+
+/* ================= App state ================= */
+let tab = "feed", feedTopic = null; // null = For you
+let reader = null;   // { title, sub, ids, start }
+let sheet = null;    // { kind, id }
+let openStash = null;
+let query = "";
+let speaking = null;
+
+function applyPrefs() {
+  if (S.theme === "system") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", S.theme);
+  document.documentElement.style.setProperty("--fs", { s: "16px", m: "18px", l: "20.5px" }[S.fs] || "18px");
+  const dark = S.theme === "dark" || (S.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#111015" : "#f7f5f2";
+}
+
+/* ================= Header ================= */
+function renderTop() {
+  const n = todayCount(), g = S.goal, pct = Math.min(1, n / g), C = 2 * Math.PI * 11;
+  $("#goal").className = "goal" + (n >= g ? " done" : "");
+  $("#goal").innerHTML = `<svg viewBox="0 0 28 28"><circle class="trk" cx="14" cy="14" r="11" fill="none" stroke-width="4"/><circle class="val" cx="14" cy="14" r="11" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/></svg>${Math.min(n, 999)}/${g}`;
+  const st = streak();
+  $("#streak").innerHTML = st ? `🔥 ${st}` : "";
+  $("#streak").title = plural(st, "day") + " in a row meeting your goal";
+}
+
+/* ================= Cards ================= */
+function cardHTML(x, opts = {}) {
+  const t = TOPIC[x.topic], c = COLL[x.coll];
+  const liked = !!S.liked[x.id], saved = isSaved(x.id), isNew = !S.read[x.id];
+  return `<section class="slot" data-id="${x.id}"><article class="card" style="--h:${t.hue}">
+    <div class="meta"><span class="tpill">${t.emoji} ${esc(t.name)}</span>${isNew && opts.feed ? '<span class="new">NEW</span>' : ""}<span class="count">Idea ${x.n} of ${x.of}</span></div>
+    <div class="body"><div class="inner"><h2>${esc(x.t)}</h2><p>${esc(x.b)}</p></div></div>
+    ${opts.inStack ? "" : `<button class="src" data-act="stack" data-coll="${c.id}" data-from="${x.id}" style="width:100%;text-align:left;color:inherit">
+      <span class="s-ic">${t.emoji}</span><span><b>${esc(c.title)}</b><small>${esc(c.kind)} · ${plural(c.ideas.length, "idea")}</small></span><span class="go">Read stack</span></button>`}
+    <div class="acts">
+      <button class="act like ${liked ? "on" : ""}" data-act="like" data-id="${x.id}" aria-label="Like">${ic("heart")}<span>Like</span></button>
+      <button class="act save ${saved ? "on" : ""}" data-act="save" data-id="${x.id}" aria-label="Save">${ic("stash")}<span>${saved ? "Saved" : "Save"}</span></button>
+      <button class="act listen ${speaking === x.id ? "on" : ""}" data-act="listen" data-id="${x.id}" aria-label="Listen">${ic(speaking === x.id ? "stop" : "sound")}<span>Listen</span></button>
+      <button class="act" data-act="share" data-id="${x.id}" aria-label="Share">${ic("share")}<span>Share</span></button>
+    </div>
+  </article></section>`;
+}
+function specialHTML(emoji, title, text, btns, hue = 30) {
+  return `<section class="slot"><article class="card special" style="--h:${hue}"><div class="big">${emoji}</div><h2 class="serif" style="font-size:26px">${title}</h2><p>${text}</p>${btns || ""}</article></section>`;
+}
+// Refresh the like/save/listen buttons of every visible card for one idea, without re-rendering (keeps scroll position).
+function refreshCard(id) {
+  document.querySelectorAll(`.slot[data-id="${id}"]`).forEach(el => {
+    const l = el.querySelector('[data-act="like"]'), s = el.querySelector('[data-act="save"]'), p = el.querySelector('[data-act="listen"]');
+    l && l.classList.toggle("on", !!S.liked[id]);
+    if (s) { const v = isSaved(id); s.classList.toggle("on", v); s.querySelector("span").textContent = v ? "Saved" : "Save"; }
+    if (p) { p.classList.toggle("on", speaking === id); p.querySelector("svg").outerHTML = ic(speaking === id ? "stop" : "sound"); }
+  });
+}
+
+/* Read tracking: an idea counts as read after it has been on screen for ~1.5 s. */
+let observer = null; const timers = new Map();
+function watch(scroller, onShow) {
+  if (observer) observer.disconnect();
+  timers.forEach(clearTimeout); timers.clear();
+  observer = new IntersectionObserver(entries => entries.forEach(e => {
+    const id = e.target.dataset.id;
+    if (e.isIntersecting && e.intersectionRatio >= .6) {
+      onShow && onShow(e.target);
+      if (id && !timers.has(id)) timers.set(id, setTimeout(() => { timers.delete(id); markRead(id); }, 1500));
+    } else if (id) {
+      clearTimeout(timers.get(id)); timers.delete(id);
+      if (speaking === id) stopSpeech();
+    }
+  }), { root: scroller, threshold: [0, .6] });
+  scroller.querySelectorAll(".slot").forEach(s => observer.observe(s));
+}
+function markRead(id) {
+  if (S.read[id]) return;
+  S.read[id] = dayKey();
+  const k = dayKey(), before = S.days[k] || 0;
+  S.days[k] = before + 1;
+  save(); renderTop();
+  if (before + 1 === S.goal) { toast(`🎉 Daily goal reached! ${streak() > 1 ? "Streak: " + streak() + " days" : "Come back tomorrow to start a streak"}`); confetti(); }
+}
+
+/* ================= Feed ================= */
+function feedIdeas() {
+  const topics = feedTopic ? [feedTopic] : (S.topics.length ? S.topics : TOPICS.map(t => t.id));
+  const pool = IDEAS.filter(x => topics.includes(x.topic));
+  const unread = shuffle(pool.filter(x => !S.read[x.id]), seed);
+  const read = shuffle(pool.filter(x => S.read[x.id]), seed + 7);
+  return { unread, read };
+}
+function renderFeed() {
+  const { unread, read } = feedIdeas();
+  const chips = [`<button class="chip ${!feedTopic ? "on" : ""}" data-act="ftopic" data-t="">✨ For you</button>`]
+    .concat(TOPICS.map(t => `<button class="chip ${feedTopic === t.id ? "on" : ""}" data-act="ftopic" data-t="${t.id}">${t.emoji} ${esc(t.name)}</button>`)).join("");
+  let cards = unread.map(x => cardHTML(x, { feed: true })).join("");
+  if (!unread.length) cards += specialHTML("🏆", "You've read everything here!", feedTopic ? `You've finished every idea in ${esc(TOPIC[feedTopic].name)}. Try another topic, or revisit ideas below.` : "You've read every idea in your topics. Add more topics in Me, or revisit ideas below.", `<button class="btn" data-act="tab" data-tab="explore">Explore topics</button>`);
+  else if (read.length) cards += specialHTML("✅", "You're all caught up", "Those were all the new ideas. Keep scrolling to revisit ones you've already read — repetition is how ideas stick.", "", 150);
+  cards += read.map(x => cardHTML(x)).join("");
+  if (!unread.length && !read.length) cards = specialHTML("🌱", "Nothing here yet", "Pick some topics to fill your feed.", `<button class="btn" data-act="tab" data-tab="me">Choose topics</button>`);
+  $("#main").innerHTML = `<div class="view">${updateBanner()}<div class="chips" id="chips">${chips}</div><div class="feed" id="feed" tabindex="-1">${cards}</div></div>`;
+  const on = $("#chips .chip.on"); on && on.scrollIntoView({ inline: "center", block: "nearest" });
+  watch($("#feed"));
+}
+
+/* ================= Reader (one stack, a stash, or search results) ================= */
+function openReader(r) {
+  reader = r; stopSpeech();
+  const old = $("#reader"); old && old.remove();
+  const el = document.createElement("div");
+  el.id = "reader";
+  const ids = r.ids;
+  const c = r.coll && COLL[r.coll];
+  let next = "";
+  if (c) {
+    const same = COLLS.filter(o => o.topic === c.topic && o.id !== c.id), any = COLLS.filter(o => o.id !== c.id && readCount(o.ideas.map((_, i) => o.id + "-" + i)) < o.ideas.length);
+    const n = same.find(o => readCount(o.ideas.map((_, i) => o.id + "-" + i)) < o.ideas.length) || any[0];
+    next = specialHTML("🎓", "Stack complete!", `You've finished “${esc(c.title)}”.${n ? " Up next: “" + esc(n.title) + "”." : ""}`,
+      n ? `<button class="btn" data-act="stack" data-coll="${n.id}">Read next stack</button>` : `<button class="btn" data-act="closeReader">Done</button>`, TOPIC[c.topic].hue);
+  }
+  el.innerHTML = `<div class="rhead"><button class="icon-btn" data-act="closeReader" aria-label="Back">${ic("back")}</button>
+      <div class="tt"><b>${esc(r.title)}</b><small>${esc(r.sub || "")}</small></div></div>
+    ${ids.length > 1 && ids.length <= 30 ? `<div class="dots">${ids.map(() => "<i></i>").join("")}</div>` : ""}
+    <div class="feed" id="rfeed" tabindex="-1">${ids.map(id => cardHTML(IDEA[id], { inStack: !!c })).join("")}${next}</div>`;
+  $("#app").appendChild(el);
+  const feed = $("#rfeed"), dots = el.querySelectorAll(".dots i");
+  if (r.start) { const t = feed.querySelector(`.slot[data-id="${r.start}"]`); t && (feed.scrollTop = t.offsetTop); }
+  watch(feed, slot => { const i = ids.indexOf(slot.dataset.id); dots.forEach((d, j) => d.classList.toggle("on", i < 0 ? true : j <= i)); });
+  feed.focus({ preventScroll: true });
+}
+function closeReader() {
+  stopSpeech(); reader = null;
+  const el = $("#reader"); el && el.remove();
+  render(); // reflect newly read ideas / saves
+}
+function openStack(collId, from) {
+  const c = COLL[collId], ids = c.ideas.map((_, i) => c.id + "-" + i), t = TOPIC[c.topic];
+  const firstUnread = ids.find(id => !S.read[id]);
+  openReader({ coll: c.id, title: c.title, sub: `${t.emoji} ${t.name} · ${c.kind} · ${plural(ids.length, "idea")}`, ids, start: from || firstUnread || ids[0] });
+}
+
+/* ================= Explore ================= */
+function collRow(c) {
+  const ids = c.ideas.map((_, i) => c.id + "-" + i), n = readCount(ids), t = TOPIC[c.topic];
+  return `<button class="row" data-act="stack" data-coll="${c.id}"><span class="sw" style="--h:${t.hue}">${t.emoji}</span>
+    <span class="tx"><b>${esc(c.title)}</b><small>${esc(t.name)} · ${c.kind} · ${n}/${ids.length} read</small>
+    <div class="prog ${n === ids.length ? "full" : ""}"><i style="width:${n / ids.length * 100}%"></i></div></span></button>`;
+}
+function ideaRow(x, act = "openIdea", extra = "") {
+  const t = TOPIC[x.topic];
+  return `<button class="row" data-act="${act}" data-id="${x.id}" ${extra}><span class="sw" style="--h:${t.hue}">${t.emoji}</span>
+    <span class="tx"><b>${esc(x.t)}</b><small>${esc(x.b)}</small></span>${S.read[x.id] ? "" : '<span class="chev">•</span>'}</button>`;
+}
+function searchResults() {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  const words = q.split(/\s+/);
+  return IDEAS.map(x => {
+    const hay = (x.t + " " + x.b + " " + COLL[x.coll].title + " " + TOPIC[x.topic].name).toLowerCase();
+    if (!words.every(w => hay.includes(w))) return null;
+    return { x, s: words.reduce((a, w) => a + (x.t.toLowerCase().includes(w) ? 3 : 1), 0) };
+  }).filter(Boolean).sort((a, b) => b.s - a.s).map(r => r.x);
+}
+function renderExplore() {
+  const q = query.trim();
+  let body;
+  if (q) {
+    const res = searchResults();
+    body = `<h3 class="sec">${plural(res.length, "idea")} found</h3>` + (res.length ? res.map(x => ideaRow(x, "openResult")).join("") : `<div class="empty"><div class="big">🔍</div>No ideas match “${esc(q)}”. Try a different word.</div>`);
+  } else {
+    const total = IDEAS.length, read = readCount(IDEAS.map(x => x.id));
+    const cont = COLLS.filter(c => { const ids = c.ideas.map((_, i) => c.id + "-" + i), n = readCount(ids); return n > 0 && n < ids.length; });
+    body = `<p class="sub">${total} ideas in ${COLLS.length} stacks · you've read ${read}.</p>
+      ${cont.length ? `<h3 class="sec">Continue reading</h3>${cont.slice(0, 4).map(collRow).join("")}` : ""}
+      <h3 class="sec">Topics</h3><div class="tgrid">${TOPICS.map(t => {
+        const ids = IDEAS.filter(x => x.topic === t.id).map(x => x.id);
+        return `<button class="tcard" style="--h:${t.hue}" data-act="topicFeed" data-t="${t.id}"><span class="e">${t.emoji}</span><span><b>${esc(t.name)}</b><small>${readCount(ids)}/${ids.length} read</small></span></button>`;
+      }).join("")}</div>
+      <h3 class="sec">All stacks</h3>${TOPICS.map(t => COLLS.filter(c => c.topic === t.id).map(collRow).join("")).join("")}`;
+  }
+  $("#main").innerHTML = `<div class="view"><div class="scroll-y" id="exScroll"><h1 class="vt">Explore</h1>
+    <label class="search">${ic("search", "sm")}<input id="q" type="search" placeholder="Search ideas, e.g. habits, sleep, money" value="${esc(query)}" autocomplete="off"></label>
+    <div id="exBody">${body}</div></div></div>`;
+}
+
+/* ================= Stashes ================= */
+function renderStashes() {
+  let html;
+  if (openStash) {
+    const st = openStash === "liked" ? { id: "liked", name: "Liked", emoji: "❤️", ideas: Object.keys(S.liked).filter(id => IDEA[id]) } : S.stashes.find(s => s.id === openStash);
+    if (!st) { openStash = null; return renderStashes(); }
+    const ids = st.ideas.filter(id => IDEA[id]);
+    html = `<div class="rhead" style="padding-top:0"><button class="icon-btn" data-act="closeStash" aria-label="Back">${ic("back")}</button>
+        <div class="tt"><b>${st.emoji} ${esc(st.name)}</b><small>${plural(ids.length, "idea")}</small></div>
+        ${ids.length ? `<button class="btn" style="padding:9px 14px" data-act="readStash" data-s="${st.id}">Read all</button>` : ""}
+        ${st.id !== "saved" && st.id !== "liked" ? `<button class="icon-btn" data-act="delStash" data-s="${st.id}" aria-label="Delete stash">${ic("trash", "sm")}</button>` : ""}</div>
+      <div class="scroll-y">${ids.length ? ids.slice().reverse().map(id => ideaRow(IDEA[id], "openStashIdea", `data-s="${st.id}"`)).join("")
+        : `<div class="empty"><div class="big">${st.emoji}</div>This stash is empty.<br>Tap <b>Save</b> on any idea to add it here.</div>`}</div>`;
+  } else {
+    const nLiked = Object.keys(S.liked).filter(id => IDEA[id]).length;
+    html = `<div class="scroll-y"><h1 class="vt">Stashes</h1><p class="sub">Your personal collections of ideas worth keeping.</p>
+      <div class="sgrid">${S.stashes.map(s => `<button class="stash" data-act="openStash" data-s="${s.id}"><span class="e">${s.emoji}</span><span><b>${esc(s.name)}</b><small>${plural(s.ideas.filter(id => IDEA[id]).length, "idea")}</small></span></button>`).join("")}
+      <button class="stash" data-act="openStash" data-s="liked"><span class="e">❤️</span><span><b>Liked</b><small>${plural(nLiked, "idea")}</small></span></button>
+      <button class="stash new" data-act="newStash">${ic("plus")}<span>New stash</span></button></div></div>`;
+  }
+  $("#main").innerHTML = `<div class="view">${html}</div>`;
+}
+
+/* ================= Me ================= */
+function renderMe() {
+  const totalRead = Object.keys(S.read).length, saved = new Set(S.stashes.flatMap(s => s.ideas)).size;
+  const days = []; const d = new Date(); d.setDate(d.getDate() - 6);
+  for (let i = 0; i < 7; i++) { days.push({ k: dayKey(d), l: "SMTWTFS"[d.getDay()], today: i === 6 }); d.setDate(d.getDate() + 1); }
+  const max = Math.max(S.goal, ...days.map(x => S.days[x.k] || 0));
+  const seg = (act, cur, opts) => `<div class="seg">${opts.map(([v, l]) => `<button class="${String(cur) === String(v) ? "on" : ""}" data-act="${act}" data-v="${v}">${l}</button>`).join("")}</div>`;
+  $("#main").innerHTML = `<div class="view"><div class="scroll-y">
+    ${updateBanner()}
+    <h1 class="vt">Your progress</h1>
+    <p class="sub">${todayCount() >= S.goal ? "✅ Goal met today — nice work!" : `Read ${S.goal - todayCount()} more ${S.goal - todayCount() === 1 ? "idea" : "ideas"} today to ${streak() ? "keep your streak" : "start a streak"}.`}</p>
+    <div class="stats"><div class="stat"><b>🔥 ${streak()}</b><small>day streak</small></div><div class="stat"><b>${totalRead}</b><small>ideas read</small></div><div class="stat"><b>${saved}</b><small>saved</small></div></div>
+    <h3 class="sec">Last 7 days</h3>
+    <div class="week">${days.map(x => { const n = S.days[x.k] || 0; return `<div class="d ${x.today ? "today" : ""}" title="${n} read"><div class="bar ${n >= S.goal ? "met" : n ? "some" : ""}" style="height:${Math.max(4, n / max * 80)}px"></div><small>${x.l}</small></div>`; }).join("")}</div>
+    <h3 class="sec">Your topics</h3>
+    <div class="pick" style="margin-top:0">${TOPICS.map(t => `<button class="${S.topics.includes(t.id) ? "on" : ""}" data-act="toggleTopic" data-t="${t.id}"><span class="e">${t.emoji}</span>${esc(t.name)}</button>`).join("")}</div>
+    <h3 class="sec">Settings</h3>
+    <div class="set">
+      <div class="row2"><span>Daily goal<br><small>Ideas per day</small></span>${seg("goal", S.goal, [[3, "3"], [5, "5"], [10, "10"], [15, "15"]])}</div>
+      <div class="row2"><span>Text size</span>${seg("fs", S.fs, [["s", "A−"], ["m", "A"], ["l", "A+"]])}</div>
+      <div class="row2"><span>Theme</span>${seg("theme", S.theme, [["system", "Auto"], ["light", "Light"], ["dark", "Dark"]])}</div>
+      ${APP ? `<div class="row2"><span>App version ${esc(APP.versionName())}<br><small>${UPD.info && UPD.pct == null ? "Version " + esc(UPD.info.name) + " is available" : UPD.checking ? "Checking…" : esc(UPD.msg)}</small></span><button class="link-btn" data-act="updCheck">Check for updates</button></div>` : ""}
+      <div class="row2"><span>Reset progress<br><small>Clears read history and streaks. Stashes are kept.</small></span><button class="link-btn danger" data-act="reset">Reset</button></div>
+    </div>
+    <p class="sub" style="margin-top:20px;font-size:13px;text-align:center">Gyaan · ${IDEAS.length} ideas · Your progress is stored only on this device.<br>Tip: on a computer, use ↑ ↓ to move, L to like and S to save.</p>
+  </div></div>`;
+}
+
+/* ================= Onboarding ================= */
+let obPick = new Set();
+function renderOnboard() {
+  let el = $("#onboard");
+  if (!el) { el = document.createElement("div"); el.id = "onboard"; $("#app").appendChild(el); }
+  el.innerHTML = `<div class="scroll"><div class="logo"><div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2zM9 19h6v1.5a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 20.5z"/></svg></div>Gyaan</div>
+    <h1>Learn something new in every scroll.</h1>
+    <p class="sub">Short ideas you can read in under a minute. Pick at least 3 topics you're curious about.</p>
+    <div class="pick">${TOPICS.map(t => `<button class="${obPick.has(t.id) ? "on" : ""}" data-act="obPick" data-t="${t.id}"><span class="e">${t.emoji}</span>${esc(t.name)}</button>`).join("")}</div></div>
+    <div style="padding-top:14px"><button class="btn block" data-act="obDone" ${obPick.size < 3 ? "disabled" : ""}>${obPick.size < 3 ? `Pick ${3 - obPick.size} more` : "Start learning →"}</button></div>`;
+}
+
+/* ================= Sheets ================= */
+function renderSheet() {
+  document.querySelectorAll(".scrim,.sheet").forEach(e => e.remove());
+  if (!sheet) return;
+  let html = "";
+  if (sheet.kind === "save") {
+    const x = IDEA[sheet.id];
+    html = `<h3>Save to stash</h3><p class="sub" style="margin-bottom:6px">“${esc(x.t)}”</p>
+      ${S.stashes.map(s => { const on = s.ideas.includes(x.id); return `<button class="opt" data-act="toggleStash" data-s="${s.id}"><span class="e">${s.emoji}</span><span>${esc(s.name)}<br><small>${plural(s.ideas.length, "idea")}</small></span><span class="check ${on ? "on" : ""}">${on ? ic("check") : ""}</span></button>`; }).join("")}
+      <form class="field" data-form="newStashSave"><input name="n" maxlength="40" placeholder="New stash name" autocomplete="off"><button class="btn" type="submit">Create</button></form>`;
+  } else if (sheet.kind === "new") {
+    html = `<h3>New stash</h3><p class="sub">Group ideas any way you like: “For my exam”, “Read again”, “Share with team”.</p>
+      <form class="field" data-form="newStash"><input name="n" maxlength="40" placeholder="Stash name" autocomplete="off"><button class="btn" type="submit">Create</button></form>`;
+  }
+  $("#app").insertAdjacentHTML("beforeend", `<div class="scrim" data-act="closeSheet"></div><div class="sheet" role="dialog"><div class="grab"></div>${html}</div>`);
+  if (sheet.kind === "new") setTimeout(() => { const i = document.querySelector(".sheet input"); i && i.focus(); }, 50);
+}
+const EMOJIS = ["📌", "💡", "⭐", "📘", "🎯", "🧩", "🌱", "🚀", "🗂️", "✏️"];
+function createStash(name) {
+  name = name.trim().slice(0, 40);
+  if (!name) return null;
+  const s = { id: "s" + Date.now().toString(36), name, emoji: EMOJIS[S.stashes.length % EMOJIS.length], ideas: [] };
+  S.stashes.push(s); save();
+  return s;
+}
+
+/* ================= Toast, confetti ================= */
+let toastT;
+function toast(msg, action) {
+  const old = $("#toast"); old && old.remove(); clearTimeout(toastT);
+  const el = document.createElement("div"); el.id = "toast";
+  el.innerHTML = `<span>${esc(msg)}</span>${action ? `<button data-act="${action.act}" data-id="${action.id || ""}">${esc(action.label)}</button>` : ""}`;
+  $("#app").appendChild(el);
+  toastT = setTimeout(() => el.remove(), 3200);
+}
+function confetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.createElement("canvas"), app = $("#app"), r = app.getBoundingClientRect();
+  c.width = r.width; c.height = r.height; c.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:70";
+  app.appendChild(c);
+  const g = c.getContext("2d"), cols = ["#ffb347", "#ff5e62", "#4fd18b", "#5ab0ff", "#c77dff"];
+  const P = Array.from({ length: 90 }, () => ({ x: r.width / 2, y: r.height * .35, vx: (Math.random() - .5) * 12, vy: -Math.random() * 12 - 3, s: 4 + Math.random() * 5, c: cols[Math.floor(Math.random() * 5)], a: Math.random() * 6 }));
+  let f = 0;
+  (function tick() {
+    g.clearRect(0, 0, c.width, c.height);
+    P.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .35; p.vx *= .99; p.a += .2; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); g.restore(); });
+    if (++f < 110) requestAnimationFrame(tick); else c.remove();
+  })();
+}
+
+/* ================= Speech ================= */
+function speak(id) {
+  const x = IDEA[id];
+  if (speaking === id) return stopSpeech();
+  stopSpeech();
+  const text = x.t + ". " + x.b;
+  if (NATIVE_TTS) {
+    try { NATIVE_TTS.speak(text, "en", 1.0); } catch (e) { return toast("Couldn't start speech."); }
+    speaking = id; refreshCard(id);
+    // The native engine doesn't report the end to us; clear the state after a word-count estimate.
+    const ms = Math.max(4000, text.split(/\s+/).length * 400);
+    speakT = setTimeout(() => { if (speaking === id) { speaking = null; refreshCard(id); } }, ms);
+    return;
+  }
+  if (!("speechSynthesis" in window)) return toast("Listening isn't supported in this browser.");
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-IN"; u.rate = 1;
+  const v = speechSynthesis.getVoices().find(v => /^en[-_]IN/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^en/i.test(v.lang));
+  if (v) u.voice = v;
+  u.onend = u.onerror = () => { if (speaking === id) { speaking = null; refreshCard(id); } };
+  speaking = id; refreshCard(id);
+  speechSynthesis.speak(u);
+}
+let speakT;
+function stopSpeech() {
+  clearTimeout(speakT);
+  const was = speaking; speaking = null;
+  try { if (NATIVE_TTS) NATIVE_TTS.stop(); else if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
+  if (was) refreshCard(was);
+}
+
+/* ================= Share ================= */
+async function share(id) {
+  const x = IDEA[id], c = COLL[x.coll];
+  const text = `${x.t}\n\n${x.b}\n\n— from “${c.title}” on Gyaan`;
+  const url = "https://usb10-ai.github.io/gyaan/";
+  if (APP && APP.share) { try { APP.share(text + "\n" + url); return; } catch (e) {} }
+  if (navigator.share) { try { await navigator.share({ title: x.t, text, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(text + "\n" + url); toast("Copied to clipboard"); } catch (e) { toast("Couldn't share this idea."); }
+}
+
+/* ================= Updates (Android app only) ================= */
+const UPD = { info: null, pct: null, msg: "", err: false, later: false, checking: false };
+const updRender = () => { if (!reader && (tab === "feed" || tab === "me")) render(); };
+window.gyaanUpdate = {
+  onAvailable(info) { UPD.info = info; UPD.checking = false; UPD.msg = ""; UPD.err = false; updRender(); },
+  onNone() { UPD.checking = false; UPD.err = false; UPD.msg = "✓ You have the latest version."; if (tab === "me") render(); },
+  onProgress(p) { UPD.pct = p; UPD.err = false; UPD.msg = ""; updRender(); },
+  onStatus(m) { UPD.msg = m; UPD.err = false; updRender(); },
+  onError(m) { UPD.checking = false; UPD.pct = null; UPD.msg = m; UPD.err = true; updRender(); }
+};
+function updateBanner() {
+  if (!APP || !UPD.info || (UPD.later && UPD.pct == null)) return "";
+  const busy = UPD.pct != null && !UPD.err;
+  return `<div class="upd ${UPD.err ? "err" : ""}"><div class="t">
+      <b>${UPD.err ? "Update didn't finish" : busy ? (UPD.pct >= 100 || UPD.pct < 0 ? "Downloading update…" : `Downloading update… ${UPD.pct}%`) : `🎉 New version ${esc(UPD.info.name || "")} is ready`}</b>
+      <small>${esc(UPD.err || UPD.msg ? UPD.msg : UPD.info.notes || "New ideas and improvements.")}</small></div>
+    ${busy ? `<div class="bar"><i style="width:${Math.max(3, UPD.pct)}%"></i></div>` :
+      `<button class="btn" data-act="updNow" style="padding:9px 14px">${UPD.err ? "Try again" : "Update now"}</button>
+       ${UPD.err ? "" : `<button class="btn ghost" data-act="updLater" style="padding:9px 12px">Later</button>`}`}
+  </div>`;
+}
+
+/* ================= Render & navigation ================= */
+function renderNav() {
+  const tabs = [["feed", "home", "Feed"], ["explore", "explore", "Explore"], ["stashes", "stash", "Stashes"], ["me", "me", "Me"]];
+  $("#nav").innerHTML = tabs.map(([id, i, l]) => `<button class="${tab === id ? "on" : ""}" data-act="tab" data-tab="${id}">${ic(i)}${l}</button>`).join("");
+}
+function render() {
+  renderTop(); renderNav();
+  if (tab === "feed") renderFeed();
+  else if (tab === "explore") renderExplore();
+  else if (tab === "stashes") renderStashes();
+  else renderMe();
+  if (!S.onboarded) renderOnboard();
+}
+function setTab(t) {
+  if (t === tab && t === "feed") { const f = $("#feed"); f && f.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  stopSpeech();
+  if (reader) { reader = null; const el = $("#reader"); el && el.remove(); }
+  tab = t; if (t !== "stashes") openStash = null;
+  render();
+}
+
+// Double-tap a card to like it.
+let lastTap = { t: 0, id: null };
+function likeBurst(slot) {
+  const card = slot.querySelector(".card"), b = document.createElement("div");
+  b.className = "burst"; b.innerHTML = `<svg viewBox="0 0 24 24">${I.heart}</svg>`;
+  card.appendChild(b); setTimeout(() => b.remove(), 800);
+}
+function toggleLike(id, forceOn) {
+  if (forceOn && S.liked[id]) return;
+  if (S.liked[id]) delete S.liked[id]; else S.liked[id] = Date.now();
+  save(); refreshCard(id);
+}
+
+document.addEventListener("click", e => {
+  const slot = e.target.closest(".slot");
+  const a = e.target.closest("[data-act]");
+  if (!a) {
+    if (slot && slot.dataset.id) {
+      const now = Date.now();
+      if (now - lastTap.t < 320 && lastTap.id === slot.dataset.id) { toggleLike(slot.dataset.id, true); likeBurst(slot); lastTap = { t: 0 }; }
+      else lastTap = { t: now, id: slot.dataset.id };
+    }
+    return;
+  }
+  const act = a.dataset.act, id = a.dataset.id;
+  switch (act) {
+    case "tab": setTab(a.dataset.tab); break;
+    case "ftopic": feedTopic = a.dataset.t || null; seed++; stopSpeech(); renderFeed(); break;
+    case "topicFeed": feedTopic = a.dataset.t; seed++; setTab("feed"); break;
+    case "like": toggleLike(id); if (S.liked[id] && slot) likeBurst(slot); break;
+    case "save":
+      if (!isSaved(id) && S.stashes.length === 1) { S.stashes[0].ideas.push(id); save(); refreshCard(id); toast("Saved to " + S.stashes[0].name, { act: "pickStash", id, label: "Change" }); }
+      else { sheet = { kind: "save", id }; renderSheet(); }
+      break;
+    case "pickStash": $("#toast") && $("#toast").remove(); sheet = { kind: "save", id }; renderSheet(); break;
+    case "toggleStash": {
+      const s = S.stashes.find(s => s.id === a.dataset.s), i = s.ideas.indexOf(sheet.id);
+      if (i >= 0) s.ideas.splice(i, 1); else s.ideas.push(sheet.id);
+      save(); refreshCard(sheet.id); renderSheet(); break;
+    }
+    case "closeSheet": sheet = null; renderSheet(); if (tab === "stashes" && !reader) render(); break;
+    case "listen": speak(id); break;
+    case "share": share(id); break;
+    case "stack": openStack(a.dataset.coll, a.dataset.from); break;
+    case "closeReader": closeReader(); break;
+    case "openIdea": case "openResult": {
+      const ids = act === "openResult" ? searchResults().map(x => x.id) : [id];
+      openReader({ title: act === "openResult" ? `Search: ${query.trim()}` : COLL[IDEA[id].coll].title, sub: plural(ids.length, "idea"), ids, start: id }); break;
+    }
+    case "openStash": openStash = a.dataset.s; renderStashes(); break;
+    case "closeStash": openStash = null; renderStashes(); break;
+    case "readStash": case "openStashIdea": {
+      const sid = a.dataset.s, st = sid === "liked" ? { name: "Liked", emoji: "❤️", ideas: Object.keys(S.liked) } : S.stashes.find(s => s.id === sid);
+      const ids = st.ideas.filter(i => IDEA[i]).reverse();
+      openReader({ title: `${st.emoji} ${st.name}`, sub: plural(ids.length, "saved idea"), ids, start: act === "openStashIdea" ? id : ids[0] }); break;
+    }
+    case "newStash": sheet = { kind: "new" }; renderSheet(); break;
+    case "delStash": {
+      const st = S.stashes.find(s => s.id === a.dataset.s);
+      if (st && confirm(`Delete the stash “${st.name}”? The ideas stay in Gyaan.`)) { S.stashes = S.stashes.filter(s => s !== st); save(); openStash = null; renderStashes(); }
+      break;
+    }
+    case "toggleTopic": {
+      const t = a.dataset.t;
+      if (S.topics.includes(t)) { if (S.topics.length <= 1) { toast("Keep at least one topic"); break; } S.topics = S.topics.filter(x => x !== t); }
+      else S.topics.push(t);
+      save(); seed++; renderMe(); break;
+    }
+    case "goal": S.goal = +a.dataset.v; save(); renderTop(); renderMe(); break;
+    case "fs": S.fs = a.dataset.v; save(); applyPrefs(); renderMe(); break;
+    case "theme": S.theme = a.dataset.v; save(); applyPrefs(); renderMe(); break;
+    case "reset":
+      if (confirm("Reset your read history and streaks? Your stashes and likes will be kept.")) { S.read = {}; S.days = {}; save(); seed++; render(); toast("Progress reset"); }
+      break;
+    case "obPick": { const t = a.dataset.t; obPick.has(t) ? obPick.delete(t) : obPick.add(t); renderOnboard(); break; }
+    case "obDone": S.topics = [...obPick]; S.onboarded = true; save(); $("#onboard").remove(); render(); break;
+    case "updNow": UPD.later = false; UPD.err = false; UPD.msg = ""; UPD.pct = 0; updRender(); try { APP.installUpdate((UPD.info && UPD.info.apk) || "Gyaan.apk"); } catch (err) {} break;
+    case "updLater": UPD.later = true; updRender(); break;
+    case "updCheck": UPD.checking = true; UPD.msg = ""; UPD.err = false; render(); try { APP.checkUpdate(); } catch (err) {} break;
+  }
+});
+document.addEventListener("submit", e => {
+  const f = e.target.closest("[data-form]"); if (!f) return;
+  e.preventDefault();
+  const s = createStash(f.n.value);
+  if (!s) return;
+  if (f.dataset.form === "newStashSave") { s.ideas.push(sheet.id); save(); refreshCard(sheet.id); renderSheet(); toast("Saved to " + s.name); }
+  else { sheet = null; renderSheet(); openStash = s.id; renderStashes(); }
+});
+let qT;
+document.addEventListener("input", e => {
+  if (e.target.id !== "q") return;
+  query = e.target.value;
+  clearTimeout(qT);
+  qT = setTimeout(() => { // update results only, so the input keeps focus
+    const old = $("#exBody"); if (!old) return;
+    const tmp = query; renderExplore(); const i = $("#q"); i.focus(); i.setSelectionRange(tmp.length, tmp.length);
+  }, 160);
+});
+
+// Keyboard: ↑/↓ (or J/K) move between cards, L like, S save, Esc back.
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input,textarea")) { if (e.key === "Escape") e.target.blur(); return; }
+  if (e.key === "Escape") { if (window.gyaanBack()) e.preventDefault(); return; }
+  const feed = reader ? $("#rfeed") : tab === "feed" ? $("#feed") : null;
+  if (!feed || sheet) return;
+  const h = feed.clientHeight, idx = Math.round(feed.scrollTop / h);
+  const cur = feed.querySelectorAll(".slot")[idx];
+  if (["ArrowDown", "j", "PageDown", " "].includes(e.key)) { e.preventDefault(); feed.scrollTo({ top: (idx + 1) * h, behavior: "smooth" }); }
+  else if (["ArrowUp", "k", "PageUp"].includes(e.key)) { e.preventDefault(); feed.scrollTo({ top: Math.max(0, idx - 1) * h, behavior: "smooth" }); }
+  else if (cur && cur.dataset.id && (e.key === "l" || e.key === "L")) { toggleLike(cur.dataset.id); if (S.liked[cur.dataset.id]) likeBurst(cur); }
+  else if (cur && cur.dataset.id && (e.key === "s" || e.key === "S")) cur.querySelector('[data-act="save"]').click();
+});
+
+// Android Back: close the top-most layer; return false to let the app exit.
+window.gyaanBack = () => {
+  if (sheet) { sheet = null; renderSheet(); return true; }
+  if (reader) { closeReader(); return true; }
+  if (tab === "stashes" && openStash) { openStash = null; renderStashes(); return true; }
+  if (tab === "explore" && query) { query = ""; renderExplore(); return true; }
+  if (tab !== "feed") { setTab("feed"); return true; }
+  return false;
+};
+
+// New day while the app is open: refresh the goal ring.
+document.addEventListener("visibilitychange", () => { if (!document.hidden) renderTop(); else stopSpeech(); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyPrefs);
+
+applyPrefs();
+render();
+</script>
+</body>
+</html>
