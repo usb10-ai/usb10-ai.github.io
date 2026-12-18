@@ -192,6 +192,15 @@ class MainActivity : Activity() {
         })
     }
 
+    /** Green "✅ Done for today" banner shown at the top of a finished list. */
+    private fun doneBanner(text: String) = Ui.text(this, "✅ $text", 17f, Color.parseColor("#4CD98A"), true).apply {
+        background = Ui.rounded(Color.parseColor("#163A2A"), Ui.dp(this@MainActivity, 12).toFloat(), this@MainActivity)
+        setPadding(Ui.dp(this@MainActivity, 14), Ui.dp(this@MainActivity, 12), Ui.dp(this@MainActivity, 14), Ui.dp(this@MainActivity, 12))
+        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = Ui.dp(this@MainActivity, 8); bottomMargin = Ui.dp(this@MainActivity, 4)
+        }
+    }
+
     /** The ⠿ grip: press and drag it to move a row. */
     private fun dragHandle() = TextView(this).apply {
         text = "⠿"; textSize = 22f; setTextColor(Ui.MUTED)
@@ -386,6 +395,7 @@ class MainActivity : Activity() {
         lateinit var refreshTasks: () -> Unit
         refreshTasks = {
             list.removeAllViews()
+            if (Celebrate.allPrioritiesDone(c)) list.addView(doneBanner("Done for today! All priorities complete."))
             for (i in 0 until Prefs.taskCount(c)) {
                 val field = EditText(c).apply {
                     hint = "Priority ${i + 1}"; setText(Prefs.taskText(c, i)); textSize = 16f
@@ -398,7 +408,10 @@ class MainActivity : Activity() {
                 }
                 val box = CheckBox(c).apply {
                     isChecked = Prefs.taskDone(c, i)
-                    setOnCheckedChangeListener { _, v -> Prefs.setDone(c, i, v); strike(field, v); Badges.onPriorityToggled(c, v); refreshBadges(); UsageService.refresh(c) }
+                    setOnCheckedChangeListener { _, v ->
+                        Prefs.setDone(c, i, v); strike(field, v); Badges.onPriorityToggled(c, v); refreshBadges(); UsageService.refresh(c)
+                        if (v == Celebrate.allPrioritiesDone(c) || !v) list.post { refreshTasks() } // show/hide "Done for today"
+                    }
                 }
                 strike(field, box.isChecked)
                 val del = TextView(c).apply {
@@ -437,6 +450,7 @@ class MainActivity : Activity() {
             stepLabelUpdaters.clear()
             if (Steps.autoTick(c) or Japa.autoTick(c)) refreshBadges()
             habitList.removeAllViews()
+            if (Celebrate.allHabitsDone(c)) habitList.addView(doneBanner("Done for today! All habits complete."))
             if (Habits.count(c) == 0)
                 habitList.addView(Ui.text(c, "No habits yet. e.g. Walk 30 min, Read 10 pages, Drink water", 14f, Ui.MUTED)
                     .apply { setPadding(0, Ui.dp(c, 10), 0, 0) })
