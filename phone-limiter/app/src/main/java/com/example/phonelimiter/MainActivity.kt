@@ -192,6 +192,15 @@ class MainActivity : Activity() {
         })
     }
 
+    /** Long habit/priority names wrap onto more lines instead of being cut off (Enter still just closes the keyboard). */
+    private fun wrapText(e: EditText) {
+        e.inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or
+            android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        e.isSingleLine = false; e.maxLines = 5; e.setHorizontallyScrolling(false)
+        e.imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+        e.setRawInputType(android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
+    }
+
     /** Green "✅ Done for today" banner shown at the top of a finished list. */
     private fun doneBanner(text: String) = Ui.text(this, "✅ $text", 17f, Color.parseColor("#4CD98A"), true).apply {
         background = Ui.rounded(Color.parseColor("#163A2A"), Ui.dp(this@MainActivity, 12).toFloat(), this@MainActivity)
@@ -399,7 +408,7 @@ class MainActivity : Activity() {
             for (i in 0 until Prefs.taskCount(c)) {
                 val field = EditText(c).apply {
                     hint = "Priority ${i + 1}"; setText(Prefs.taskText(c, i)); textSize = 16f
-                    setHintTextColor(Ui.MUTED); setSingleLine(true); background = null
+                    setHintTextColor(Ui.MUTED); wrapText(this); background = null
                     addTextChangedListener(object : android.text.TextWatcher {
                         override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c2: Int) {}
                         override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c2: Int) {}
@@ -460,7 +469,7 @@ class MainActivity : Activity() {
                 fun showStreak() { val n = Habits.streak(c, i); streak.text = if (n > 0) "🔥 $n" else "" }
                 val field = EditText(c).apply {
                     hint = "Habit ${i + 1}"; setText(Habits.name(c, i)); textSize = 16f
-                    setHintTextColor(Ui.MUTED); setSingleLine(true); background = null
+                    setHintTextColor(Ui.MUTED); wrapText(this); background = null
                     addTextChangedListener(object : android.text.TextWatcher {
                         override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c2: Int) {}
                         override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c2: Int) {}
