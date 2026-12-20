@@ -66,6 +66,18 @@ class GyaanActivity : Activity() {
         /** Gyaan now updates together with Phone Limiter. */
         @JavascriptInterface fun checkUpdate() { runOnUiThread { Updater.check(this@GyaanActivity, silent = false) } }
         @JavascriptInterface fun installUpdate(apk: String) { runOnUiThread { Updater.check(this@GyaanActivity, silent = false) } }
+        /** Called by Gyaan whenever today's count changes: daily goal met -> tick habits named "gyaan…". */
+        @JavascriptInterface fun goalProgress(done: Int, goal: Int) {
+            if (goal <= 0 || done < goal) return
+            runOnUiThread {
+                val c = this@GyaanActivity
+                var changed = false
+                for (i in 0 until Habits.count(c)) {
+                    if (Habits.name(c, i).contains("gyaan", ignoreCase = true) && !Habits.doneToday(c, i)) { Habits.setDoneToday(c, i, true); changed = true }
+                }
+                if (changed) { Badges.onHabitToggled(c); UsageService.refresh(c) }
+            }
+        }
         @JavascriptInterface fun share(text: String) {
             runOnUiThread {
                 runCatching {

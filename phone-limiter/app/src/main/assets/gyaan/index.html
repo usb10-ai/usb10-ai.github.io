@@ -326,6 +326,7 @@ function applyPrefs() {
 /* ================= Header ================= */
 function renderTop() {
   const n = todayCount(), g = S.goal, pct = Math.min(1, n / g), C = 2 * Math.PI * 11;
+  try { if (APP && APP.goalProgress) APP.goalProgress(n, g); } catch (e) {} // Phone Limiter: tick the "gyaan" habit
   $("#goal").className = "goal" + (n >= g ? " done" : "");
   $("#goal").innerHTML = `<svg viewBox="0 0 28 28"><circle class="trk" cx="14" cy="14" r="11" fill="none" stroke-width="4"/><circle class="val" cx="14" cy="14" r="11" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/></svg>${Math.min(n, 999)}/${g}`;
   const st = streak();
