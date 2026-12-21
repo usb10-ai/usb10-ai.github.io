@@ -44,7 +44,11 @@ jobs:
           KEYSTORE_B64: ${{ secrets.BHASHA_UPLOAD_KEYSTORE_BASE64 }}
         run: |
           # drop spaces, line breaks and any other stray characters picked up while pasting
-          printf '%s' "$KEYSTORE_B64" | tr -cd 'A-Za-z0-9+/=' | base64 -d > "$RUNNER_TEMP/upload.jks"
+          CLEAN=$(printf '%s' "$KEYSTORE_B64" | tr -cd 'A-Za-z0-9+/=')
+          echo "Keystore secret: ${#KEYSTORE_B64} characters pasted, ${#CLEAN} usable"
+          if ! printf '%s' "$CLEAN" | base64 -d > "$RUNNER_TEMP/upload.jks"; then
+            echo "::error::BHASHA_UPLOAD_KEYSTORE_BASE64 looks incomplete (${#CLEAN} characters; the whole file is usually 3000-4000). Paste the entire file again."; exit 1
+          fi
           echo "Keystore is $(wc -c < "$RUNNER_TEMP/upload.jks") bytes"
           if ! keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$BHASHA_UPLOAD_STORE_PASSWORD" -alias "$BHASHA_UPLOAD_KEY_ALIAS" > /dev/null; then
             echo "::error::The upload key could not be opened. Re-paste BHASHA_UPLOAD_KEYSTORE_BASE64 (the whole file) and check BHASHA_UPLOAD_STORE_PASSWORD and BHASHA_UPLOAD_KEY_ALIAS."; exit 1
