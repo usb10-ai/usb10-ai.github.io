@@ -285,7 +285,8 @@ details.orig{margin:6px 0 12px;font-size:.82rem;color:var(--ink-faint)}details.o
       </div>
     </div>
     <p class="credit">Developed by <b>Dr. Uma Shankar Biswal</b> (VJIT, Hyderabad)<br>
-      <span class="faint">Version <span id="verName"></span> · <button class="linkbtn" id="updCheck">Check for updates</button> <span id="updMsg"></span></span></p>
+      <span class="faint">Version <span id="verName"></span><span id="updWrap"> · <button class="linkbtn" id="updCheck">Check for updates</button> <span id="updMsg"></span></span><span id="adPrivWrap" class="hidden"> · <button class="linkbtn" id="adPriv">Ad privacy choices</button></span> · <a href="https://usb10-ai.github.io/gate-ce/privacy.html">Privacy policy</a><br>
+      Not affiliated with GATE, IISc or the IITs.</span></p>
   </div>
 </section>
 
@@ -537,7 +538,10 @@ $("btnTheme").onclick = function(){
 /* ---------------- view routing ---------------- */
 var VIEWS = ["home","instr","exam","result","admin-login","admin"];
 function show(v){ VIEWS.forEach(function(x){ $("view-"+x).classList.toggle("hidden", x !== v); }); window.scrollTo(0,0);
-  if(v === "home") renderHome(); if(v === "admin") renderAdmin(); }
+  if(v === "home") renderHome(); if(v === "admin") renderAdmin();
+  // Google Play app only: ad banner on the home, results and instructor screens, never before or during a test.
+  if(PLAY_APP && window.AndroidBridge.adBanner) try{ window.AndroidBridge.adBanner(v === "home" || v === "result" || v === "admin"); }catch(e){} }
+var PLAY_APP = !!(window.AndroidBridge && window.AndroidBridge.store && window.AndroidBridge.store() === "play");
 document.addEventListener("click", function(e){ var g = e.target.closest("[data-go]"); if(g){ if(g.id === "btnInstrBack") pending = null; show(g.getAttribute("data-go")); } });
 
 function modal(html){ $("modalCard").innerHTML = html; $("modal").classList.remove("hidden"); }
@@ -848,6 +852,8 @@ function finish(auto){
   var bankSnap = S.bank; del(K.session); S = null;
   renderResult(rec, bankSnap, topic, sec, settings().review, auto);
   show("result");
+  // Google Play app only: a natural break after a submitted test; the app limits these to one every 3 minutes.
+  if(PLAY_APP && window.AndroidBridge.adTestDone) try{ window.AndroidBridge.adTestDone(); }catch(e){}
 }
 
 /* ---------------- result screen ---------------- */
@@ -1106,7 +1112,12 @@ $("updGo").onclick = function(){
 };
 $("updLater").onclick = function(){ $("updBar").classList.add("hidden"); try{ sessionStorage.setItem("gatece_updlater", String(remoteVer && remoteVer.code)); }catch(e){} };
 $("updCheck").onclick = function(){ checkUpdate(true); };
-setTimeout(function(){ checkUpdate(false); }, 1500);
+// The Google Play app is updated by Google Play only, so it never checks for or downloads updates itself.
+if(PLAY_APP){
+  $("updWrap").classList.add("hidden"); $("verName").textContent = LOCAL_VER.name + " (Google Play)";
+  if(window.AndroidBridge.adPrivacyRequired) setTimeout(function(){ try{ if(window.AndroidBridge.adPrivacyRequired()) $("adPrivWrap").classList.remove("hidden"); }catch(e){} }, 3000);
+  $("adPriv").onclick = function(){ try{ window.AndroidBridge.adPrivacy(); }catch(e){} };
+} else setTimeout(function(){ checkUpdate(false); }, 1500);
 
 var saved = load(K.session, null);
 if(saved && saved.items && saved.end){

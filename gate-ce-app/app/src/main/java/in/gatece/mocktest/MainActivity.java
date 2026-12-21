@@ -6,32 +6,75 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
+import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.Toast;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 
 import java.io.OutputStream;
 
-/** Hosts the offline GATE CE mock-test web app (assets/www) in a WebView. */
+/**
+ * Hosts the offline GATE CE mock-test web app (assets/www) in a WebView.
+ * Two builds: "sideload" (the APK on the website) and "play" (Google Play: no self-update, AdMob ads,
+ * see Ads.java in src/play; the sideload Ads class does nothing).
+ */
 public class MainActivity extends Activity {
     private static final int REQ_SAVE = 1;
     private static final int REQ_PICK = 2;
 
     private WebView web;
+    private Ads ads;
     private ValueCallback<Uri[]> pickCallback;
     private String pendingText;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(Color.parseColor("#1f3f3a"));
         web = new WebView(this);
-        setContentView(web);
+        // Android 15+ draws apps edge to edge: pad a dark-green frame so the page stays clear of the
+        // status bar, navigation bar, camera cut-outs and keyboard. The ad banner (Play) sits under the page.
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.parseColor("#1f3f3a"));
+        LinearLayout column = new LinearLayout(this);
+        column.setOrientation(LinearLayout.VERTICAL);
+        column.addView(web, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        FrameLayout adSlot = new FrameLayout(this);
+        adSlot.setBackgroundColor(Color.WHITE);
+        column.addView(adSlot, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        root.addView(column, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override
+            public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+                if (Build.VERSION.SDK_INT >= 30) {
+                    android.graphics.Insets b = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                    v.setPadding(b.left, b.top, b.right, b.bottom);
+                } else {
+                    v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(), insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
+                }
+                return insets;
+            }
+        });
+        if (Build.VERSION.SDK_INT < 35) getWindow().setStatusBarColor(Color.parseColor("#1f3f3a"));
+        setContentView(root);
+        ads = new Ads(this, adSlot);
+
+        // Android 13+ back gesture (required when targeting Android 16).
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, new OnBackInvokedCallback() {
+                @Override public void onBackInvoked() { confirmExit(); }
+            });
+        }
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -68,6 +111,8 @@ public class MainActivity extends Activity {
             }
         });
 
+        ads.start();
+
         if (state != null) web.restoreState(state);
         else web.loadUrl("file:///android_asset/www/index.html");
     }
@@ -79,7 +124,18 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    public void onBackPressed() {
+    protected void onPause() { ads.pause(); super.onPause(); }
+
+    @Override
+    protected void onResume() { super.onResume(); ads.resume(); }
+
+    @Override
+    protected void onDestroy() { ads.destroy(); super.onDestroy(); }
+
+    @Override
+    public void onBackPressed() { confirmExit(); }   // Android 12 and older
+
+    private void confirmExit() {
         new AlertDialog.Builder(this)
             .setTitle("Exit app?")
             .setMessage("An exam in progress is saved and will resume when you reopen the app. The timer keeps running.")
@@ -114,8 +170,15 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Called from the web app to export CSV / JSON files via the system "Save as" dialog. */
+    /** Called from the web app: file export, which build this is, and ads (Play build only). */
     private class Bridge {
+        @JavascriptInterface public String store() { return BuildConfig.STORE; }
+        @JavascriptInterface public void adBanner(boolean show) { ads.setBannerVisible(show); }
+        @JavascriptInterface public void adTestDone() { ads.testDone(); }
+        @JavascriptInterface public boolean adPrivacyRequired() { return ads.privacyRequired(); }
+        @JavascriptInterface public void adPrivacy() { ads.showPrivacy(); }
+
+        /** Export CSV / JSON files via the system "Save as" dialog. */
         @JavascriptInterface
         public void save(final String name, final String mime, final String text) {
             runOnUiThread(new Runnable() {

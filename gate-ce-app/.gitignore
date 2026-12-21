@@ -3,3 +3,7 @@ build/
 app/build/
 app/src/main/assets/
 local.properties
+*.jks
+*.keystore
+!app/debug.keystore
+key.txt
