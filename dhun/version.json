@@ -1,12 +1,12 @@
 {
-  "versionCode": 37,
-  "versionName": "1.0.37",
+  "versionCode": 39,
+  "versionName": "1.0.39",
   "apk": "Dhun.apk",
-  "date": "2026-12-12",
+  "date": "2026-12-21",
   "notes": [
+    "ringtone maker",
     "all Telugu stations from teluguradios.org",
     "stop Red FM (Telugu) playing a Punjabi feed",
-    "city brands never borrow another city's stream",
-    "remove the built-in songs"
+    "city brands never borrow another city's stream"
   ]
 }
