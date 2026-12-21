@@ -2,7 +2,7 @@ name: Build Bhasha APK
 on:
   workflow_dispatch:
   push:
-    paths: ["bhasha-app/**", "bhasha/index.html", "bhasha/courses.js", "bhasha/stories.js", ".github/workflows/bhasha-apk.yml"]
+    paths: ["bhasha-app/**", "bhasha/index.html", "bhasha/courses.js", "bhasha/stories.js", "bhasha/fonts/**", ".github/workflows/bhasha-apk.yml"]
 permissions:
   contents: write
 # One build per branch at a time; a newer push cancels an older build, so the
@@ -21,18 +21,19 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: "8.7" }
+        with: { gradle-version: "8.13" }
       - name: Bundle the web app into assets
-        run: mkdir -p app/src/main/assets/www && cp ../bhasha/index.html ../bhasha/courses.js ../bhasha/stories.js app/src/main/assets/www/
+        run: mkdir -p app/src/main/assets/www && cp ../bhasha/index.html ../bhasha/courses.js ../bhasha/stories.js app/src/main/assets/www/ && cp -r ../bhasha/fonts app/src/main/assets/www/
       - name: Fingerprint the native (Java/Android) part
         # Same fingerprint as the installed app = only web files changed, so the app can update itself
         # in place (quick update). A different fingerprint means a full APK install is needed.
         run: |
-          find app/src/main app/build.gradle.kts build.gradle.kts settings.gradle.kts -type f -not -path '*/assets/*' | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -c1-16 > native.id
+          find app/src/main app/src/play app/build.gradle.kts build.gradle.kts settings.gradle.kts -type f -not -path '*/assets/*' | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -c1-16 > native.id
           cp native.id app/src/main/assets/www/native.txt
           echo "native fingerprint: $(cat native.id)"
-      - run: gradle assembleDebug
-      - run: cp app/build/outputs/apk/debug/app-debug.apk Bhasha.apk
+      # the website version ("sideload" flavour): same package as before, signed with the fixed debug key
+      - run: gradle assembleSideloadDebug
+      - run: cp app/build/outputs/apk/sideload/debug/app-sideload-debug.apk Bhasha.apk
       - uses: actions/upload-artifact@v4
         with:
           name: bhasha-apk

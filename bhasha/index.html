@@ -7,10 +7,17 @@
 <meta name="description" content="Learn Telugu, Odia, Tamil, Kannada, Marathi and Malayalam with short, game-like lessons: vocabulary, sentence building, matching pairs, letters and pronunciation. Free, in the browser, progress saved on your device.">
 <meta name="theme-color" content="#e8742a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='.4' y2='1'%3E%3Cstop offset='0' stop-color='%231bb394'/%3E%3Cstop offset='1' stop-color='%230e6b5c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='23' fill='url(%23g)'/%3E%3Ctext x='50' y='72' font-size='64' text-anchor='middle'%3E%F0%9F%A6%9A%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Noto+Sans+Telugu:wght@500;700&family=Noto+Sans+Oriya:wght@500;700&family=Noto+Sans+Tamil:wght@500;700&family=Noto+Sans+Kannada:wght@500;700&family=Noto+Sans+Devanagari:wght@500;700&family=Noto+Sans+Malayalam:wght@500;700&display=swap" rel="stylesheet">
+<script>
+  // Fonts for the Indian scripts come from Google Fonts on the website only. Inside the Android app
+  // the phone's own Noto fonts are used, so the app makes no requests to other servers.
+  if (!window.AndroidTTS) {
+    const l = document.createElement("link"); l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@500;700&family=Noto+Sans+Oriya:wght@500;700&family=Noto+Sans+Tamil:wght@500;700&family=Noto+Sans+Kannada:wght@500;700&family=Noto+Sans+Devanagari:wght@500;700&family=Noto+Sans+Malayalam:wght@500;700&display=swap";
+    document.head.appendChild(l);
+  }
+</script>
 <style>
+@font-face{font-family:Nunito;src:url(fonts/Nunito.woff2) format("woff2");font-weight:200 1000;font-style:normal;font-display:swap}
 :root{
   --bg:#fbf8f3; --surface:#fff; --surface-2:#f3efe8; --ink:#2b2622; --ink-soft:#655d56; --ink-faint:#9a918a;
   --line:#e6dfd5; --line-strong:#d6cdc1;
@@ -451,6 +458,8 @@ function refreshVoices() {
 }
 /* ---------- App updates (Android app only) ---------- */
 const APP = window.AndroidApp || null;
+// The Google Play version is updated by Google Play, so it shows no update buttons of its own
+const PLAY = !!(APP && APP.store && APP.store() === "play");
 const UPD = { info: null, pct: null, msg: "", err: false, later: false, checking: false, ready: false };
 const updRender = () => { if (view === "home") render(); };
 window.bhashaUpdate = {
@@ -1059,12 +1068,13 @@ function renderHome() {
       <div class="row"><span><b>Background music</b><br><small style="color:var(--ink-soft)">Original 8-bit tunes on the home screens</small></span><input type="checkbox" data-set="music" ${S.music?"checked":""} style="width:22px;height:22px"></div>
       <div class="row"><span><b>Music during lessons</b><br><small style="color:var(--ink-soft)">A faster action tune; it goes quiet when words are spoken</small></span><input type="checkbox" data-set="lessonMusic" ${S.lessonMusic?"checked":""} style="width:22px;height:22px"></div>
       <div class="row"><span><b>Voice for ${esc(c.name)}</b><br><small style="color:var(--ink-soft)">${canSpeak(S.lang) ? esc(voices[S.lang].name) : "None found on this device — listening drills are skipped"}</small></span>${IN_APP && !canSpeak(S.lang) ? `<button class="btn ghost" data-act="ttsSettings" style="padding:8px 14px;font-size:.8rem">Get voice</button>` : ""}</div>
-      ${APP ? `<div class="row"><span><b>App version ${esc(APP.versionName())}</b><br><small style="color:var(--ink-soft)">${UPD.info && UPD.info.quick ? (UPD.ready ? "Version " + esc(UPD.info.name) + " is ready to use" : "Downloading version " + esc(UPD.info.name) + "…") : UPD.info && UPD.pct == null ? "Version " + esc(UPD.info.name) + " is available" : UPD.checking ? "Checking…" : esc(UPD.msg)}</small></span>
+      ${PLAY ? `<div class="row"><span><b>App version ${esc(APP.versionName())}</b><br><small style="color:var(--ink-soft)">Updates come from Google Play</small></span></div>` : ""}
+      ${APP && !PLAY ? `<div class="row"><span><b>App version ${esc(APP.versionName())}</b><br><small style="color:var(--ink-soft)">${UPD.info && UPD.info.quick ? (UPD.ready ? "Version " + esc(UPD.info.name) + " is ready to use" : "Downloading version " + esc(UPD.info.name) + "…") : UPD.info && UPD.pct == null ? "Version " + esc(UPD.info.name) + " is available" : UPD.checking ? "Checking…" : esc(UPD.msg)}</small></span>
         ${UPD.info && UPD.info.quick && UPD.ready ? `<button class="btn ok" data-act="hotReload" style="padding:8px 14px;font-size:.8rem">Refresh now</button>` : UPD.info && !UPD.info.quick && UPD.pct == null ? `<button class="btn ok" data-act="updNow" style="padding:8px 14px;font-size:.8rem">Install update</button>` : `<button class="btn ghost" data-act="updCheck" style="padding:8px 14px;font-size:.8rem">Check for updates</button>`}</div>` : ""}
       <div class="row"><span><b>Reset ${esc(c.name)} progress</b></span><button class="btn bad" data-act="reset" style="padding:8px 14px;font-size:.8rem">Reset</button></div>
     </div>`;
   }
-  app.innerHTML = topBar() + nav + `<main class="wrap has-nav">${body}<p class="foot-note">Bhasha · free practice for 6 Indian languages · progress is stored only ${IN_APP ? "on this phone" : "in this browser"}${IN_APP ? "" : ` · <a href="Bhasha.apk" download>Get the Android app</a>`}</p></main>`;
+  app.innerHTML = topBar() + nav + `<main class="wrap has-nav">${body}<p class="foot-note">Bhasha · free practice for 6 Indian languages · progress is stored only ${IN_APP ? "on this phone" : "in this browser"}${IN_APP ? "" : ` · <a href="Bhasha.apk" download>Get the Android app</a>`} · <a href="https://usb10-ai.github.io/bhasha/privacy.html">Privacy policy</a></p></main>`;
   if (tab === "learn" && !render._scrolled) {
     render._scrolled = true;
     requestAnimationFrame(() => { const cur = $(".node.current") || $(".node.chest.ready"); if (cur) cur.scrollIntoView({ block: "center" }); });

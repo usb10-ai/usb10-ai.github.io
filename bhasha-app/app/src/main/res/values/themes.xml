@@ -2,7 +2,9 @@
 <resources>
     <!-- The WebView's prefers-color-scheme follows this theme, so the app goes dark with the phone. -->
     <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">#e8742a</item>
+        <item name="android:statusBarColor">#fbf8f3</item>
         <item name="android:windowBackground">#fbf8f3</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#fbf8f3</item>
     </style>
 </resources>

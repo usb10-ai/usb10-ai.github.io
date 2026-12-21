@@ -17,7 +17,12 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.Voice;
+import android.view.View;
+import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
+import android.widget.FrameLayout;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -52,6 +57,8 @@ public class MainActivity extends Activity {
     private static final String SITE = "https://usb10-ai.github.io/bhasha/";
     private static final String ACTION_INSTALL_STATUS = "in.bhasha.learn.INSTALL_STATUS";
     private static final String ASSET_WWW = "file:///android_asset/www/";
+    /** "play" for the Google Play build (no self-updates), "sideload" for the APK on the website. */
+    private static final boolean IS_PLAY = "play".equals(BuildConfig.STORE);
     /* Files that make up the web app; a "quick update" replaces these without reinstalling the APK. */
     private static final String[] WEB_FILES = { "index.html", "courses.js", "stories.js" };
 
@@ -88,7 +95,32 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
-        setContentView(web);
+        // Android 15+ draws apps edge to edge: keep the page clear of the status bar, the
+        // navigation bar, camera cut-outs and the keyboard by padding a frame around the WebView.
+        final FrameLayout root = new FrameLayout(this);
+        boolean night = (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        root.setBackgroundColor(night ? 0xFF171412 : 0xFFFBF8F3);
+        root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override
+            public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+                if (Build.VERSION.SDK_INT >= 30) {
+                    android.graphics.Insets b = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                    v.setPadding(b.left, b.top, b.right, b.bottom);
+                } else {
+                    v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(), insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
+                }
+                return insets;
+            }
+        });
+        setContentView(root);
+
+        // Android 13+ back gesture (required when targeting Android 16): the page handles Back first.
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, new OnBackInvokedCallback() {
+                @Override public void onBackInvoked() { handleBack(); }
+            });
+        }
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -125,7 +157,8 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPageFinished(WebView v, String url) {
-                if (!checkedOnLaunch) { checkedOnLaunch = true; checkForUpdate(false); }
+                // Google Play delivers updates for the Play version; only the website version checks for them itself.
+                if (!checkedOnLaunch && !IS_PLAY) { checkedOnLaunch = true; checkForUpdate(false); }
             }
         });
         web.setWebChromeClient(new WebChromeClient()); // shows the page's confirm() dialogs
@@ -197,8 +230,10 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    public void onBackPressed() {
-        // Let the page handle Back first (leave a lesson, close a tab); exit only from the main screen.
+    public void onBackPressed() { handleBack(); }   // Android 12 and older
+
+    /** Let the page handle Back first (leave a lesson, close a tab); exit only from the main screen. */
+    private void handleBack() {
         web.evaluateJavascript("window.bhashaBack ? String(window.bhashaBack()) : 'false'", new ValueCallback<String>() {
             public void onReceiveValue(String handled) {
                 if (handled == null || !handled.contains("true")) finish();
@@ -421,8 +456,9 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() { public void run() { web.clearCache(false); web.reload(); } });
         }
         @JavascriptInterface public String versionCode() { return String.valueOf(installedCode()); }
-        @JavascriptInterface public void checkUpdate() { checkForUpdate(true); }
-        @JavascriptInterface public void installUpdate(String apkName) { downloadUpdate(apkName); }
+        @JavascriptInterface public String store() { return BuildConfig.STORE; }
+        @JavascriptInterface public void checkUpdate() { if (!IS_PLAY) checkForUpdate(true); }
+        @JavascriptInterface public void installUpdate(String apkName) { if (!IS_PLAY) downloadUpdate(apkName); }
     }
 
     /* ---------------- Speech ---------------- */
