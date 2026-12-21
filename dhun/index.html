@@ -310,7 +310,7 @@ svg{display:block}
   .row .dur{display:none}
   .row .like-btn{display:none}
   #nav{grid-area:nav;display:flex;background:var(--bg-2);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
-  #nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--ink-faint)}
+  #nav a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--ink-faint)}
   #nav a.active{color:var(--ink)}
   /* mini player */
   #bar{height:var(--bar-h);grid-template-columns:minmax(0,1fr) auto;padding:0 8px 0 10px;gap:6px;margin:0 6px 6px;border-radius:10px;border:0;background:var(--surface-2)}
@@ -368,6 +368,26 @@ svg{display:block}
 .npm-vol{display:flex;align-items:center;gap:6px;margin-top:10px}
 .npm-vol input{flex:1;accent-color:var(--ink);margin:0;height:28px}
 .npm-vol .ic{color:var(--ink-soft)}
+.rt-wave{position:relative;height:150px;border-radius:12px;background:var(--bg-2);border:1px solid var(--line);margin:14px 0 6px}
+.rt-wave canvas{width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+.rt-times{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.rt-time{display:flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums;font-weight:700}
+.rt-time .lbl{color:var(--ink-soft);font-weight:600;font-size:13px;margin-right:4px}
+.rt-time .icon-btn{width:34px;height:34px;border:1px solid var(--line);font-size:18px}
+.rt-time span.v{min-width:54px;text-align:center}
+.rt-len{color:var(--ink-soft);font-size:14px;text-align:center;flex:1;min-width:140px}
+.rt-name{width:100%;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg-2);padding:0 14px;outline:0;font-weight:700}
+.rt-name:focus{border-color:var(--accent)}
+.rt-src{display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;width:100%;text-align:left}
+.rt-src:hover{background:var(--hover)}
+.rt-src .pa{width:44px;height:44px;border-radius:8px;overflow:hidden;flex:none}
+.rt-src .pa img{width:100%;height:100%;object-fit:cover}
+.rt-src b{display:block}
+.rt-src span{color:var(--ink-faint);font-size:13px}
+.rt-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.rt-db{display:flex;align-items:center;gap:10px}
+.rt-db input{width:150px;accent-color:var(--accent)}
+@media (max-width:760px){.rt-len{order:3;flex-basis:100%;text-align:left}.rt-db input{width:110px}}
 .npm-extra{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
 .pill.rec-on,.rec-btn.rec-on{color:#fff;background:#e5383b}
 .rec-btn{height:34px;padding:0 12px;border-radius:17px;display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:var(--ink-soft);margin-right:6px}
@@ -398,6 +418,7 @@ svg{display:block}
       <a href="#/home" data-nav="home"><svg class="ic"><use href="#i-home"/></svg>Home</a>
       <a href="#/explore" data-nav="explore"><svg class="ic"><use href="#i-explore"/></svg>Explore</a>
       <a href="#/radio" data-nav="radio"><svg class="ic"><use href="#i-fm"/></svg>Radio</a>
+      <a href="#/ringtone" data-nav="ringtone"><svg class="ic"><use href="#i-ring"/></svg>Ringtone</a>
       <a href="#/library" data-nav="library"><svg class="ic"><use href="#i-library"/></svg>Library</a>
     </nav>
     <div class="side-sep"></div>
@@ -434,6 +455,7 @@ svg{display:block}
     <a href="#/home" data-nav="home"><svg class="ic"><use href="#i-home"/></svg>Home</a>
     <a href="#/explore" data-nav="explore"><svg class="ic"><use href="#i-explore"/></svg>Explore</a>
     <a href="#/radio" data-nav="radio"><svg class="ic"><use href="#i-fm"/></svg>Radio</a>
+    <a href="#/ringtone" data-nav="ringtone"><svg class="ic"><use href="#i-ring"/></svg>Ringtone</a>
     <a href="#/library" data-nav="library"><svg class="ic"><use href="#i-library"/></svg>Library</a>
   </nav>
 </div>
@@ -484,6 +506,8 @@ svg{display:block}
   <symbol id="i-stop" viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></symbol>
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></symbol>
+  <symbol id="i-ring" viewBox="0 0 24 24"><path d="M23.71 16.67C20.66 13.78 16.54 12 12 12 7.46 12 3.34 13.78.29 16.67c-.18.18-.29.43-.29.71 0 .28.11.53.29.71l2.48 2.48c.18.18.43.29.71.29.27 0 .52-.11.7-.28.79-.74 1.69-1.36 2.66-1.85.33-.16.56-.5.56-.9v-3.1c1.45-.48 3-.73 4.6-.73s3.15.25 4.6.72v3.1c0 .39.23.74.56.9.98.49 1.87 1.12 2.66 1.85.18.18.43.28.7.28.28 0 .53-.11.71-.29l2.48-2.48c.18-.18.29-.43.29-.71 0-.27-.11-.52-.29-.7zM21.16 6.26l-1.41-1.41-3.56 3.55 1.41 1.41s3.45-3.52 3.56-3.55zM13 2h-2v5h2V2zM6.4 9.81L7.81 8.4 4.26 4.84 2.84 6.26c.11.03 3.56 3.55 3.56 3.55z"/></symbol>
+  <symbol id="i-cut" viewBox="0 0 24 24"><path d="M9.64 7.64c.23-.5.36-1.05.36-1.64 0-2.21-1.79-4-4-4S2 3.79 2 6s1.79 4 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h3v-1L9.64 7.64zM6 8c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm0 12c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm6-7.5c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zM19 3l-6 6 2 2 7-7V3z"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></symbol>
@@ -855,6 +879,189 @@ function runFM() {
   }).catch(function () { if (document.body.contains(el)) fmFail(el); });
 }
 
+/* ================= ringtone maker ================= */
+// Trim a song from the phone or a recording, add fades, then save it or (in the Android app) set it as the ringtone.
+var RT = { buf: null, name: '', start: 0, end: 30, fadeIn: true, fadeOut: true, db: 0, type: 'ringtone', src: null, at: 0, drag: null, peaks: null, busy: false, pending: null };
+var rtActx = null;
+function rtCtx() { if (!rtActx) rtActx = new (window.AudioContext || window.webkitAudioContext)(); return rtActx; }
+function rtName(n) { return String(n || 'Ringtone').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'Ringtone'; }
+function rtDecode(ab) {
+  var c = rtCtx();
+  return new Promise(function (res, rej) { var p = c.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
+}
+function rtOpen(blob, name) {
+  rtStop(); RT.busy = true; render();
+  return (blob.arrayBuffer ? blob.arrayBuffer() : new Response(blob).arrayBuffer()).then(rtDecode).then(function (buf) {
+    RT.buf = buf; RT.name = rtName(name); RT.peaks = null; RT.busy = false;
+    // start where songs usually get going, keep 30 seconds
+    var d = buf.duration; RT.start = d > 60 ? Math.min(30, d - 30) : 0; RT.end = Math.min(d, RT.start + 30);
+    if (route.name !== 'ringtone') go('#/ringtone'); else render();
+  }).catch(function () { RT.busy = false; render(); toast('That file can’t be opened here — try an MP3, M4A, WAV or OGG file'); });
+}
+function rtOpenUpload(id) {
+  idb('readonly', function (st) { return st.get(id); }).then(function (rec) { if (rec) rtOpen(rec.blob, rec.title); else toast('File not found'); });
+}
+function rtClamp() {
+  var d = RT.buf ? RT.buf.duration : 0;
+  RT.start = Math.max(0, Math.min(RT.start, d - 1)); RT.end = Math.max(RT.start + 1, Math.min(RT.end, d));
+}
+function rtFades() { var len = RT.end - RT.start; return { fi: RT.fadeIn ? Math.min(1.5, len / 4) : 0, fo: RT.fadeOut ? Math.min(2, len / 4) : 0 }; }
+function rtEnvelope(p, t0, len, g) {
+  var f = rtFades();
+  p.setValueAtTime(f.fi ? 0.0001 : g, t0);
+  if (f.fi) p.linearRampToValueAtTime(g, t0 + f.fi);
+  if (f.fo) { p.setValueAtTime(g, t0 + len - f.fo); p.linearRampToValueAtTime(0.0001, t0 + len); }
+}
+function rtGain() { return Math.pow(10, RT.db / 20); }
+function rtPlay() {
+  if (RT.src) return rtStop();
+  var c = rtCtx(); if (c.resume) c.resume();
+  try { au.pause(); } catch (e) {}
+  var s = c.createBufferSource(), g = c.createGain(), len = RT.end - RT.start, t0 = c.currentTime + 0.05;
+  s.buffer = RT.buf; s.connect(g); g.connect(c.destination);
+  rtEnvelope(g.gain, t0, len, rtGain());
+  s.start(t0, RT.start, len); RT.src = s; RT.at = t0;
+  s.onended = function () { if (RT.src === s) { RT.src = null; rtUi(); } };
+  rtUi(); requestAnimationFrame(rtTick);
+}
+function rtStop() { if (RT.src) { var s = RT.src; RT.src = null; try { s.stop(); } catch (e) {} } rtUi(); }
+function rtTick() { if (!RT.src || route.name !== 'ringtone') return; rtDraw(); requestAnimationFrame(rtTick); }
+function rtPeaks(w) {
+  if (RT.peaks && RT.peaks.length === w) return RT.peaks;
+  var b = RT.buf, n = b.length, ch = b.numberOfChannels, out = new Float32Array(w), step = n / w;
+  var data = []; for (var c = 0; c < ch; c++) data.push(b.getChannelData(c));
+  for (var x = 0; x < w; x++) {
+    var a = Math.floor(x * step), e = Math.min(n, Math.floor((x + 1) * step)), m = 0, inc = Math.max(1, Math.floor((e - a) / 200));
+    for (var i = a; i < e; i += inc) for (c = 0; c < ch; c++) { var v = Math.abs(data[c][i]); if (v > m) m = v; }
+    out[x] = m;
+  }
+  var mx = 0; for (x = 0; x < w; x++) if (out[x] > mx) mx = out[x];
+  if (mx > 0) for (x = 0; x < w; x++) out[x] /= mx;
+  return (RT.peaks = out);
+}
+function rtDraw() {
+  var cv = $('#rtWave'); if (!cv || !RT.buf) return;
+  var r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, W = Math.max(1, Math.round(r.width * dpr)), H = Math.max(1, Math.round(r.height * dpr));
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  var x = cv.getContext('2d'), d = RT.buf.duration, pk = rtPeaks(Math.round(W / (2 * dpr)) || 1), bw = W / pk.length;
+  var sx = RT.start / d * W, ex = RT.end / d * W, css = getComputedStyle(document.documentElement);
+  var ink = css.getPropertyValue('--ink-faint').trim() || '#888', acc = css.getPropertyValue('--accent').trim() || '#ff6a5c';
+  x.clearRect(0, 0, W, H);
+  x.fillStyle = 'rgba(255,106,92,.14)'; x.fillRect(sx, 0, ex - sx, H);
+  for (var i = 0; i < pk.length; i++) {
+    var px = i * bw, h = Math.max(2 * dpr, pk[i] * (H - 16 * dpr));
+    x.fillStyle = px >= sx && px <= ex ? acc : ink; x.globalAlpha = px >= sx && px <= ex ? 1 : 0.45;
+    x.fillRect(px + bw * 0.15, (H - h) / 2, Math.max(1, bw * 0.7), h);
+  }
+  x.globalAlpha = 1;
+  [sx, ex].forEach(function (hx) { x.fillStyle = acc; x.fillRect(hx - 1.5 * dpr, 0, 3 * dpr, H); x.beginPath(); x.arc(hx, H / 2, 9 * dpr, 0, Math.PI * 2); x.fill(); x.fillStyle = '#fff'; x.fillRect(hx - 1 * dpr, H / 2 - 4 * dpr, 2 * dpr, 8 * dpr); });
+  if (RT.src) { var t = RT.start + (rtCtx().currentTime - RT.at); if (t >= RT.start) { var px2 = t / d * W; x.fillStyle = css.getPropertyValue('--ink').trim() || '#fff'; x.fillRect(px2 - dpr, 0, 2 * dpr, H); } }
+}
+function fmtT(s) { s = Math.max(0, s); var m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(1); }
+function rtUi() {
+  if (route.name !== 'ringtone' || !RT.buf) return;
+  rtClamp();
+  var e = function (s) { return $(s); };
+  if (e('#rtStartT')) e('#rtStartT').textContent = fmtT(RT.start);
+  if (e('#rtEndT')) e('#rtEndT').textContent = fmtT(RT.end);
+  if (e('#rtLen')) e('#rtLen').textContent = fmtT(RT.end - RT.start) + (RT.end - RT.start > 40 ? ' · ringtones are usually 30–40 s' : '');
+  if (e('#rtPlay')) e('#rtPlay').innerHTML = icon(RT.src ? 'stop' : 'play') + (RT.src ? 'Stop' : 'Play selection');
+  if (e('#rtDb')) e('#rtDbV').textContent = (RT.db > 0 ? '+' : '') + RT.db + ' dB';
+  rtDraw();
+}
+function rtBind() {
+  var cv = $('#rtWave'); if (!cv) return;
+  function tAt(ev) { var r = cv.getBoundingClientRect(); return Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * RT.buf.duration; }
+  cv.addEventListener('pointerdown', function (ev) {
+    var r = cv.getBoundingClientRect(), d = RT.buf.duration, px = ev.clientX - r.left, sx = RT.start / d * r.width, ex = RT.end / d * r.width, t = tAt(ev);
+    if (Math.abs(px - sx) < 22 && Math.abs(px - sx) <= Math.abs(px - ex)) RT.drag = { k: 's' };
+    else if (Math.abs(px - ex) < 22) RT.drag = { k: 'e' };
+    else if (px > sx && px < ex) RT.drag = { k: 'm', off: t - RT.start, len: RT.end - RT.start };
+    else { if (Math.abs(t - RT.start) < Math.abs(t - RT.end)) { RT.start = t; RT.drag = { k: 's' }; } else { RT.end = t; RT.drag = { k: 'e' }; } }
+    cv.setPointerCapture(ev.pointerId); if (RT.src) rtStop(); rtUi(); ev.preventDefault();
+  });
+  cv.addEventListener('pointermove', function (ev) {
+    if (!RT.drag) return; var t = tAt(ev), d = RT.buf.duration;
+    if (RT.drag.k === 's') RT.start = Math.min(t, RT.end - 1);
+    else if (RT.drag.k === 'e') RT.end = Math.max(t, RT.start + 1);
+    else { var s = Math.max(0, Math.min(t - RT.drag.off, d - RT.drag.len)); RT.start = s; RT.end = s + RT.drag.len; }
+    rtUi();
+  });
+  ['pointerup', 'pointercancel'].forEach(function (n) { cv.addEventListener(n, function () { RT.drag = null; }); });
+  var nm = $('#rtName'); if (nm) nm.addEventListener('input', function () { RT.name = nm.value; });
+  var db = $('#rtDb'); if (db) db.addEventListener('input', function () { RT.db = +db.value; rtUi(); });
+  rtUi();
+}
+window.addEventListener('resize', function () { if (route.name === 'ringtone') rtDraw(); });
+function rtWav(buf, gainBoost) {
+  var ch = buf.numberOfChannels, n = buf.length, sr = buf.sampleRate, data = new DataView(new ArrayBuffer(44 + n * ch * 2)), chans = [];
+  for (var c = 0; c < ch; c++) chans.push(buf.getChannelData(c));
+  function w(o, s) { for (var q = 0; q < s.length; q++) data.setUint8(o + q, s.charCodeAt(q)); }
+  w(0, 'RIFF'); data.setUint32(4, 36 + n * ch * 2, true); w(8, 'WAVE'); w(12, 'fmt '); data.setUint32(16, 16, true); data.setUint16(20, 1, true);
+  data.setUint16(22, ch, true); data.setUint32(24, sr, true); data.setUint32(28, sr * ch * 2, true); data.setUint16(32, ch * 2, true); data.setUint16(34, 16, true);
+  w(36, 'data'); data.setUint32(40, n * ch * 2, true);
+  var o = 44, soft = gainBoost > 1;
+  for (var i = 0; i < n; i++) for (c = 0; c < ch; c++) {
+    var v = chans[c][i]; if (soft) v = Math.tanh(v * 1.1) / Math.tanh(1.1); v = v < -1 ? -1 : v > 1 ? 1 : v;
+    data.setInt16(o, v < 0 ? v * 32768 : v * 32767, true); o += 2;
+  }
+  return new Blob([data.buffer], { type: 'audio/wav' });
+}
+function rtRender() {
+  rtClamp();
+  var b = RT.buf, sr = b.sampleRate, ch = Math.min(2, b.numberOfChannels), len = RT.end - RT.start, n = Math.round(len * sr);
+  var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new OAC(ch, n, sr);
+  var s = oc.createBufferSource(), g = oc.createGain(); s.buffer = b; s.connect(g); g.connect(oc.destination);
+  rtEnvelope(g.gain, 0, len, rtGain()); s.start(0, RT.start, len);
+  return oc.startRendering().then(function (out) { return rtWav(out, rtGain()); });
+}
+function rtFileName() { return (rtName(RT.name).replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'Ringtone') + '.wav'; }
+function rtSaveFile() { if (RT.busy) return; RT.busy = true; rtRender().then(function (blob) { RT.busy = false; downloadBlob(blob, rtFileName()); toast('Ringtone saved as ' + rtFileName()); }, function () { RT.busy = false; toast('Couldn’t make the ringtone'); }); }
+function rtSaveLibrary() {
+  rtRender().then(function (blob) {
+    var rec = { id: 'up:' + uid(), title: rtName(RT.name), artist: 'Ringtone', album: 'Ringtones', dur: Math.round(RT.end - RT.start), added: Date.now(), blob: blob, fname: rtFileName() };
+    return idb('readwrite', function (st) { st.put(rec); }).then(function () {
+      UP[rec.id] = { id: rec.id, src: 'up', title: rec.title, artist: rec.artist, album: rec.album, dur: rec.dur, added: rec.added, seed: E.hash(rec.id) };
+      renderSide(); toast('Saved to Library › Files & recordings');
+    });
+  }).catch(function () { toast('Couldn’t save to the library'); });
+}
+function b64chunks(u8, size) {
+  var out = [];
+  for (var i = 0; i < u8.length; i += size) {
+    var part = u8.subarray(i, Math.min(u8.length, i + size)), s = '';
+    for (var j = 0; j < part.length; j += 0x8000) s += String.fromCharCode.apply(null, part.subarray(j, j + 0x8000));
+    out.push(btoa(s));
+  }
+  return out;
+}
+var RT_TYPES = { ringtone: 'phone ringtone', notification: 'notification sound', alarm: 'alarm sound' };
+function rtSetAndroid(type) {
+  type = type || RT.type;
+  if (RT.busy) return; RT.busy = true; toast('Making your ringtone…');
+  rtRender().then(function (blob) { return blob.arrayBuffer(); }).then(function (ab) {
+    var err = DhunAndroid.ringBegin(rtFileName()); if (err) throw new Error(err);
+    b64chunks(new Uint8Array(ab), 393216).forEach(function (c) { var e2 = DhunAndroid.ringChunk(c); if (e2) throw new Error(e2); });
+    var res = JSON.parse(DhunAndroid.ringFinish(type, rtName(RT.name)) || '{}');
+    RT.busy = false; rtResult(res, type);
+  }).catch(function (e) { RT.busy = false; toast('Couldn’t set the ringtone: ' + (e && e.message || e)); });
+}
+function rtResult(res, type) {
+  if (res.error === 'storage-permission') return toast('Allow Dhun to save files, then tap “Set as ringtone” again');
+  if (res.error) return toast('Couldn’t save the ringtone: ' + res.error);
+  if (res.needPermission) { RT.pending = { uri: res.uri, type: type }; return toast('Turn on “Modify system settings” for Dhun, then come back — your ringtone will be set'); }
+  toast(res.set ? 'Set as your ' + RT_TYPES[type] + ' 🎵' : 'Saved to ' + (res.where || 'Ringtones') + ' — pick it in Settings › Sound');
+}
+function rtResume() {
+  if (!RT.pending || !window.DhunAndroid || !DhunAndroid.canWriteSettings || !DhunAndroid.canWriteSettings()) return;
+  var p = RT.pending; RT.pending = null;
+  var res = JSON.parse(DhunAndroid.ringSetDefault(p.uri, p.type) || '{}');
+  toast(res.set ? 'Set as your ' + RT_TYPES[p.type] + ' 🎵' : 'Couldn’t set the ringtone' + (res.error ? ': ' + res.error : ''));
+}
+var rtFileIn = document.createElement('input'); rtFileIn.type = 'file'; rtFileIn.accept = 'audio/*,.mp3,.m4a,.aac,.ogg,.oga,.opus,.wav,.flac,.webm'; rtFileIn.hidden = true;
+document.body.appendChild(rtFileIn);
+rtFileIn.addEventListener('change', function () { var f = rtFileIn.files[0]; rtFileIn.value = ''; if (f) rtOpen(f, f.name); });
+
 /* ================= in-app updates (Android app) ================= */
 // The build pipeline publishes version.json next to Dhun.apk; the app compares it with its own build number.
 var UPDATE_BASE = 'https://usb10-ai.github.io/dhun/';
@@ -888,6 +1095,7 @@ window.dhunUpdateState = function (st, err) {
 };
 window.dhunResume = function () {
   if (!IS_APP) return;
+  rtResume();
   if (UPD.waitPerm && DhunAndroid.canInstall()) { UPD.waitPerm = false; startUpdate(); }
   else if (UPD.state === 'installing') { UPD.state = 'available'; renderUpd(); }
 };
@@ -1622,6 +1830,7 @@ function trackMenu(anchor, id, ctx) {
     if (qi > P.i && qi < P.queue.length - 1) extra.push({ icon: 'mvdown', label: 'Move down', fn: function () { moveQ(qi, 1); } });
     if (qi !== P.i) extra.push({ icon: 'close', label: 'Remove from queue', fn: function () { removeQ(qi); } });
   }
+  if (t.src === 'up') extra.push({ icon: 'ring', label: 'Make a ringtone', fn: function () { rtOpenUpload(id); } });
   if (t.src === 'up' && !window.DhunAndroid) extra.push({ icon: 'save', label: 'Save to device', fn: function () { saveUpload(id); } });
   if (t.src === 'up') extra.push({ icon: 'delete', label: 'Delete from this device', fn: function () { deleteUpload(id); } });
   if (extra.length) items = items.concat(['sep'], extra);
@@ -1648,6 +1857,7 @@ function parseRoute() {
   return { name: parts[0] || 'home', arg: decodeURIComponent(parts.slice(1).join('/')), q: (location.hash.split('?')[1] || '') };
 }
 var lastRouteKey = '';
+window.addEventListener('hashchange', function () { if (RT.src && !/ringtone/.test(location.hash)) rtStop(); });
 function render() {
   route = parseRoute();
   var key = route.name + '/' + route.arg;
@@ -1663,7 +1873,7 @@ function render() {
   if (AFTER[route.name]) AFTER[route.name](route.arg);
   document.title = P.queue[P.i] && T(P.queue[P.i]) && !au.paused ? T(P.queue[P.i]).title + ' • ' + T(P.queue[P.i]).artist + ' — Dhun' : (TITLES[route.name] || 'Dhun') + ' — Dhun';
 }
-var TITLES = { settings: 'Settings', radio: 'Radio', home: 'Home', explore: 'Explore', library: 'Library', search: 'Search' };
+var TITLES = { ringtone: 'Ringtone maker', settings: 'Settings', radio: 'Radio', home: 'Home', explore: 'Explore', library: 'Library', search: 'Search' };
 function greeting() { var h = new Date().getHours(); return h < 5 ? 'Up late?' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
 
 var VIEWS = {
@@ -1732,6 +1942,47 @@ var VIEWS = {
     return h;
   },
   ia: function (id) { return '<div id="iaAlbum"><div class="spinner"></div></div>'; },
+  ringtone: function () {
+    var h = '<div class="set"><h1 class="page-title">Ringtone maker</h1>';
+    if (RT.busy && !RT.buf) return h + '<div class="spinner"></div><p class="note" style="text-align:center">Opening the song…</p></div>';
+    if (!RT.buf) {
+      h += '<section class="set-card"><h2>1 · Choose a song</h2><p class="note" style="margin:0 0 14px">Pick any song on your phone, or one of your radio recordings and added files.</p>' +
+        '<button class="btn accent" data-act="rt-file">' + icon('upload') + 'Choose from phone</button>';
+      var ups = Object.keys(UP).sort(function (a, b) { return UP[b].added - UP[a].added; });
+      if (ups.length) h += '<div style="margin-top:18px"><div style="color:var(--ink-faint);font-weight:700;font-size:13px;margin-bottom:6px">Your files & recordings</div>' +
+        ups.slice(0, 40).map(function (id) { var t = UP[id]; return '<button class="rt-src" data-act="rt-up" data-id="' + esc(id) + '"><span class="pa"><img src="' + esc(artOf(t, 120)) + '" alt=""></span><span style="min-width:0"><b>' + esc(t.title) + '</b><span>' + esc(t.artist) + (t.dur ? ' · ' + fmt(t.dur) : '') + '</span></span></button>'; }).join('') + '</div>';
+      h += '</section><p class="note">The song is edited on your device — nothing is uploaded.</p></div>';
+      return h;
+    }
+    var app = !!(window.DhunAndroid && DhunAndroid.ringBegin);
+    h += '<section class="set-card"><h2>2 · Pick the part you want</h2>' +
+      '<input class="rt-name" id="rtName" maxlength="60" value="' + esc(RT.name) + '" aria-label="Ringtone name">' +
+      '<div class="rt-wave"><canvas id="rtWave" aria-label="Song waveform: drag the handles to choose the part"></canvas></div>' +
+      '<p class="note" style="margin:0">Drag the two handles, or drag the highlighted part to move it. Song length ' + fmt(RT.buf.duration) + '.</p>' +
+      '<div class="rt-times">' +
+        '<div class="rt-time"><span class="lbl">Start</span><button class="icon-btn" data-act="rt-nudge" data-k="s" data-d="-0.5" aria-label="Start earlier">−</button><span class="v" id="rtStartT"></span><button class="icon-btn" data-act="rt-nudge" data-k="s" data-d="0.5" aria-label="Start later">+</button></div>' +
+        '<div class="rt-len">Length <b id="rtLen"></b></div>' +
+        '<div class="rt-time"><span class="lbl">End</span><button class="icon-btn" data-act="rt-nudge" data-k="e" data-d="-0.5" aria-label="End earlier">−</button><span class="v" id="rtEndT"></span><button class="icon-btn" data-act="rt-nudge" data-k="e" data-d="0.5" aria-label="End later">+</button></div>' +
+      '</div>' +
+      '<div class="chips" style="margin:6px 0 14px">' + [15, 20, 30, 40].map(function (n) { return '<button class="chip" data-act="rt-len" data-n="' + n + '">' + n + ' s</button>'; }).join('') + '</div>' +
+      '<button class="btn primary" id="rtPlay" data-act="rt-play"></button>' +
+      '<div class="set-row" style="margin-top:14px"><div class="lbl"><b>Fade in</b><span>Start softly</span></div><label class="switch"><input type="checkbox" data-rt="fadeIn"' + (RT.fadeIn ? ' checked' : '') + '></label></div>' +
+      '<div class="set-row"><div class="lbl"><b>Fade out</b><span>End smoothly</span></div><label class="switch"><input type="checkbox" data-rt="fadeOut"' + (RT.fadeOut ? ' checked' : '') + '></label></div>' +
+      '<div class="set-row"><div class="lbl"><b>Volume</b><span>Make a quiet song louder</span></div><div class="rt-db"><input type="range" id="rtDb" min="-6" max="9" step="1" value="' + RT.db + '"><b id="rtDbV"></b></div></div>' +
+      '</section>';
+    h += '<section class="set-card"><h2>3 · Use it</h2>' +
+      (app ? '<div class="chips" style="margin:0 0 14px">' + [['ringtone', 'Phone ringtone'], ['notification', 'Notification'], ['alarm', 'Alarm']].map(function (o) { return '<button class="chip' + (RT.type === o[0] ? ' on' : '') + '" data-act="rt-type" data-t="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' : '') +
+      '<div class="rt-actions">' +
+        (app ? '<button class="btn accent" data-act="rt-set">' + icon('ring') + 'Set as ' + RT_TYPES[RT.type] + '</button><button class="btn" data-act="rt-saveonly">' + icon('save') + 'Save to phone’s sounds</button>'
+             : '<button class="btn accent" data-act="rt-save">' + icon('save') + 'Save ringtone file</button>') +
+        '<button class="btn ghost" data-act="rt-lib">' + icon('add') + 'Save to Library</button>' +
+        '<button class="btn ghost" data-act="rt-new">' + icon('cut') + 'Choose another song</button>' +
+      '</div>' +
+      (app ? '<p class="note" style="margin:14px 0 0">Saved in your phone’s <b>Ringtones / Notifications / Alarms › Dhun</b> folder, so it also appears in Settings › Sound. The first time, Android asks you to allow Dhun to <b>modify system settings</b> — that’s what lets it change the ringtone.</p>'
+           : '<p class="note" style="margin:14px 0 0">Web browsers can’t change your phone’s ringtone. Save the file, then pick it in your phone’s <b>Settings › Sound › Ringtone</b> — or use the <a href="' + UPDATE_BASE + 'Dhun.apk" download>Dhun Android app</a>, which sets it in one tap.</p>') +
+      '</section></div>';
+    return h;
+  },
   settings: function () {
     var h = '<div class="set"><h1 class="page-title">Settings</h1>';
     if (IS_APP) h += '<section class="set-card"><h2>App updates</h2><div id="updBox"></div></section>';
@@ -1795,6 +2046,7 @@ function notFound() { return '<div class="empty" style="margin-top:40px"><b>Not 
 var iaState = { q: '', coll: 'netlabels' };
 function iaFail(el, msg) { el.innerHTML = '<div class="empty" style="grid-column:1/-1;width:100%"><b>Couldn’t reach the Internet Archive</b>' + esc(msg || 'You may be offline.') + ' The built-in library still works without a connection.<br><button class="btn ghost" data-act="ia-retry">Try again</button></div>'; }
 var AFTER = {
+  ringtone: function () { rtBind(); },
   settings: function () { renderUpd(); },
   radio: function () {
     markOffline(view);
@@ -1912,6 +2164,17 @@ document.addEventListener('click', function (e) {
     }
     case 'rec': REC ? recStop() : recStart(); return;
     case 'upd-check': checkUpdates(true); return;
+    case 'rt-file': rtFileIn.click(); return;
+    case 'rt-up': rtOpenUpload(id); return;
+    case 'rt-play': rtPlay(); return;
+    case 'rt-nudge': { var dd = +el.getAttribute('data-d'); if (el.getAttribute('data-k') === 's') RT.start += dd; else RT.end += dd; if (RT.src) rtStop(); rtUi(); return; }
+    case 'rt-len': { var nn = +el.getAttribute('data-n'); RT.end = Math.min(RT.buf.duration, RT.start + nn); if (RT.end - RT.start < nn) RT.start = Math.max(0, RT.end - nn); if (RT.src) rtStop(); rtUi(); return; }
+    case 'rt-type': RT.type = el.getAttribute('data-t'); render(); return;
+    case 'rt-set': rtSetAndroid(); return;
+    case 'rt-saveonly': rtSetAndroid('save'); return;
+    case 'rt-save': rtSaveFile(); return;
+    case 'rt-lib': rtSaveLibrary(); return;
+    case 'rt-new': rtStop(); RT.buf = null; render(); return;
     case 'upd-go': startUpdate(); return;
     case 'unblock-streams': S.badStreams = []; save(); render(); toast('Blocked streams cleared'); return;
     case 'fm-retry': fmCache = {}; render(); return;
@@ -1919,6 +2182,7 @@ document.addEventListener('click', function (e) {
   }
 });
 document.addEventListener('change', function (e) {
+  var rk = e.target.getAttribute && e.target.getAttribute('data-rt'); if (rk) { RT[rk] = e.target.checked; if (RT.src) rtStop(); return; }
   var k = e.target.getAttribute && e.target.getAttribute('data-set'); if (!k) return;
   S[k] = e.target.checked; save();
 });
