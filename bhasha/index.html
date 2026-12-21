@@ -868,6 +868,11 @@ function buildLetterQuiz(kind) {
 
 /* ---------- Views ---------- */
 let view = S.lang ? "home" : "pick";
+// Google Play app only: tell the app when the ad banner may show (home-type screens, never in lessons or stories).
+if (PLAY && APP.adBanner) {
+  let adShown = null;
+  setInterval(() => { const show = ["home", "pick", "guide", "event"].includes(view); if (show !== adShown) { adShown = show; try { APP.adBanner(show); } catch (e) {} } }, 400);
+}
 let tab = "learn";
 const app = $("#app");
 
@@ -1069,6 +1074,7 @@ function renderHome() {
       <div class="row"><span><b>Music during lessons</b><br><small style="color:var(--ink-soft)">A faster action tune; it goes quiet when words are spoken</small></span><input type="checkbox" data-set="lessonMusic" ${S.lessonMusic?"checked":""} style="width:22px;height:22px"></div>
       <div class="row"><span><b>Voice for ${esc(c.name)}</b><br><small style="color:var(--ink-soft)">${canSpeak(S.lang) ? esc(voices[S.lang].name) : "None found on this device — listening drills are skipped"}</small></span>${IN_APP && !canSpeak(S.lang) ? `<button class="btn ghost" data-act="ttsSettings" style="padding:8px 14px;font-size:.8rem">Get voice</button>` : ""}</div>
       ${PLAY ? `<div class="row"><span><b>App version ${esc(APP.versionName())}</b><br><small style="color:var(--ink-soft)">Updates come from Google Play</small></span></div>` : ""}
+      ${PLAY && APP.adPrivacyRequired && APP.adPrivacyRequired() ? `<div class="row"><span><b>Ad privacy choices</b><br><small style="color:var(--ink-soft)">Change your consent for personalised ads</small></span><button class="btn ghost" data-act="adPrivacy" style="padding:8px 14px;font-size:.8rem">Manage</button></div>` : ""}
       ${APP && !PLAY ? `<div class="row"><span><b>App version ${esc(APP.versionName())}</b><br><small style="color:var(--ink-soft)">${UPD.info && UPD.info.quick ? (UPD.ready ? "Version " + esc(UPD.info.name) + " is ready to use" : "Downloading version " + esc(UPD.info.name) + "…") : UPD.info && UPD.pct == null ? "Version " + esc(UPD.info.name) + " is available" : UPD.checking ? "Checking…" : esc(UPD.msg)}</small></span>
         ${UPD.info && UPD.info.quick && UPD.ready ? `<button class="btn ok" data-act="hotReload" style="padding:8px 14px;font-size:.8rem">Refresh now</button>` : UPD.info && !UPD.info.quick && UPD.pct == null ? `<button class="btn ok" data-act="updNow" style="padding:8px 14px;font-size:.8rem">Install update</button>` : `<button class="btn ghost" data-act="updCheck" style="padding:8px 14px;font-size:.8rem">Check for updates</button>`}</div>` : ""}
       <div class="row"><span><b>Reset ${esc(c.name)} progress</b></span><button class="btn bad" data-act="reset" style="padding:8px 14px;font-size:.8rem">Reset</button></div>
@@ -1094,6 +1100,7 @@ app.addEventListener("click", e => {
   if (t.dataset.story) { startStory(t.dataset.story); return; }
   if (t.dataset.lesson) { const [u, l] = t.dataset.lesson.split(":").map(Number); startLesson(buildLesson(u, l), { kind: "lesson", u, l }); return; }
   const act = t.dataset.act;
+  if (act === "adPrivacy") { if (APP && APP.adPrivacy) APP.adPrivacy(); return; }
   if (act === "pick") { view = "pick"; render(); }
   else if (act === "event") { view = "event"; renderEvent(); window.scrollTo(0, 0); }
   else if (act === "eventBack") { view = "home"; render(); }
@@ -1340,7 +1347,11 @@ function showBadge(r, ev) {
 }
 function nextAfter() {
   const f = R && R.after && R.after.shift();
-  if (f) f(); else { R = null; view = "home"; render._scrolled = false; render(); }
+  if (f) f(); else {
+    R = null; view = "home"; render._scrolled = false; render();
+    // Google Play app only: a natural break after a finished lesson; the app limits these to one every 3 minutes.
+    if (PLAY && APP.adLessonDone) try { APP.adLessonDone(); } catch (e) {}
+  }
 }
 function showStreak() {
   view = "result"; setTimeout(() => sfx("whoosh"), 250);

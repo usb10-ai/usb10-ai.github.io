@@ -4,7 +4,7 @@ The code is already prepared for Play:
 
 - A separate **Play version** of the app with package name `io.github.usb10ai.bhasha`.
 - It targets Android 16 (API 36), as Play requires.
-- It asks for **no permissions** (not even internet) and has no self-updater. Play handles updates.
+- It shows **AdMob ads**: a banner on the home screens and one full-screen ad after a lesson, at most every 3 minutes. It has no self-updater, because Play handles updates.
 - The website APK (`Bhasha.apk`) keeps working exactly as before, with its in-app updater.
 
 You do these steps; nothing is uploaded to Google automatically.
@@ -91,15 +91,65 @@ Every new upload must have a higher version number. The workflow uses the run nu
 |---|---|
 | **Privacy policy** | `https://usb10-ai.github.io/bhasha/privacy.html` |
 | **App access** | All functionality is available without special access (no login). |
-| **Ads** | No, the app does not contain ads. |
+| **Ads** | **Yes, my app contains ads.** |
 | **Content rating** | Fill in the questionnaire: category *Reference, News, or Educational*; answer **No** to violence, sexuality, language, drugs, gambling, user interaction/chat, sharing location, and purchases. Result should be *Everyone / 3+*. |
 | **Target audience** | Choose **13–15, 16–17 and 18+**. If you include children under 13, the app also falls under Google's Families policy, which needs extra forms and review. |
 | **News app** | No. |
-| **Data safety** | *Does your app collect or share any of the required user data types?* → **No**. (Progress stays on the phone; nothing is sent anywhere.) |
+| **Data safety** | See **"Data safety answers (ads)"** below. |
 | **Government app** | No. |
 | **Financial features** | None. |
 | **Health** | None. |
 | **Store listing** | Copy from `listing.md` and upload the images in this folder. |
+
+### Data safety answers (ads)
+
+These follow Google's own guidance for apps that use the AdMob SDK. Bhasha itself sends nothing anywhere; everything below is collected by the ad SDK.
+
+- Does your app collect or share any of the required user data types? **Yes**
+- Is all of the user data collected by your app encrypted in transit? **Yes**
+- Do you provide a way for users to request that their data is deleted? **No** (the app holds no account or data on any server; users can reset their advertising ID in phone settings)
+
+Data types to tick, each with **Collected: Yes · Shared: Yes · Processed ephemerally: No · Required (users can't turn off)**:
+
+| Data type | Purposes to tick |
+|---|---|
+| **Location → Approximate location** | Advertising or marketing; Fraud prevention, security, and compliance |
+| **App activity → App interactions** | Analytics; Advertising or marketing; Fraud prevention, security, and compliance |
+| **App info and performance → Crash logs** | Analytics |
+| **App info and performance → Diagnostics** | Analytics |
+| **Device or other IDs** | Advertising or marketing; Analytics; Fraud prevention, security, and compliance |
+
+Leave everything else (personal info, financial info, messages, photos, contacts, etc.) unticked.
+
+---
+
+## 6b. AdMob (to earn money from the ads)
+
+Until you do this, the app shows Google's **test ads**, which are labelled "Test Ad" and earn nothing.
+
+1. Go to **admob.google.com** and sign in with the **same Google account as Play Console** (usbiswal.biswal@gmail.com). Accept the terms and fill in your payment details (name and address exactly as on your PAN; tax info is asked later).
+2. **Apps → Add app → Android → "Is the app listed on a supported app store?"** Choose **No** for now (choose Yes and link it once Bhasha is live on Play). Name: `Bhasha`.
+3. Create two **ad units** in that app:
+   - **Banner** (name it `Home banner`)
+   - **Interstitial** (name it `Lesson end`)
+4. You now have three IDs that start with `ca-app-pub-`:
+   - the **App ID**, which contains a `~`
+   - the **banner ad unit ID**, which contains a `/`
+   - the **interstitial ad unit ID**, which contains a `/`
+
+   These are not secret. Add them on GitHub as **variables** (not secrets): **Settings → Secrets and variables → Actions → Variables tab → New repository variable**:
+
+   | Variable name | Value |
+   |---|---|
+   | `BHASHA_ADMOB_APP_ID` | App ID (with `~`) |
+   | `BHASHA_ADMOB_BANNER_ID` | banner ad unit ID |
+   | `BHASHA_ADMOB_INTERSTITIAL_ID` | interstitial ad unit ID |
+
+5. Run **Build Bhasha for Google Play** again and upload the new `.aab`. Its summary says whether real or test ads were used.
+6. **app-ads.txt:** in AdMob, open **Apps → View all apps → app-ads.txt**, copy the line shown, and ask Claude to publish it at `https://usb10-ai.github.io/app-ads.txt`. In Play Console, set the app's **Website** to `https://usb10-ai.github.io/`. This step stops other people from selling fake ads as your app.
+7. Never tap your own live ads. AdMob suspends accounts for invalid clicks. To see ads on your own phone, add it under **AdMob → Settings → Test devices**.
+
+AdMob pays monthly once your earnings pass the payment threshold (about ₹1,000 in India), after you verify your address with a PIN letter.
 
 ---
 

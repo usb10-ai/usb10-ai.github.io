@@ -5,6 +5,12 @@ plugins {
 val buildNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
 // Google Play upload key: supplied by the Play build workflow from GitHub secrets, never committed.
 val uploadKeystore = System.getenv("BHASHA_UPLOAD_KEYSTORE_FILE")
+// AdMob IDs for the Play version. Until real ones are set (repository variables in the Play workflow),
+// Google's official test IDs are used, which only ever show "Test Ad" placeholders.
+fun admob(name: String, test: String) = System.getenv(name)?.takeIf { it.isNotBlank() } ?: test
+val admobAppId = admob("BHASHA_ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")
+val admobBanner = admob("BHASHA_ADMOB_BANNER_ID", "ca-app-pub-3940256099942544/9214589741")
+val admobInterstitial = admob("BHASHA_ADMOB_INTERSTITIAL_ID", "ca-app-pub-3940256099942544/1033173712")
 android {
     namespace = "in.bhasha.learn"
     compileSdk = 36
@@ -28,6 +34,9 @@ android {
             dimension = "store"
             applicationId = "io.github.usb10ai.bhasha"
             buildConfigField("String", "STORE", "\"play\"")
+            manifestPlaceholders["admobAppId"] = admobAppId
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobBanner\"")
+            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"$admobInterstitial\"")
         }
     }
     signingConfigs {
@@ -56,4 +65,9 @@ android {
     }
     lint { checkReleaseBuilds = false; abortOnError = false }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+}
+dependencies {
+    // Ads and the consent (GDPR) form: Google Play version only.
+    "playImplementation"("com.google.android.gms:play-services-ads:24.4.0")
+    "playImplementation"("com.google.android.ump:user-messaging-platform:3.2.0")
 }

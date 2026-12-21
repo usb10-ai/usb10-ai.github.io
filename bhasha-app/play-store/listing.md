@@ -46,9 +46,9 @@ STAY MOTIVATED
 • Cheerful sound effects and original 8-bit music (can be turned off)
 • A guidebook for every unit with the key words and phrases
 
-PRIVATE BY DESIGN
-• No account, no sign-up, no ads, no tracking
-• Works fully offline: the app does not even ask for internet permission
+SIMPLE AND PRIVATE
+• No account, no sign-up
+• Lessons work offline; a small ad banner appears only on the home screens, never during exercises
 • Your progress stays on your phone
 
 Pronunciation audio uses your phone's text-to-speech voice. For the best sound, install the Google speech voice for the language you are learning (Settings → Text-to-speech).

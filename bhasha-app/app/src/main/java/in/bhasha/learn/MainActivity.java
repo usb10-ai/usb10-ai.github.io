@@ -21,6 +21,7 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 import android.webkit.ValueCallback;
@@ -52,6 +53,7 @@ import java.util.Set;
  *   engine is exposed to the page as window.AndroidTTS.
  * - Updates: window.AndroidApp checks the published version.json, downloads the new APK
  *   inside the app and hands it to Android's package installer (window.bhashaUpdate callbacks).
+ * - Ads (Google Play version only): see Ads.java in src/play; the website version's Ads does nothing.
  */
 public class MainActivity extends Activity {
     private static final String SITE = "https://usb10-ai.github.io/bhasha/";
@@ -63,6 +65,7 @@ public class MainActivity extends Activity {
     private static final String[] WEB_FILES = { "index.html", "courses.js", "stories.js" };
 
     private WebView web;
+    private Ads ads; // banner + lesson-end ads in the Google Play version; does nothing in the website version
     private TextToSpeech tts;
     private volatile boolean ttsReady = false;
     private volatile boolean downloading = false;
@@ -100,7 +103,14 @@ public class MainActivity extends Activity {
         final FrameLayout root = new FrameLayout(this);
         boolean night = (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES;
         root.setBackgroundColor(night ? 0xFF171412 : 0xFFFBF8F3);
-        root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        // The page fills the screen; the ad banner (Play version, home screens only) sits underneath it.
+        LinearLayout column = new LinearLayout(this);
+        column.setOrientation(LinearLayout.VERTICAL);
+        column.addView(web, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        FrameLayout adSlot = new FrameLayout(this);
+        column.addView(adSlot, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        root.addView(column, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        ads = new Ads(this, adSlot);
         root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override
             public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
@@ -175,6 +185,8 @@ public class MainActivity extends Activity {
             }
         });
 
+        ads.start();
+
         if (state != null) web.restoreState(state);
         else web.loadUrl("file:///android_asset/www/index.html");
     }
@@ -207,6 +219,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         appVisible(false);
+        ads.pause();
         super.onPause();
     }
 
@@ -214,6 +227,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         appVisible(true);
+        ads.resume();
         if (ttsReady) notifyVoices();
         // Back from the "install unknown apps" settings screen with permission granted: continue the update.
         if (pendingApk != null && canInstall()) {
@@ -244,6 +258,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         try { unregisterReceiver(installStatus); } catch (Exception ignored) { }
+        ads.destroy();
         if (tts != null) { tts.stop(); tts.shutdown(); }
         super.onDestroy();
     }
@@ -459,6 +474,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String store() { return BuildConfig.STORE; }
         @JavascriptInterface public void checkUpdate() { if (!IS_PLAY) checkForUpdate(true); }
         @JavascriptInterface public void installUpdate(String apkName) { if (!IS_PLAY) downloadUpdate(apkName); }
+        /* Ads (Google Play version only; no-ops in the website version). */
+        @JavascriptInterface public void adBanner(boolean show) { ads.setBannerVisible(show); }
+        @JavascriptInterface public void adLessonDone() { ads.lessonDone(); }
+        @JavascriptInterface public boolean adPrivacyRequired() { return ads.privacyRequired(); }
+        @JavascriptInterface public void adPrivacy() { ads.showPrivacy(); }
     }
 
     /* ---------------- Speech ---------------- */

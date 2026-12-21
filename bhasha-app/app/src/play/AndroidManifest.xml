@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Google Play version: Play delivers updates, so the app must not install APKs itself, and
-     everything it needs (lessons, fonts, sounds) is inside the app, so it needs no internet access. -->
+<!-- Google Play version: Play delivers updates, so the app must not install APKs itself.
+     It shows Google AdMob ads, which bring in the internet and advertising-ID permissions. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
-    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <application>
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="${admobAppId}" />
+    </application>
 </manifest>
