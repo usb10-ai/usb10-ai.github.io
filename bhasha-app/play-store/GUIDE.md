@@ -123,24 +123,20 @@ Leave everything else (personal info, financial info, messages, photos, contacts
 
 ---
 
-## 6b. AdMob (to earn money from the ads)
+## 6b. AdMob (done)
 
-Until you do this, the app shows Google's **test ads**, which are labelled "Test Ad" and earn nothing.
+- AdMob publisher ID `pub-9373891093670764`
+- App **Bhasha** (Android): App ID `ca-app-pub-9373891093670764~7945457984`
+- Ad units: **Home banner** `ca-app-pub-9373891093670764/3814641284` · **Lesson end** (interstitial) `ca-app-pub-9373891093670764/5628773062`
+- These IDs are built into the Play version (`bhasha-app/app/build.gradle.kts`); they are not secret.
+- `app-ads.txt` is published at https://usb10-ai.github.io/app-ads.txt. In Play Console, set the store listing **Website** to `https://usb10-ai.github.io/` so AdMob can find it.
 
-1. Go to **admob.google.com** and sign in with the **same Google account as Play Console** (usbiswal.biswal@gmail.com). Accept the terms and fill in your payment details (name and address exactly as on your PAN; tax info is asked later).
-2. **Apps → Add app → Android → "Is the app listed on a supported app store?"** Choose **No** for now (choose Yes and link it once Bhasha is live on Play). Name: `Bhasha`.
-3. Create two **ad units** in that app:
-   - **Banner** (name it `Home banner`)
-   - **Interstitial** (name it `Lesson end`)
-4. You now have three IDs that start with `ca-app-pub-`:
-   - the **App ID**, which contains a `~`
-   - the **banner ad unit ID**, which contains a `/`
-   - the **interstitial ad unit ID**, which contains a `/`
+Still to do:
+1. Once Bhasha is live on Play, in AdMob open **Apps → Bhasha → App settings → Add app store details** and link it to the Play listing. AdMob then reviews the app (usually a few days).
+2. **Never tap your own live ads**; AdMob suspends accounts for invalid clicks. To test on your own phone, add it under **AdMob → Settings → Test devices** (it then shows "Test Ad").
+3. AdMob pays monthly once earnings pass the payment threshold, after you verify your address with a PIN letter and add bank and tax details under **Payments**.
 
-   These are not secret. Add them on GitHub as **variables** (not secrets): **Settings → Secrets and variables → Actions → Variables tab → New repository variable**:
-
-   | Variable name | Value |
-   |---|---|
+---|---|
    | `BHASHA_ADMOB_APP_ID` | App ID (with `~`) |
    | `BHASHA_ADMOB_BANNER_ID` | banner ad unit ID |
    | `BHASHA_ADMOB_INTERSTITIAL_ID` | interstitial ad unit ID |

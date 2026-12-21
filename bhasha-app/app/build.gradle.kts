@@ -5,12 +5,13 @@ plugins {
 val buildNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
 // Google Play upload key: supplied by the Play build workflow from GitHub secrets, never committed.
 val uploadKeystore = System.getenv("BHASHA_UPLOAD_KEYSTORE_FILE")
-// AdMob IDs for the Play version. Until real ones are set (repository variables in the Play workflow),
-// Google's official test IDs are used, which only ever show "Test Ad" placeholders.
-fun admob(name: String, test: String) = System.getenv(name)?.takeIf { it.isNotBlank() } ?: test
-val admobAppId = admob("BHASHA_ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")
-val admobBanner = admob("BHASHA_ADMOB_BANNER_ID", "ca-app-pub-3940256099942544/9214589741")
-val admobInterstitial = admob("BHASHA_ADMOB_INTERSTITIAL_ID", "ca-app-pub-3940256099942544/1033173712")
+// AdMob IDs for the Play version (Bhasha in AdMob account pub-9373891093670764). They are not secret:
+// they ship inside every copy of the app. Repository variables BHASHA_ADMOB_* can override them, e.g. with
+// Google's test IDs (app ca-app-pub-3940256099942544~3347511713, banner .../9214589741, interstitial .../1033173712).
+fun admob(name: String, default: String) = System.getenv(name)?.takeIf { it.isNotBlank() } ?: default
+val admobAppId = admob("BHASHA_ADMOB_APP_ID", "ca-app-pub-9373891093670764~7945457984")
+val admobBanner = admob("BHASHA_ADMOB_BANNER_ID", "ca-app-pub-9373891093670764/3814641284")
+val admobInterstitial = admob("BHASHA_ADMOB_INTERSTITIAL_ID", "ca-app-pub-9373891093670764/5628773062")
 android {
     namespace = "in.bhasha.learn"
     compileSdk = 36

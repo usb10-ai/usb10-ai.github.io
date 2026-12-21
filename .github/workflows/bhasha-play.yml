@@ -42,7 +42,7 @@ jobs:
           BHASHA_UPLOAD_KEY_ALIAS: ${{ secrets.BHASHA_UPLOAD_KEY_ALIAS }}
           BHASHA_UPLOAD_KEY_PASSWORD: ${{ secrets.BHASHA_UPLOAD_KEY_PASSWORD }}
           KEYSTORE_B64: ${{ secrets.BHASHA_UPLOAD_KEYSTORE_BASE64 }}
-          # AdMob IDs (not secret): repository variables; without them the app uses Google's test ads
+          # Optional overrides for the AdMob IDs built into app/build.gradle.kts
           BHASHA_ADMOB_APP_ID: ${{ vars.BHASHA_ADMOB_APP_ID }}
           BHASHA_ADMOB_BANNER_ID: ${{ vars.BHASHA_ADMOB_BANNER_ID }}
           BHASHA_ADMOB_INTERSTITIAL_ID: ${{ vars.BHASHA_ADMOB_INTERSTITIAL_ID }}
@@ -76,10 +76,10 @@ jobs:
           rm -f "$RUNNER_TEMP/upload.jks"
           cp app/build/outputs/bundle/playRelease/app-play-release.aab "Bhasha-play-${GITHUB_RUN_NUMBER}.aab"
           echo "Built version code ${GITHUB_RUN_NUMBER} (version 1.0.${GITHUB_RUN_NUMBER})" >> "$GITHUB_STEP_SUMMARY"
-          if [ -n "$BHASHA_ADMOB_APP_ID" ] && [ -n "$BHASHA_ADMOB_BANNER_ID" ] && [ -n "$BHASHA_ADMOB_INTERSTITIAL_ID" ]; then
-            echo "Ads: real AdMob IDs" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$BHASHA_ADMOB_APP_ID$BHASHA_ADMOB_BANNER_ID$BHASHA_ADMOB_INTERSTITIAL_ID" ]; then
+            echo "Ads: AdMob IDs overridden by repository variables" >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "Ads: **Google test ads** (set the BHASHA_ADMOB_* repository variables for real ads)" >> "$GITHUB_STEP_SUMMARY"
+            echo "Ads: Bhasha's real AdMob IDs" >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@v4
         with:
