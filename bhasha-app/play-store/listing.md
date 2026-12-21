@@ -58,7 +58,7 @@ Pronunciation audio uses your phone's text-to-speech voice. For the best sound, 
 
 - **App category:** Education
 - **Tags:** Language learning, Education
-- **Contact email:** _(the address you want to show publicly: also put it in `bhasha/privacy.html`)_
+- **Contact email:** usbiswal.biswal@gmail.com
 - **Website:** https://usb10-ai.github.io/bhasha/
 - **Privacy policy:** https://usb10-ai.github.io/bhasha/privacy.html
 
