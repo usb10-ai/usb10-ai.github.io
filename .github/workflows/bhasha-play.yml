@@ -50,9 +50,23 @@ jobs:
             echo "::error::BHASHA_UPLOAD_KEYSTORE_BASE64 looks incomplete (${#CLEAN} characters; the whole file is usually 3000-4000). Paste the entire file again."; exit 1
           fi
           echo "Keystore is $(wc -c < "$RUNNER_TEMP/upload.jks") bytes"
-          if ! keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$BHASHA_UPLOAD_STORE_PASSWORD" -alias "$BHASHA_UPLOAD_KEY_ALIAS" > /dev/null; then
-            echo "::error::The upload key could not be opened. Re-paste BHASHA_UPLOAD_KEYSTORE_BASE64 (the whole file) and check BHASHA_UPLOAD_STORE_PASSWORD and BHASHA_UPLOAD_KEY_ALIAS."; exit 1
+          # trim spaces / line breaks that sneak in when pasting
+          trim() { printf '%s' "$1" | tr -d '\r\n' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//'; }
+          export BHASHA_UPLOAD_STORE_PASSWORD="$(trim "$BHASHA_UPLOAD_STORE_PASSWORD")"
+          export BHASHA_UPLOAD_KEY_PASSWORD="$(trim "$BHASHA_UPLOAD_KEY_PASSWORD")"
+          export BHASHA_UPLOAD_KEY_ALIAS="$(trim "$BHASHA_UPLOAD_KEY_ALIAS" | tr A-Z a-z)"
+          echo "Lengths: store password ${#BHASHA_UPLOAD_STORE_PASSWORD}, key password ${#BHASHA_UPLOAD_KEY_PASSWORD}, alias ${#BHASHA_UPLOAD_KEY_ALIAS}"
+          if ! keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$BHASHA_UPLOAD_STORE_PASSWORD" > "$RUNNER_TEMP/kt.txt" 2>&1; then
+            grep -i "error" "$RUNNER_TEMP/kt.txt" || true
+            echo "::error::BHASHA_UPLOAD_STORE_PASSWORD does not open the key. Copy the password from SECRETS-README.txt again."; exit 1
           fi
+          if ! grep -qi "^$BHASHA_UPLOAD_KEY_ALIAS," "$RUNNER_TEMP/kt.txt"; then
+            echo "::error::BHASHA_UPLOAD_KEY_ALIAS is wrong. It should be: bhasha"; exit 1
+          fi
+          if ! keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$BHASHA_UPLOAD_STORE_PASSWORD" -alias "$BHASHA_UPLOAD_KEY_ALIAS" -keypass "$BHASHA_UPLOAD_KEY_PASSWORD" > /dev/null 2>&1 || [ "$BHASHA_UPLOAD_KEY_PASSWORD" != "$BHASHA_UPLOAD_STORE_PASSWORD" ]; then
+            echo "::error::BHASHA_UPLOAD_KEY_PASSWORD should be the same password as BHASHA_UPLOAD_STORE_PASSWORD."; exit 1
+          fi
+          rm -f "$RUNNER_TEMP/kt.txt"
           export BHASHA_UPLOAD_KEYSTORE_FILE="$RUNNER_TEMP/upload.jks"
           gradle bundlePlayRelease
           rm -f "$RUNNER_TEMP/upload.jks"
