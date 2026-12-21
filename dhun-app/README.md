@@ -27,6 +27,9 @@ gradle assembleDebug        # JDK 17, Android SDK 34
   recent change notes). The app checks it when it opens (at most every 6 hours) and from Settings → App updates;
   "Update now" downloads `Dhun.apk` with Android's DownloadManager and opens the system installer. Android asks
   once for "Install unknown apps" permission. Apps installed before this feature must be updated by hand once.
+- Ringtone maker: the page trims and renders a WAV clip and sends it in base64 chunks (`ringBegin`/`ringChunk`/`ringFinish`);
+  the app saves it under Ringtones/Notifications/Alarms › Dhun via MediaStore and sets it with `RingtoneManager`
+  after the person allows "Modify system settings" (asked once).
 - Radio recording: "Record" streams the station straight into `Music/Dhun` (MediaStore; app folder on Android 9 and older).
 - Follows the phone's light/dark mode.
 - Signed with a fixed key (`app/debug.keystore`), so new versions install over old ones and keep your library.

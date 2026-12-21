@@ -6,6 +6,7 @@ import android.app.DownloadManager;
 import android.content.ClipData;
 import android.content.ContentValues;
 import android.database.Cursor;
+import android.media.RingtoneManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -14,6 +15,7 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -24,6 +26,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -334,7 +337,130 @@ public class MainActivity extends Activity {
         });
     }
 
+    /* ---------- ringtone maker: save a trimmed clip into the phone's sounds and set it as default ---------- */
+    private File ringTmp;
+    private OutputStream ringOut;
+    private String ringFile = "Ringtone.wav";
+
+    private static int ringKind(String type) {
+        if ("notification".equals(type)) return RingtoneManager.TYPE_NOTIFICATION;
+        if ("alarm".equals(type)) return RingtoneManager.TYPE_ALARM;
+        return RingtoneManager.TYPE_RINGTONE;
+    }
+
+    private static String ringDir(String type) {
+        if ("notification".equals(type)) return Environment.DIRECTORY_NOTIFICATIONS;
+        if ("alarm".equals(type)) return Environment.DIRECTORY_ALARMS;
+        return Environment.DIRECTORY_RINGTONES;
+    }
+
+    private String ringSave(String type, String title) throws Exception {
+        String dir = ringDir(type);
+        ContentValues v = new ContentValues();
+        v.put(MediaStore.MediaColumns.DISPLAY_NAME, ringFile);
+        v.put(MediaStore.MediaColumns.TITLE, title);
+        v.put(MediaStore.MediaColumns.MIME_TYPE, "audio/wav");
+        v.put(MediaStore.Audio.AudioColumns.ARTIST, "Dhun");
+        v.put(MediaStore.Audio.AudioColumns.IS_RINGTONE, "ringtone".equals(type) || "save".equals(type));
+        v.put(MediaStore.Audio.AudioColumns.IS_NOTIFICATION, "notification".equals(type));
+        v.put(MediaStore.Audio.AudioColumns.IS_ALARM, "alarm".equals(type));
+        v.put(MediaStore.Audio.AudioColumns.IS_MUSIC, false);
+        Uri item;
+        if (Build.VERSION.SDK_INT >= 29) {
+            v.put(MediaStore.MediaColumns.RELATIVE_PATH, dir + "/Dhun");
+            v.put(MediaStore.MediaColumns.IS_PENDING, 1);
+            item = getContentResolver().insert(MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), v);
+            if (item == null) throw new Exception("couldn't create the file");
+            copy(ringTmp, getContentResolver().openOutputStream(item));
+            ContentValues done = new ContentValues();
+            done.put(MediaStore.MediaColumns.IS_PENDING, 0);
+            getContentResolver().update(item, done, null, null);
+        } else {
+            File folder = new File(Environment.getExternalStoragePublicDirectory(dir), "Dhun");
+            folder.mkdirs();
+            File out = new File(folder, ringFile);
+            copy(ringTmp, new FileOutputStream(out));
+            v.put(MediaStore.MediaColumns.DATA, out.getAbsolutePath());
+            Uri table = MediaStore.Audio.Media.getContentUriForPath(out.getAbsolutePath());
+            getContentResolver().delete(table, MediaStore.MediaColumns.DATA + "=?", new String[]{out.getAbsolutePath()});
+            item = getContentResolver().insert(table, v);
+            if (item == null) throw new Exception("couldn't register the file");
+        }
+        return item.toString();
+    }
+
+    private static void copy(File from, OutputStream to) throws Exception {
+        InputStream in = new FileInputStream(from);
+        try {
+            byte[] buf = new byte[65536];
+            int n;
+            while ((n = in.read(buf)) > 0) to.write(buf, 0, n);
+        } finally {
+            in.close();
+            to.close();
+        }
+    }
+
+    private String ringSetDefaultNow(String uri, String type) {
+        try {
+            if (Build.VERSION.SDK_INT >= 23 && !Settings.System.canWrite(this)) {
+                Intent i = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + getPackageName()));
+                startActivity(i);
+                return new JSONObject().put("saved", true).put("uri", uri).put("needPermission", "write-settings").toString();
+            }
+            RingtoneManager.setActualDefaultRingtoneUri(this, ringKind(type), Uri.parse(uri));
+            return new JSONObject().put("saved", true).put("set", true).put("uri", uri).toString();
+        } catch (Exception e) {
+            return "{\"error\":" + JSONObject.quote(e.getMessage() == null ? e.toString() : e.getMessage()) + "}";
+        }
+    }
+
     private class Bridge {
+        /** Ringtone maker: start a new file; the page then sends the WAV in base64 chunks. Returns "" or an error. */
+        @JavascriptInterface
+        public String ringBegin(String name) {
+            try {
+                if (ringOut != null) try { ringOut.close(); } catch (Exception ignored) { }
+                ringFile = (name == null || name.trim().isEmpty() ? "Ringtone.wav" : name.replaceAll("[\\\\/:*?\"<>|]", " ").trim());
+                ringTmp = new File(getCacheDir(), "ringtone.tmp");
+                ringOut = new FileOutputStream(ringTmp);
+                return "";
+            } catch (Exception e) { return e.toString(); }
+        }
+
+        @JavascriptInterface
+        public String ringChunk(String b64) {
+            try { ringOut.write(Base64.decode(b64, Base64.DEFAULT)); return ""; } catch (Exception e) { return e.toString(); }
+        }
+
+        /** type: ringtone | notification | alarm | save (only add it to the phone's sounds). Returns JSON. */
+        @JavascriptInterface
+        public String ringFinish(String type, String title) {
+            try {
+                ringOut.close();
+                ringOut = null;
+                if (Build.VERSION.SDK_INT < 29 && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 2);
+                    return "{\"error\":\"storage-permission\"}";
+                }
+                String uri = ringSave(type, title == null ? "Ringtone" : title);
+                ringTmp.delete();
+                if ("save".equals(type)) {
+                    return new JSONObject().put("saved", true).put("uri", uri).put("where", ringDir(type) + "/Dhun").toString();
+                }
+                return ringSetDefaultNow(uri, type);
+            } catch (Exception e) {
+                return "{\"error\":" + JSONObject.quote(e.getMessage() == null ? e.toString() : e.getMessage()) + "}";
+            }
+        }
+
+        /** Called again after the person allowed "Modify system settings". */
+        @JavascriptInterface
+        public String ringSetDefault(String uri, String type) { return ringSetDefaultNow(uri, type); }
+
+        @JavascriptInterface
+        public boolean canWriteSettings() { return Build.VERSION.SDK_INT < 23 || Settings.System.canWrite(MainActivity.this); }
+
         @JavascriptInterface
         public int versionCode() {
             try {
