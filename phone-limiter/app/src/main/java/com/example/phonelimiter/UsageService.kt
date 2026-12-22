@@ -106,16 +106,19 @@ class UsageService : Service() {
     private fun statusNotification(): Notification {
         val habits = Habits.pending(this); val prios = Prefs.pendingTasks(this)
         val lines = mutableListOf<String>()
+        if (prios.isNotEmpty()) lines += "Priorities: " + prios.joinToString(", ")
         when {
             habits.isNotEmpty() -> lines += "Habits left: " + habits.joinToString(", ")
             Habits.count(this) > 0 -> lines += "✅ All habits done today"
         }
-        if (prios.isNotEmpty()) lines += "Priorities: " + prios.joinToString(", ")
         if (Steps.hasStepHabit(this)) lines += "Steps today: ${Steps.fmt(Steps.today(this))}"
         val mins = if (::tracker.isInitialized) tracker.elapsedMs(now()) / 60_000L else 0L
         lines += if (Prefs.isPaused(this)) "⏸ Paused — back on at ${Prefs.clock(Prefs.pausedUntil(this))}"
                  else "On screen now: $mins min (break at ${Prefs.limitMin(this)})"
-        val title = if (habits.isNotEmpty()) "${habits.size} habit${if (habits.size == 1) "" else "s"} left today" else "Phone Limiter"
+        val parts = mutableListOf<String>()
+        if (prios.isNotEmpty()) parts += "${prios.size} priorit${if (prios.size == 1) "y" else "ies"}"
+        if (habits.isNotEmpty()) parts += "${habits.size} habit${if (habits.size == 1) "" else "s"}"
+        val title = if (parts.isNotEmpty()) parts.joinToString(" · ") + " left today" else "Phone Limiter"
         val open = PendingIntent.getActivity(this, 1, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         return Notification.Builder(this, "today")
