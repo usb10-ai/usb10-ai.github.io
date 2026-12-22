@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bhasha — Learn Indian Languages</title>
+<title>Mor Bhasha — Learn Indian Languages</title>
 <meta name="description" content="Learn Telugu, Odia, Tamil, Kannada, Marathi and Malayalam with short, game-like lessons: vocabulary, sentence building, matching pairs, letters and pronunciation. Free, in the browser, progress saved on your device.">
 <meta name="theme-color" content="#e8742a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='.4' y2='1'%3E%3Cstop offset='0' stop-color='%231bb394'/%3E%3Cstop offset='1' stop-color='%230e6b5c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='23' fill='url(%23g)'/%3E%3Ctext x='50' y='72' font-size='64' text-anchor='middle'%3E%F0%9F%A6%9A%3C/text%3E%3C/svg%3E">
@@ -879,7 +879,7 @@ const app = $("#app");
 function topBar() {
   const c = course();
   return `<header class="top"><div class="wrap">
-    <button class="brand" data-act="home" aria-label="Bhasha home"><span class="logo" aria-hidden="true">🦚</span><span class="bname">Bhasha</span></button>
+    <button class="brand" data-act="home" aria-label="Mor Bhasha home"><span class="logo" aria-hidden="true">🦚</span><span class="bname">Mor Bhasha</span></button>
     ${c ? `<button class="langbtn" data-act="pick" title="Change language"><span class="${S.lang}" lang="${S.lang}">${esc(c.native)}</span></button>` : ""}
     <span class="stat fire" title="Day streak">🔥 ${liveStreak()}</span>
     ${c ? `<span class="stat xp" title="Total XP">⚡ ${P().xp}</span>` : ""}
@@ -1080,7 +1080,7 @@ function renderHome() {
       <div class="row"><span><b>Reset ${esc(c.name)} progress</b></span><button class="btn bad" data-act="reset" style="padding:8px 14px;font-size:.8rem">Reset</button></div>
     </div>`;
   }
-  app.innerHTML = topBar() + nav + `<main class="wrap has-nav">${body}<p class="foot-note">Bhasha · free practice for 6 Indian languages · progress is stored only ${IN_APP ? "on this phone" : "in this browser"}${IN_APP ? "" : ` · <a href="Bhasha.apk" download>Get the Android app</a>`} · <a href="https://usb10-ai.github.io/bhasha/privacy.html">Privacy policy</a></p></main>`;
+  app.innerHTML = topBar() + nav + `<main class="wrap has-nav">${body}<p class="foot-note">Mor Bhasha · free practice for 6 Indian languages · progress is stored only ${IN_APP ? "on this phone" : "in this browser"}${IN_APP ? "" : ` · <a href="Bhasha.apk" download>Get the Android app</a>`} · <a href="https://usb10-ai.github.io/bhasha/privacy.html">Privacy policy</a></p></main>`;
   if (tab === "learn" && !render._scrolled) {
     render._scrolled = true;
     requestAnimationFrame(() => { const cur = $(".node.current") || $(".node.chest.ready"); if (cur) cur.scrollIntoView({ block: "center" }); });

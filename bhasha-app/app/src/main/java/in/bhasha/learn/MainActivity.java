@@ -48,7 +48,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Hosts the offline Bhasha web app (assets/www) in a WebView.
+ * Hosts the offline Mor Bhasha web app (assets/www) in a WebView.
  * - Pronunciation: Android's WebView has no Web Speech API, so the phone's TextToSpeech
  *   engine is exposed to the page as window.AndroidTTS.
  * - Updates: window.AndroidApp checks the published version.json, downloads the new APK
@@ -84,7 +84,7 @@ public class MainActivity extends Activity {
                     catch (Exception e) { js("onError", "Could not open the installer: " + e.getMessage()); }
                 }
             } else if (status == PackageInstaller.STATUS_SUCCESS) {
-                js("onStatus", "Updated! Restart Bhasha to use the new version.");
+                js("onStatus", "Updated! Restart Mor Bhasha to use the new version.");
             } else if (status == PackageInstaller.STATUS_FAILURE_ABORTED) {
                 js("onError", "Update cancelled. Tap Update now to try again.");
             } else {
@@ -425,7 +425,7 @@ public class MainActivity extends Activity {
             pendingApk = apk;
             new AlertDialog.Builder(this)
                 .setTitle("Allow updates")
-                .setMessage("To update itself, Bhasha needs permission to install apps. On the next screen, turn on \"Allow from this source\", then come back.")
+                .setMessage("To update itself, Mor Bhasha needs permission to install apps. On the next screen, turn on \"Allow from this source\", then come back.")
                 .setNegativeButton("Not now", new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int w) { pendingApk = null; js("onError", "Update paused. Tap Update now when you're ready."); }
                 })

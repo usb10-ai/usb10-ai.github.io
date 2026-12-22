@@ -1,11 +1,11 @@
-# Bhasha: Google Play store listing
+# Mor Bhasha: Google Play store listing
 
 Copy these into Play Console → **Grow users → Store presence → Main store listing**.
 
 ## App name (30 characters max)
 
 ```
-Bhasha: Learn Indian Languages
+Mor Bhasha: Indian Languages
 ```
 
 ## Short description (80 characters max)
@@ -17,7 +17,7 @@ Learn Telugu, Odia, Tamil, Kannada, Marathi & Malayalam in 5 minutes a day.
 ## Full description (4000 characters max)
 
 ```
-Bhasha is a friendly, bite-sized way to learn an Indian language: five minutes a day, one small lesson at a time.
+Mor Bhasha is a friendly, bite-sized way to learn an Indian language: five minutes a day, one small lesson at a time.
 
 Pick from six languages:
 • Telugu (తెలుగు)

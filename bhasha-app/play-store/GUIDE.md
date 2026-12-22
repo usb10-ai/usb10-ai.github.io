@@ -1,4 +1,4 @@
-# Putting Bhasha on Google Play: step by step
+# Putting Mor Bhasha on Google Play: step by step
 
 The code is already prepared for Play:
 
@@ -77,7 +77,7 @@ Every new upload must have a higher version number. The workflow uses the run nu
 ## 5. Create the app in Play Console
 
 1. Play Console → **Create app**.
-   - App name: `Bhasha: Learn Indian Languages`
+   - App name: `Mor Bhasha: Indian Languages`
    - Default language: English (United Kingdom) or English (United States)
    - App or game: **App** · Free or paid: **Free**
    - Accept the declarations.
