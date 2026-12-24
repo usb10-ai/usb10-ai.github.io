@@ -154,6 +154,9 @@ select{font:inherit;border:2px solid var(--line);border-radius:10px;padding:6px 
 .hearts{font-weight:900;color:var(--bad);display:flex;align-items:center;gap:4px}
 .lbody{flex:1;padding:8px 0 24px}
 .qtype{font-size:.8rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:4px 0}
+.qtype .qen{display:block;font-size:.68rem;opacity:.75;margin-top:2px}
+/* Indian scripts break apart with letter spacing or forced capitals */
+.btn [lang],.qtype [lang],.qtitle [lang],.fb [lang]{letter-spacing:0;text-transform:none}
 .qtitle{font-size:1.5rem;font-weight:900;margin:0 0 18px;line-height:1.25}
 .prompt{display:flex;align-items:center;gap:14px;margin:6px 0 22px}
 .prompt .bubble{border:2px solid var(--line);border-radius:16px;padding:12px 16px;background:var(--surface);position:relative;min-width:0;flex:0 1 auto}
@@ -391,6 +394,50 @@ main.has-nav{padding-bottom:96px}
 (() => {
 "use strict";
 const C = window.COURSES;
+/* English courses: the same units, taught from each regional language.
+   In these courses n = English (the language being learned) and e = the learner's own language. */
+const EN_UI = { newWord: "New word", newPhrase: "New phrase", whatMean: "What does this mean?", selectTrans: "Select the correct translation",
+  listen: "Listen", whatHear: "What do you hear?", writeEn: "Write this in English", translate: "Translate this sentence",
+  readRespond: "Read and respond", tapPairs: "Tap the matching pairs", matchWords: "Match the words", check: "Check",
+  cont: "Continue", correctAns: "Correct answer:", matchHint: "Tap an English word, then its meaning." };
+const UIX = {
+  te: { from: "తెలుగు ద్వారా", newWord: "కొత్త పదం", newPhrase: "కొత్త వాక్యం", whatMean: "దీని అర్థం ఏమిటి?", selectTrans: "సరైన అనువాదాన్ని ఎంచుకోండి",
+    listen: "వినండి", whatHear: "మీకు ఏమి వినిపిస్తోంది?", writeEn: "దీన్ని ఇంగ్లీషులో రాయండి", translate: "ఈ వాక్యాన్ని అనువదించండి",
+    readRespond: "చదివి జవాబివ్వండి", tapPairs: "సరిపోయే జతలను నొక్కండి", matchWords: "పదాలను జతపరచండి", check: "సరిచూడండి",
+    cont: "కొనసాగించండి", correctAns: "సరైన జవాబు:", matchHint: "ఒక ఇంగ్లీష్ పదాన్ని, తర్వాత దాని అర్థాన్ని నొక్కండి." },
+  or: { from: "ଓଡ଼ିଆ ମାଧ୍ୟମରେ", newWord: "ନୂଆ ଶବ୍ଦ", newPhrase: "ନୂଆ ବାକ୍ୟ", whatMean: "ଏହାର ଅର୍ଥ କ'ଣ?", selectTrans: "ଠିକ୍ ଅନୁବାଦ ବାଛନ୍ତୁ",
+    listen: "ଶୁଣନ୍ତୁ", whatHear: "ଆପଣ କ'ଣ ଶୁଣୁଛନ୍ତି?", writeEn: "ଏହାକୁ ଇଂରାଜୀରେ ଲେଖନ୍ତୁ", translate: "ଏହି ବାକ୍ୟର ଅନୁବାଦ କରନ୍ତୁ",
+    readRespond: "ପଢ଼ି ଉତ୍ତର ଦିଅନ୍ତୁ", tapPairs: "ମେଳ ଖାଉଥିବା ଯୋଡ଼ି ଦବାନ୍ତୁ", matchWords: "ଶବ୍ଦ ମେଳ କରନ୍ତୁ", check: "ଯାଞ୍ଚ କରନ୍ତୁ",
+    cont: "ଆଗକୁ ଯାଆନ୍ତୁ", correctAns: "ଠିକ୍ ଉତ୍ତର:", matchHint: "ଗୋଟିଏ ଇଂରାଜୀ ଶବ୍ଦ, ତା'ପରେ ତାହାର ଅର୍ଥ ଦବାନ୍ତୁ।" },
+  ta: { from: "தமிழ் வழியாக", newWord: "புதிய சொல்", newPhrase: "புதிய சொற்றொடர்", whatMean: "இதன் பொருள் என்ன?", selectTrans: "சரியான மொழிபெயர்ப்பைத் தேர்ந்தெடுக்கவும்",
+    listen: "கேளுங்கள்", whatHear: "நீங்கள் என்ன கேட்கிறீர்கள்?", writeEn: "இதை ஆங்கிலத்தில் எழுதுங்கள்", translate: "இந்த வாக்கியத்தை மொழிபெயர்க்கவும்",
+    readRespond: "படித்துப் பதிலளிக்கவும்", tapPairs: "பொருந்தும் ஜோடிகளைத் தட்டவும்", matchWords: "சொற்களைப் பொருத்தவும்", check: "சரிபார்",
+    cont: "தொடரவும்", correctAns: "சரியான பதில்:", matchHint: "ஒரு ஆங்கிலச் சொல்லைத் தட்டி, பிறகு அதன் பொருளைத் தட்டவும்." },
+  kn: { from: "ಕನ್ನಡದ ಮೂಲಕ", newWord: "ಹೊಸ ಪದ", newPhrase: "ಹೊಸ ವಾಕ್ಯ", whatMean: "ಇದರ ಅರ್ಥವೇನು?", selectTrans: "ಸರಿಯಾದ ಅನುವಾದವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+    listen: "ಕೇಳಿ", whatHear: "ನಿಮಗೆ ಏನು ಕೇಳಿಸುತ್ತಿದೆ?", writeEn: "ಇದನ್ನು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಬರೆಯಿರಿ", translate: "ಈ ವಾಕ್ಯವನ್ನು ಅನುವಾದಿಸಿ",
+    readRespond: "ಓದಿ ಉತ್ತರಿಸಿ", tapPairs: "ಹೊಂದುವ ಜೋಡಿಗಳನ್ನು ಒತ್ತಿ", matchWords: "ಪದಗಳನ್ನು ಹೊಂದಿಸಿ", check: "ಪರಿಶೀಲಿಸಿ",
+    cont: "ಮುಂದುವರಿಸಿ", correctAns: "ಸರಿಯಾದ ಉತ್ತರ:", matchHint: "ಒಂದು ಇಂಗ್ಲಿಷ್ ಪದವನ್ನು, ನಂತರ ಅದರ ಅರ್ಥವನ್ನು ಒತ್ತಿ." },
+  mr: { from: "मराठीतून", newWord: "नवीन शब्द", newPhrase: "नवीन वाक्य", whatMean: "याचा अर्थ काय?", selectTrans: "योग्य भाषांतर निवडा",
+    listen: "ऐका", whatHear: "तुम्हाला काय ऐकू येते?", writeEn: "हे इंग्रजीत लिहा", translate: "या वाक्याचे भाषांतर करा",
+    readRespond: "वाचा आणि उत्तर द्या", tapPairs: "जुळणाऱ्या जोड्यांवर टॅप करा", matchWords: "शब्द जुळवा", check: "तपासा",
+    cont: "पुढे चला", correctAns: "योग्य उत्तर:", matchHint: "एक इंग्रजी शब्द, मग त्याचा अर्थ टॅप करा." },
+  ml: { from: "മലയാളത്തിലൂടെ", newWord: "പുതിയ വാക്ക്", newPhrase: "പുതിയ വാചകം", whatMean: "ഇതിന്റെ അർത്ഥം എന്താണ്?", selectTrans: "ശരിയായ വിവർത്തനം തിരഞ്ഞെടുക്കുക",
+    listen: "കേൾക്കുക", whatHear: "നിങ്ങൾ എന്താണ് കേൾക്കുന്നത്?", writeEn: "ഇത് ഇംഗ്ലീഷിൽ എഴുതുക", translate: "ഈ വാചകം വിവർത്തനം ചെയ്യുക",
+    readRespond: "വായിച്ച് മറുപടി നൽകുക", tapPairs: "ചേരുന്ന ജോഡികൾ ടാപ്പ് ചെയ്യുക", matchWords: "വാക്കുകൾ ചേർക്കുക", check: "പരിശോധിക്കുക",
+    cont: "തുടരുക", correctAns: "ശരിയായ ഉത്തരം:", matchHint: "ഒരു ഇംഗ്ലീഷ് വാക്ക്, പിന്നെ അതിന്റെ അർത്ഥം ടാപ്പ് ചെയ്യുക." }
+};
+const EN_ALPHABET = {
+  vowels: [["A","ay"],["E","ee"],["I","eye"],["O","oh"],["U","you"]],
+  consonants: [["B","bee"],["C","see"],["D","dee"],["F","ef"],["G","jee"],["H","aitch"],["J","jay"],["K","kay"],["L","el"],["M","em"],["N","en"],
+    ["P","pee"],["Q","cue"],["R","ar"],["S","es"],["T","tee"],["V","vee"],["W","double-u"],["X","ex"],["Y","why"],["Z","zed"]]
+};
+for (const b of Object.keys(UIX)) {
+  const src = C[b]; if (!src) continue;
+  const flip = x => ({ n: x.e, t: "", e: x.n });
+  C["en_" + b] = { name: "English", native: "English", speech: "en", script: "Latin", base: b, region: UIX[b].from,
+    units: src.units.map(u => ({ id: u.id, title: u.title, icon: u.icon, items: u.items.map(flip), sentences: (u.sentences || []).map(flip) })),
+    alphabet: EN_ALPHABET };
+}
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -454,7 +501,7 @@ function refreshVoices() {
   }
   if (!("speechSynthesis" in window)) return;
   const v = speechSynthesis.getVoices();
-  for (const k in C) voices[k] = v.find(x => x.lang && x.lang.toLowerCase().replace("_","-").startsWith(C[k].speech + "-")) || v.find(x => x.lang && x.lang.toLowerCase() === C[k].speech) || null;
+  for (const k in C) voices[k] = (C[k].speech === "en" && v.find(x => x.lang && /^en[-_]in$/i.test(x.lang))) || v.find(x => x.lang && x.lang.toLowerCase().replace("_","-").startsWith(C[k].speech + "-")) || v.find(x => x.lang && x.lang.toLowerCase() === C[k].speech) || null;
 }
 /* ---------- App updates (Android app only) ---------- */
 const APP = window.AndroidApp || null;
@@ -714,7 +761,12 @@ function mascot(cls = "") { const b = wornBadge(); return `<span class="mascot-w
 
 /* ---------- Exercise generation ---------- */
 const L = () => S.lang;
-const nat = (txt, cls = "") => `<span class="${L()} ${cls}" lang="${L()}">${esc(txt)}</span>`;
+const nat = (txt, cls = "") => `<span class="${L()} ${cls}" lang="${course().base ? "en" : L()}">${esc(txt)}</span>`;
+// The learner's own language: English, or the regional language in an English course
+const mean = txt => { const b = course().base; return b ? `<span class="${b}" lang="${b}">${esc(txt)}</span>` : esc(txt); };
+// Exercise instructions: in an English course, in the learner's language with the English underneath
+const T = k => { const b = course().base; return b ? `<span class="${b}" lang="${b}">${esc(UIX[b][k])}</span><small class="qen">${esc(EN_UI[k])}</small>` : esc(EN_UI[k]); };
+const Tp = k => { const b = course().base; return b ? UIX[b][k] : EN_UI[k]; };
 const allItems = () => course().units.flatMap(u => u.items);
 const allSentences = () => course().units.flatMap(u => u.sentences || []);
 const tokens = s => s.split(" ");
@@ -748,19 +800,19 @@ function distractors(item, field, pool, n = 3) {
 }
 function mcqMeaning(item, pool) {
   const opts = shuffle([item, ...distractors(item, "e", pool)]);
-  return { type: "mcq", qtype: "What does this mean?", title: "", item, mode: "n2e",
-    options: opts.map(o => ({ html: esc(o.e), key: o.e })), answer: item.e, reveal: item.e };
+  return { type: "mcq", qtype: T("whatMean"), title: "", item, mode: "n2e",
+    options: opts.map(o => ({ html: mean(o.e), key: o.e })), answer: item.e, reveal: item.e };
 }
 function mcqTranslate(item, pool) {
   const opts = shuffle([item, ...distractors(item, "n", pool)]);
-  return { type: "mcq", qtype: "Select the correct translation", title: `“${item.e}”`, item, mode: "e2n",
+  return { type: "mcq", qtype: T("selectTrans"), title: `“${item.e}”`, titleHtml: `“${mean(item.e)}”`, item, mode: "e2n",
     options: opts.map(o => ({ html: nat(o.n, "n") + (S.translit ? `<span class="s">${esc(o.t)}</span>` : ""), key: o.n, speak: o.n })),
     answer: item.n, reveal: item.n, revealSub: item.t };
 }
 function mcqListen(item, pool) {
   const opts = shuffle([item, ...distractors(item, "n", pool)]);
-  return { type: "mcq", qtype: "Listen", title: "What do you hear?", item, mode: "listen",
-    options: opts.map(o => ({ html: nat(o.n, "n"), key: o.n })), answer: item.n, reveal: item.n, revealSub: `${item.t} — ${item.e}` };
+  return { type: "mcq", qtype: T("listen"), title: Tp("whatHear"), titleHtml: mean(Tp("whatHear")), item, mode: "listen",
+    options: opts.map(o => ({ html: nat(o.n, "n"), key: o.n })), answer: item.n, reveal: item.n, revealSub: [item.t, item.e].filter(Boolean).join(" — ") };
 }
 /* Pronunciation for a single native word tile: words are paired with their transliteration
    from every item and sentence in the course (when both split into the same number of words). */
@@ -778,26 +830,26 @@ const tileHtml = (w, native) => native ? `${esc(w)}${S.translit && translitOf(w)
 function buildToNative(s, sentPool, itemPool) {
   const ans = tokens(s.n);
   const extra = new Set();
-  for (const x of shuffle([...sentPool.flatMap(z => tokens(z.n)), ...itemPool.map(z => z.n)])) { if (!ans.includes(x)) extra.add(x); if (extra.size >= Math.min(4, Math.max(2, 7 - ans.length))) break; }
-  return { type: "build", qtype: "Write this in " + course().name, title: "", sentence: s, target: "n",
+  for (const x of shuffle([...sentPool.flatMap(z => tokens(z.n)), ...itemPool.map(z => z.n)])) { if (!ans.includes(x) && !/[()]/.test(x)) extra.add(x); if (extra.size >= Math.min(4, Math.max(2, 7 - ans.length))) break; }
+  return { type: "build", qtype: course().base ? T("writeEn") : "Write this in " + course().name, title: "", sentence: s, target: "n",
     bank: shuffle([...ans, ...extra]), answer: s.n, reveal: s.n, revealSub: s.t };
 }
 function buildToEnglish(s, sentPool) {
   const ans = tokens(s.e);
   const extra = new Set();
   for (const x of shuffle(sentPool.flatMap(z => tokens(z.e)))) { if (!ans.map(normEn).includes(normEn(x))) extra.add(x); if (extra.size >= 3) break; }
-  return { type: "build", qtype: "Translate this sentence", title: "", sentence: s, target: "e",
+  return { type: "build", qtype: T("translate"), title: "", sentence: s, target: "e",
     bank: shuffle([...ans, ...extra]), answer: s.e, reveal: s.e };
 }
 const READERS = ["👩‍🏫", "🧔", "👵", "🧑‍🌾", "👨‍🍳", "🧕", "👴", "🧒"];
 function readRespond(s, pool) {
   const others = shuffle(pool.filter(x => x.e !== s.e && x.n !== s.n)).slice(0, 2);
   const opts = shuffle([s, ...others]);
-  return { type: "mcq", qtype: "Read and respond", title: "", item: s, mode: "read", who: READERS[Math.random() * READERS.length | 0],
-    options: opts.map(o => ({ html: esc(o.e), key: o.e })), answer: s.e, reveal: s.e };
+  return { type: "mcq", qtype: T("readRespond"), title: "", item: s, mode: "read", who: READERS[Math.random() * READERS.length | 0],
+    options: opts.map(o => ({ html: mean(o.e), key: o.e })), answer: s.e, reveal: s.e };
 }
 function matchPairs(items) {
-  return { type: "match", qtype: "Tap the matching pairs", title: "", pairs: pick(items, Math.min(5, items.length)) };
+  return { type: "match", qtype: T("tapPairs"), title: "", pairs: pick(items, Math.min(5, items.length)) };
 }
 
 function buildLesson(unitIdx, lessonIdx) {
@@ -812,7 +864,7 @@ function buildLesson(unitIdx, lessonIdx) {
     const focus = step.items;
     const earlier = plan.filter(x => x.kind === "words" && x.chunk < step.chunk).flatMap(x => x.items);
     for (const it of focus) {
-      if (!seen[it.n]) ex.push({ type: "intro", qtype: "New word", item: it });
+      if (!seen[it.n]) ex.push({ type: "intro", qtype: T("newWord"), item: it });
       ex.push(mcqMeaning(it, pool));
     }
     for (const it of shuffle(focus)) ex.push(listen && Math.random() < .5 ? mcqListen(it, items) : mcqTranslate(it, pool));
@@ -823,7 +875,7 @@ function buildLesson(unitIdx, lessonIdx) {
     if (s1 && step.chunk > 0) ex.push(buildToEnglish(s1, prior));
   } else if (step.kind === "phrases") {
     for (const s of sents) {
-      if (!seen[s.n]) ex.push({ type: "intro", qtype: "New phrase", item: s });
+      if (!seen[s.n]) ex.push({ type: "intro", qtype: T("newPhrase"), item: s });
       ex.push(buildToEnglish(s, prior));
     }
     for (const s of pick(sents, Math.min(4, sents.length))) ex.push(buildToNative(s, prior, items));
@@ -901,10 +953,22 @@ function renderPick() {
       <p>Bite-sized lessons with words, sentences, letters and pronunciation. Pick a language to start — you can switch any time.</p>
     </section>
     <div class="langs">
-      ${Object.entries(C).map(([k, c]) => `<button class="langcard" data-lang="${k}">
+      ${Object.entries(C).filter(([k, c]) => !c.base).map(([k, c]) => `<button class="langcard" data-lang="${k}">
         <span class="big ${k}" lang="${k}">${esc(c.native)}</span>
         <span class="nm">${esc(c.name)}</span>
         <span class="rg">${esc(c.region)}</span>
+        <span class="pg">${doneLessons(k)} / ${totalLessons(k)} lessons</span>
+      </button>`).join("")}
+    </div>
+    <section class="hero" style="margin-top:8px">
+      <h1 style="font-size:1.6rem">Learn English</h1>
+      <p>The same lessons, explained in your own language. Pick the language you know.</p>
+    </section>
+    <div class="langs">
+      ${Object.entries(C).filter(([k, c]) => c.base).map(([k, c]) => `<button class="langcard" data-lang="${k}">
+        <span class="big" lang="en">English</span>
+        <span class="nm">from ${esc(C[c.base].name)}</span>
+        <span class="rg ${c.base}" lang="${c.base}">${esc(c.region)}</span>
         <span class="pg">${doneLessons(k)} / ${totalLessons(k)} lessons</span>
       </button>`).join("")}
     </div>
@@ -983,7 +1047,7 @@ let guideUnit = 0;
 function renderGuide() {
   const u = course().units[guideUnit], color = UNIT_COLORS[guideUnit % UNIT_COLORS.length], sp = canSpeak(S.lang);
   const row = it => `<div class="gb-row">${sp ? `<button class="sspeak" data-say="${esc(it.n)}" aria-label="Play">🔊</button>` : ""}
-    <span class="tx">${nat(it.n, "n")}<span class="t">${esc(it.t)}</span></span><span class="e" style="text-align:right;max-width:45%">${esc(it.e)}</span></div>`;
+    <span class="tx">${nat(it.n, "n")}<span class="t">${esc(it.t)}</span></span><span class="e" style="text-align:right;max-width:45%">${mean(it.e)}</span></div>`;
   app.innerHTML = topBar() + `<main class="wrap">
     <div class="gb-head"><button class="btn ghost" data-act="guideBack" style="padding:8px 14px">← Back</button></div>
     <div class="unit" style="background:${color};position:static"><span class="ico">${u.icon}</span><div style="flex:1"><p>Unit ${guideUnit + 1} · Guidebook</p><h2>${esc(u.title)}</h2></div></div>
@@ -994,10 +1058,11 @@ function renderGuide() {
 }
 function renderHome() {
   const c = course();
+  if (tab === "stories" && !stories().length) tab = "learn";
   const xpToday = S.daily[today()] || 0;
   let body = "";
   const nav = `<nav class="bnav" role="tablist" aria-label="Sections"><div class="wrap">
-    ${[["learn","🏠","Learn"],["stories","📖","Stories"],["letters","🔤","Letters"],["me","📊","Progress"]].map(([k,i,l]) => `<button role="tab" data-tab="${k}" aria-selected="${tab===k}"><i>${i}</i>${l}</button>`).join("")}
+    ${[["learn","🏠","Learn"],["stories","📖","Stories"],["letters","🔤","Letters"],["me","📊","Progress"]].filter(([k]) => k !== "stories" || stories().length).map(([k,i,l]) => `<button role="tab" data-tab="${k}" aria-selected="${tab===k}"><i>${i}</i>${l}</button>`).join("")}
   </div></nav>`;
   body += `<div style="height:6px"></div>`;
   if (tab === "learn") {
@@ -1045,7 +1110,8 @@ function renderHome() {
     body += list.map(storyCard).join("");
   } else if (tab === "letters") {
     const a = c.alphabet, sp = canSpeak(S.lang);
-    body += `<div class="note">${esc(c.name)} is written in the ${esc(c.script)} script. Consonants carry an inherent “a” sound. ${sp ? "Tap a letter to hear it." : (IN_APP ? "No " + esc(c.name) + " voice is installed. Open Progress → Get voice to add one in Android's text-to-speech settings." : "Install " + (/^[AEIOU]/.test(c.name) ? "an " : "a ") + esc(c.name) + " voice on your device (text-to-speech settings) to hear letters spoken.")}</div>`;
+    if (c.base) body += `<div class="note">English is written in the Latin alphabet: 26 letters, of which A, E, I, O and U are vowels. ${sp ? "Tap a letter to hear its name." : ""}</div>`;
+    else body += `<div class="note">${esc(c.name)} is written in the ${esc(c.script)} script. Consonants carry an inherent “a” sound. ${sp ? "Tap a letter to hear it." : (IN_APP ? "No " + esc(c.name) + " voice is installed. Open Progress → Get voice to add one in Android's text-to-speech settings." : "Install " + (/^[AEIOU]/.test(c.name) ? "an " : "a ") + esc(c.name) + " voice on your device (text-to-speech settings) to hear letters spoken.")}</div>`;
     for (const [k, title, list] of [["v", "Vowels", a.vowels], ["c", "Consonants", a.consonants]]) {
       body += `<div class="letters-head"><h2>${title}</h2><button class="btn ghost" data-quiz="${k}" style="padding:8px 14px;font-size:.8rem">Quiz</button></div>
         <div class="grid">${list.map(([g, r]) => `<button class="letter" data-say="${esc(g)}"><span class="g ${S.lang}" lang="${S.lang}">${esc(g)}</span><span class="r">${esc(r)}</span></button>`).join("")}</div>`;
@@ -1068,7 +1134,7 @@ function renderHome() {
     </div>
     <div style="margin-top:14px">
       <div class="row"><span><b>Daily goal</b></span><select data-set="goal">${[10,20,30,50].map(g => `<option value="${g}" ${S.goal===g?"selected":""}>${g} XP / day</option>`).join("")}</select></div>
-      <div class="row"><span><b>Show transliteration</b><br><small style="color:var(--ink-soft)">Roman letters under ${esc(c.name)} words</small></span><input type="checkbox" data-set="translit" ${S.translit?"checked":""} style="width:22px;height:22px"></div>
+      ${c.base ? "" : `<div class="row"><span><b>Show transliteration</b><br><small style="color:var(--ink-soft)">Roman letters under ${esc(c.name)} words</small></span><input type="checkbox" data-set="translit" ${S.translit?"checked":""} style="width:22px;height:22px"></div>`}
       <div class="row"><span><b>Sound effects</b></span><input type="checkbox" data-set="sound" ${S.sound?"checked":""} style="width:22px;height:22px"></div>
       <div class="row"><span><b>Background music</b><br><small style="color:var(--ink-soft)">Original 8-bit tunes on the home screens</small></span><input type="checkbox" data-set="music" ${S.music?"checked":""} style="width:22px;height:22px"></div>
       <div class="row"><span><b>Music during lessons</b><br><small style="color:var(--ink-soft)">A faster action tune; it goes quiet when words are spoken</small></span><input type="checkbox" data-set="lessonMusic" ${S.lessonMusic?"checked":""} style="width:22px;height:22px"></div>
@@ -1138,10 +1204,10 @@ function showEx() {
   if (ex.type === "intro") {
     inner = `<div class="qtype">${ex.qtype}</div><div class="intro">
       ${sp ? `<button class="speak big" data-speak="${esc(ex.item.n)}" aria-label="Play">🔊</button>` : `<div class="mascot" style="margin:0 auto 14px">✨</div>`}
-      ${nat(ex.item.n, "n")}<span class="t">${esc(ex.item.t)}</span><span class="e">${esc(ex.item.e)}</span></div>`;
+      ${nat(ex.item.n, "n")}<span class="t">${esc(ex.item.t)}</span><span class="e">${mean(ex.item.e)}</span></div>`;
   } else if (ex.type === "mcq") {
     inner = `<div class="qtype">${ex.qtype}</div>`;
-    if (ex.title) inner += `<h1 class="qtitle">${esc(ex.title)}</h1>`;
+    if (ex.title) inner += `<h1 class="qtitle">${ex.titleHtml || esc(ex.title)}</h1>`;
     if (ex.mode === "n2e" || ex.mode === "letter") {
       inner += `<div class="prompt"><div class="mascot">🦚</div>${sp ? `<button class="speak" data-speak="${esc(ex.item.n)}" aria-label="Play">🔊</button>` : ""}
         <div class="bubble">${nat(ex.item.n, "n")}${S.translit && ex.mode === "n2e" ? `<span class="t">${esc(ex.item.t)}</span>` : ""}</div></div>`;
@@ -1149,27 +1215,27 @@ function showEx() {
       inner += `<div class="prompt read"><div class="reader">${ex.who}</div><div class="bubble">
         ${sp ? `<button class="speak" data-speak="${esc(ex.item.n)}" aria-label="Play" style="float:left;margin:0 10px 4px 0;width:36px;height:36px">🔊</button>` : ""}
         ${nat(ex.item.n, "n")}${S.translit ? `<span class="t">${esc(ex.item.t)}</span>` : ""}</div></div>
-        <p style="font-weight:900;font-size:1.1rem;margin:0 0 12px">What does this mean?</p>`;
+        <p style="font-weight:900;font-size:1.1rem;margin:0 0 12px">${mean(Tp("whatMean"))}</p>`;
     } else if (ex.mode === "listen") {
       inner += `<button class="speak big" data-speak="${esc(ex.item.n)}" aria-label="Play again">🔊</button>
         <div style="text-align:center;margin:-14px 0 20px"><button class="stat" data-speak-slow="${esc(ex.item.n)}" style="margin:auto;color:var(--sky)">🐢 slower</button></div>`;
     }
-    inner += `<div class="opts ${ex.grid || ex.options.every(o => o.key.length < 14) && ex.mode !== "n2e" && ex.mode !== "read" ? "two" : ""}">${ex.options.map((o, i) =>
+    inner += `<div class="opts ${ex.grid || ex.options.every(o => o.key.length < (course().base && ex.mode === "e2n" ? 10 : 14)) && ex.mode !== "n2e" && ex.mode !== "read" ? "two" : ""}">${ex.options.map((o, i) =>
       `<button class="opt" data-opt="${i}"><span class="k">${i + 1}</span><span>${o.html}</span></button>`).join("")}</div>`;
   } else if (ex.type === "build") {
-    const s = ex.sentence, src = ex.target === "n" ? `<span>${esc(s.e)}</span>` : nat(s.n, "n") + (S.translit ? `<span class="t">${esc(s.t)}</span>` : "");
+    const s = ex.sentence, src = ex.target === "n" ? `<span>${mean(s.e)}</span>` : nat(s.n, "n") + (S.translit ? `<span class="t">${esc(s.t)}</span>` : "");
     inner = `<div class="qtype">${ex.qtype}</div>
       <div class="prompt"><div class="mascot">🦚</div>${ex.target === "e" && sp ? `<button class="speak" data-speak="${esc(s.n)}" aria-label="Play">🔊</button>` : ""}<div class="bubble"><span class="n" style="${ex.target === "n" ? "font-size:1.25rem;font-family:Nunito" : ""}">${src}</span></div></div>
       <div class="answer-line l2" id="line"></div>
-      <div class="bank" id="bank">${ex.bank.map((w, i) => `<button class="tile ${ex.target === "n" ? "n " + L() : ""}" data-tile="${i}">${tileHtml(w, ex.target === "n")}</button>`).join("")}</div>`;
+      <div class="bank" id="bank">${ex.bank.map((w, i) => `<button class="tile ${ex.target === "n" ? "n " + L() : course().base || ""}" data-tile="${i}">${tileHtml(w, ex.target === "n")}</button>`).join("")}</div>`;
   } else if (ex.type === "match") {
     const left = shuffle(ex.pairs.map((p, i) => i)), right = shuffle(ex.pairs.map((p, i) => i));
-    inner = `<div class="qtype">${ex.qtype}</div><h1 class="qtitle">Match the words</h1>
+    inner = `<div class="qtype">${ex.qtype}</div><h1 class="qtitle">${mean(Tp("matchWords"))}</h1>
       <div class="opts two">${left.map((li, k) => `
         <button class="opt match" data-m="n${li}" style="flex-direction:column;gap:0">${nat(ex.pairs[li].n, "n")}${S.translit ? `<span class="tt">${esc(ex.pairs[li].t)}</span>` : ""}</button>
-        <button class="opt match" data-m="e${right[k]}">${esc(ex.pairs[right[k]].e)}</button>`).join("")}</div>`;
+        <button class="opt match" data-m="e${right[k]}">${mean(ex.pairs[right[k]].e)}</button>`).join("")}</div>`;
   }
-  const btnLabel = ex.type === "intro" ? "Continue" : "Check";
+  const btnLabel = mean(Tp(ex.type === "intro" ? "cont" : "check"));
   const disabled = ex.type === "intro" ? "" : "disabled";
   app.innerHTML = `<div class="lesson"><div class="wrap" style="width:100%">
       <div class="lhead"><button class="x" data-quit aria-label="Quit lesson">✕</button>
@@ -1179,7 +1245,7 @@ function showEx() {
     </div>
     <div class="lbody"><div class="wrap">${inner}</div></div>
     <footer class="lfoot" id="foot"><div class="wrap">
-      <div class="fb" id="fb">${ex.type === "match" ? `<span style="color:var(--ink-soft)">Tap ${/^[AEIOU]/.test(course().name) ? "an" : "a"} ${esc(course().name)} word, then its meaning.</span>` : ""}</div>
+      <div class="fb" id="fb">${ex.type === "match" ? `<span style="color:var(--ink-soft)">${course().base ? mean(Tp("matchHint")) : `Tap ${/^[AEIOU]/.test(course().name) ? "an" : "a"} ${esc(course().name)} word, then its meaning.`}</span>` : ""}</div>
       ${ex.type === "match" ? "" : `<button class="btn" id="go" ${disabled}>${btnLabel}</button>`}
     </div></footer></div>`;
   if ((ex.type === "intro" || ex.mode === "listen" || ex.mode === "read") && sp) setTimeout(() => speak(ex.item.n), 250);
@@ -1188,7 +1254,7 @@ function showEx() {
 
 function updateBuildUI() {
   const ex = current(), line = $("#line");
-  line.innerHTML = R.built.map((bi, k) => `<button class="tile ${ex.target === "n" ? "n " + L() : ""}" data-unbuild="${k}">${tileHtml(ex.bank[bi], ex.target === "n")}</button>`).join("");
+  line.innerHTML = R.built.map((bi, k) => `<button class="tile ${ex.target === "n" ? "n " + L() : course().base || ""}" data-unbuild="${k}">${tileHtml(ex.bank[bi], ex.target === "n")}</button>`).join("");
   document.querySelectorAll("[data-tile]").forEach(b => b.classList.toggle("used", R.built.includes(+b.dataset.tile)));
   $("#go").disabled = !R.built.length;
 }
@@ -1227,12 +1293,12 @@ function feedback(ok) {
   const foot = $("#foot"), fb = $("#fb"), go = $("#go");
   foot.classList.add(ok ? "right" : "wrong");
   const isNat = ex.mode === "e2n" || ex.mode === "listen" || ex.target === "n";
-  const ans = isNat ? nat(ex.reveal) : esc(ex.reveal);
+  const ans = isNat ? nat(ex.reveal) : ex.mode === "letter" ? esc(ex.reveal) : mean(ex.reveal);
   const sub = ex.revealSub && S.translit || ex.mode === "listen" ? `<br><small>${esc(ex.revealSub || "")}</small>` : "";
   const praise = R.combo >= 5 && R.combo % 5 === 0 ? `🔥 ${R.combo} in a row!` : ["Excellent!", "Great job!", "Correct!", "Nice!", "Well done!"][Math.random() * 5 | 0];
   fb.innerHTML = ok ? `<b>${praise}</b>${ex.mode === "listen" || ex.target === "e" ? `<span class="ans">${ans}${sub}</span>` : ""}`
-                    : `<b>Correct answer:</b><span class="ans">${ans}${sub}</span>`;
-  go.disabled = false; go.textContent = "Continue"; go.className = "btn " + (ok ? "ok" : "bad");
+                    : `<b>${mean(Tp("correctAns"))}</b><span class="ans">${ans}${sub}</span>`;
+  go.disabled = false; go.innerHTML = mean(Tp("cont")); go.className = "btn " + (ok ? "ok" : "bad");
   if (!ok) {
     R.hearts--; R.mistakes++;
     $(".hearts").textContent = "❤️ " + R.hearts;
