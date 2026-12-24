@@ -4,7 +4,7 @@ const C = require('./core.js');
 const MON = '2027-01-04', SUN = '2027-01-03';
 const appt = (id, start, dur, status = 'booked', date = MON, type = 'New visit') =>
   ({ id, pid: 'p', date, start, dur, status, type, reason: '', arrivedAt: null });
-const book = (...appts) => ({ ...C.blank(), patients: [{ id: 'p', name: 'P', phone: '', age: '', account: false, notes: '' }], appts });
+const book = (...appts) => ({ ...C.blank(), patients: [{ id: 'p', name: 'P', phone: '', age: '', account: false, notes: '', allergies: '' }], appts });
 
 test('free starts respect sessions, visit length and existing visits', () => {
   const f = C.freeStarts(book(appt('a', 555, 30)), MON, 30);
@@ -61,4 +61,16 @@ test('unusable stored records are skipped', () => {
 test('published busy times carry no patient details', () => {
   assert.deepEqual(C.busyDays(book(appt('a', 600, 15), appt('b', 540, 15), appt('c', 700, 15, 'cancelled')), MON),
     { [MON]: [{ start: 540, dur: 15 }, { start: 600, dur: 15 }] });
+});
+test('prescriptions survive storage; old backups without them still open; nameless medicines are refused', () => {
+  const db = book(appt('a', 540, 15));
+  db.rx = [{ id: 'a', pid: 'p', date: MON, diagnosis: 'D', items: [{ name: 'M', dose: '1', when: '', days: '' }], advice: '', doctor: '', quals: '', reg: '' }];
+  db.patients[0].allergies = 'X';
+  assert.deepEqual(C.unflatten(C.flatten(db)), db);
+  assert.deepEqual(C.clean(JSON.parse(JSON.stringify(db))), db);
+  assert.ok(!JSON.stringify(C.flatten(db)['patients/p']).includes('allergies')); // patients can read this record
+  const { rx, ...old } = db;
+  assert.deepEqual(C.clean(old).rx, []);
+  db.rx[0].items[0].name = '';
+  assert.throws(() => C.clean(db));
 });

@@ -23,6 +23,12 @@ service cloud.firestore {
       allow read, write: if doctor();
     }
 
+    // Prescriptions: written by the doctor, readable by the patient they are for.
+    match /rx/{id} {
+      allow read: if doctor() || (signedIn() && resource.data.pid == request.auth.uid);
+      allow write: if doctor();
+    }
+
     match /patients/{pid} {
       function own() { return signedIn() && request.auth.uid == pid; }
       function validSelf() {

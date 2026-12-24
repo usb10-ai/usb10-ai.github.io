@@ -27,10 +27,10 @@ const FIRE = {
 
   /* The doctor sees everything, and this device publishes which times are taken. */
   doctor(onData, onError) {
-    const parts = {}, want = ['clinic', 'patients', 'notes', 'appts', 'busy'];
+    const parts = {}, want = ['clinic', 'patients', 'notes', 'appts', 'rx', 'busy'];
     const update = () => {
       if (!want.every(w => parts[w])) return;
-      const next = C.unflatten({ ...parts.clinic, ...parts.patients, ...parts.notes, ...parts.appts });
+      const next = C.unflatten({ ...parts.clinic, ...parts.patients, ...parts.notes, ...parts.appts, ...parts.rx });
       onData(next);
       const from = C.iso(new Date()), busy = C.busyDays(next, from), out = {};
       const key = l => JSON.stringify((l || []).map(r => [r.start, r.dur]));
@@ -49,13 +49,14 @@ const FIRE = {
   patient(uid, onData, onError) {
     const parts = {};
     const update = () => {
-      if (!parts.main || !parts.self || !parts.appts || !parts.busy) return;
-      onData(C.unflatten({ ...parts.main, ...parts.self, ...parts.appts }), parts.busy);
+      if (!parts.main || !parts.self || !parts.appts || !parts.rx || !parts.busy) return;
+      onData(C.unflatten({ ...parts.main, ...parts.self, ...parts.appts, ...parts.rx }), parts.busy);
     };
     const one = (path, name) => FB.onSnapshot(FB.doc(this.fs, path), s => { parts[name] = s.exists() ? { [path]: s.data() } : {}; update(); }, onError);
     const many = (q, w, name) => FB.onSnapshot(q, s => { parts[name] = {}; s.forEach(d => { parts[name][w ? `${w}/${d.id}` : d.id] = w ? d.data() : d.data().times; }); update(); }, onError);
     this.stops = [one('clinic/main', 'main'), one('patients/' + uid, 'self'),
       many(FB.query(FB.collection(this.fs, 'appts'), FB.where('pid', '==', uid)), 'appts', 'appts'),
+      many(FB.query(FB.collection(this.fs, 'rx'), FB.where('pid', '==', uid)), 'rx', 'rx'),
       many(FB.collection(this.fs, 'busy'), '', 'busy')];
     return { write: c => this.commit(c) };
   }
@@ -76,10 +77,10 @@ const PRACTICE = {
   },
   sample() {
     const d = C.blank(), n = now();
-    Object.assign(d.settings, { clinic: 'Practice clinic', doctor: 'Dr. Example', days: [0, 1, 2, 3, 4, 5, 6] });
+    Object.assign(d.settings, { clinic: 'Practice clinic', doctor: 'Dr. Example', quals: 'Example degree', reg: 'EXAMPLE-001', days: [0, 1, 2, 3, 4, 5, 6] });
     const names = ['Asha Example', 'Ravi Sample', 'Meena Test', 'Joseph Sample', 'Farida Example', 'Kiran Test', 'Lakshmi Sample', 'Arjun Example'];
     const why = ['Fever and cough', 'Blood pressure check', 'Knee pain', 'Dressing change', 'Skin rash', 'Test results', 'Headache', 'Diabetes review'];
-    d.patients = names.map((name, i) => ({ id: 'p' + i, name, phone: '', age: String(24 + i * 6), account: i === 0, notes: '' }));
+    d.patients = names.map((name, i) => ({ id: 'p' + i, name, phone: '', age: String(24 + i * 6), account: i === 0, notes: '', allergies: i === 2 ? 'Example medicine B' : '' }));
     const add = (i, date, start, dur, status, type) => d.appts.push({ id: 'a' + d.appts.length, pid: 'p' + i, date, start, dur, status, type, reason: why[i],
       arrivedAt: status === 'arrived' ? Date.now() - (30 - i * 4) * 60000 : null });
     const day = k => C.addDays(n.date, k);
@@ -88,6 +89,8 @@ const PRACTICE = {
     add(6, day(0), 1080, 15, 'booked', 'New visit'); add(7, day(0), 720, 15, 'cancelled', 'Follow-up');
     add(0, day(1), 570, 15, 'requested', 'Follow-up'); add(7, day(1), 1050, 15, 'booked', 'Follow-up');
     add(2, day(3), 600, 30, 'booked', 'Procedure');
+    d.rx = [{ id: 'a0', pid: 'p0', date: day(0), diagnosis: 'Example diagnosis', advice: 'Example advice from the doctor.',
+      items: [{ name: 'Example medicine A', dose: '1 tablet', when: 'After food', days: '3 days' }], doctor: 'Dr. Example', quals: 'Example degree', reg: 'EXAMPLE-001' }];
     return d;
   }
 };

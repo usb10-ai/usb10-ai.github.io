@@ -194,6 +194,7 @@ function apptRow(a, n) {
   }
   if (a.status === 'arrived') acts.push(btn('Call in', () => setStatus(a, 'in')));
   if (a.status === 'in') acts.push(btn('Finish', () => setStatus(a, 'done')));
+  if (a.status === 'in' || a.status === 'done') acts.push(btn(rxOf(a.id) ? 'Prescription' : 'Write prescription', () => openRx(a)));
   if (a.status === 'done') acts.push(btn('Book follow-up', () => followUp(a)));
   if (!C.holds(a)) acts.push(btn('Restore', () => setStatus(a, 'booked')));
   const tag = late ? h('span', { class: 'tag late' }, 'Late') :
@@ -211,6 +212,7 @@ function roomPanel(n) {
   const box = h('section', { class: 'panel pad now', 'aria-label': 'Waiting room' });
   if (cur) box.append(h('h2', {}, 'With doctor'), h('div', { class: 'name' }, patient(cur.pid).name),
     h('div', { class: 'muted' }, [cur.type, cur.reason].filter(Boolean).join(' · ')));
+  if (cur) box.append(btn(rxOf(cur.id) ? 'Edit prescription' : 'Write prescription', () => openRx(cur), '', { style: 'width:100%;margin-top:.8rem' }));
   if (next) box.append(btn(`${cur ? 'Finish and call' : 'Call'} ${patient(next.pid).name}`, () => setStatus(next, 'in'), 'primary', { style: 'white-space:normal' }));
   else if (cur) box.append(btn('Finish visit', () => setStatus(cur, 'done'), 'primary'));
   box.append(h('h2', { style: cur || next ? 'margin-top:1rem' : null }, wait.length ? `${wait.length} waiting` : 'Nobody is waiting'));
@@ -255,6 +257,7 @@ function patientsView() {
 function settingsView() {
   const s = db.settings, two = s.sessions[1];
   const clinic = h('input', { value: s.clinic, maxlength: 80 }), doctor = h('input', { value: s.doctor, maxlength: 80, placeholder: 'Dr. …' });
+  const quals = h('input', { value: s.quals, maxlength: 120, placeholder: 'MBBS, MD' }), reg = h('input', { value: s.reg, maxlength: 60 });
   const slots = [...new Set([5, 10, 15, 20, 30, 45, 60, s.slot])].sort((a, b) => a - b);
   const slot = select(slots.map(x => [x, `${x} minutes`]), s.slot);
   const cc = h('input', { value: s.cc, inputmode: 'numeric', maxlength: 4 });
@@ -270,9 +273,9 @@ function settingsView() {
     const picked = days.filter(c => c.checked).map(c => +c.value);
     err.textContent = C.sessionsProblem(sessions) || (picked.length ? '' : 'Choose at least one working day.');
     if (err.textContent) return;
-    change('Settings saved', () => { db.settings = { clinic: clinic.value.trim(), doctor: doctor.value.trim(), slot: +slot.value, days: picked, sessions, cc: cc.value.replace(/\D/g, '') }; });
+    change('Settings saved', () => { db.settings = { clinic: clinic.value.trim(), doctor: doctor.value.trim(), quals: quals.value.trim(), reg: reg.value.trim(), slot: +slot.value, days: picked, sessions, cc: cc.value.replace(/\D/g, '') }; });
   } }, h('h2', {}, 'Clinic and hours'),
-    h('div', { class: 'grid' }, field('Clinic name', clinic), field('Doctor', doctor),
+    h('div', { class: 'grid' }, field('Clinic name', clinic), field('Doctor', doctor), field('Qualifications', quals), field('Registration number', reg),
       field('First session starts', a1), field('Ends', a2),
       field('Second session starts (optional)', b1), field('Ends', b2),
       field('Slot length', slot), field('Country code for WhatsApp', cc)),
@@ -301,8 +304,9 @@ async function restore(e) {
 }
 
 /* ---------- dialogs ---------- */
-function modal(title, kids) {
+function modal(title, kids, cls = '') {
   const d = $('#dlg');
+  d.className = cls; d.oncancel = null;
   d.replaceChildren(h('div', { class: 'dl' }, h('h1', { id: 'dlgTitle' }, title), ...kids));
   if (!d.open) d.showModal();
 }
@@ -384,7 +388,7 @@ function openForm({ appt, date: d0, start, pid, type: t0, walkin, restore: resto
       const digits = s => s.replace(/\D/g, '');
       let p = chosen && patient(chosen.id) ||
         ph && db.patients.find(x => x.name.toLowerCase() === nm.toLowerCase() && digits(x.phone) === digits(ph));
-      if (!p) db.patients.push(p = { id: uid(), account: false, notes: '' });
+      if (!p) db.patients.push(p = { id: uid(), account: false, notes: '', allergies: '' });
       Object.assign(p, { name: nm, phone: ph, age: age.value.trim() || p.age || '' });
       const v = { date: dt, start: st, dur: len, type: type.value, reason: reason.value.trim() };
       if (appt) {
@@ -415,6 +419,7 @@ function openPatient(id) {
   const name = h('input', { value: p.name, required: true, maxlength: 100 }), phone = h('input', { type: 'tel', value: p.phone, maxlength: 20 });
   const age = h('input', { value: p.age, inputmode: 'numeric', maxlength: 3 });
   const notes = h('textarea', { rows: 3, maxlength: 2000 }); notes.value = p.notes;
+  const allergies = h('input', { value: p.allergies, maxlength: 300 });
   // A patient added by hand may later open an account: offer to join the two records.
   const digits = x => x.replace(/\D/g, '').slice(-10);
   const twins = p.account ? [] : db.patients.filter(x => x.id !== p.id && x.account &&
@@ -424,29 +429,31 @@ function openPatient(id) {
       btn('Join records', () => confirmJoin(p, x)))), h('form', { class: 'dl', style: 'padding:0', onsubmit: e => {
     e.preventDefault(); if (!name.value.trim()) return;
     closeDlg();
-    change('Patient details saved', () => Object.assign(patient(id), { name: name.value.trim(), phone: phone.value.trim(), age: age.value.trim(), notes: notes.value.trim() }));
-  } }, h('div', { class: 'grid' }, field('Name', name, 'full'), field('Phone', phone), field('Age', age), field('Notes', notes, 'full')),
+    change('Patient details saved', () => Object.assign(patient(id), { name: name.value.trim(), phone: phone.value.trim(), age: age.value.trim(), notes: notes.value.trim(), allergies: allergies.value.trim() }));
+  } }, h('div', { class: 'grid' }, field('Name', name, 'full'), field('Phone', phone), field('Age', age), field('Allergies (only you see this)', allergies, 'full'), field('Notes (only you see this)', notes, 'full')),
     h('div', { class: 'foot' }, btn('Delete patient', () => confirmDelete(p, visits.length), 'danger left'), btn('Close', closeDlg),
       btn('Book visit', () => openForm({ pid: id })), h('button', { class: 'primary', type: 'submit' }, 'Save'))),
     h('div', {}, h('h2', { style: 'margin-bottom:.4rem' }, 'Visits'), visits.length ? h('ul', { class: 'hist' }, visits.map(a => h('li', {},
       h('span', { class: 'num' }, `${short(a.date)}, ${C.time12(a.start)}`), h('span', { class: 'tag ' + a.status }, LABEL[a.status]),
-      h('div', { class: 'muted' }, [a.type, a.reason].filter(Boolean).join(' · '))))) : h('p', { class: 'muted' }, 'No visits yet.'))]);
+      h('div', { class: 'muted' }, [a.type, a.reason].filter(Boolean).join(' · ')),
+      rxOf(a.id) && btn('View prescription', () => viewRx(a.id), 'link')))) : h('p', { class: 'muted' }, 'No visits yet.'))]);
 }
 function confirmJoin(p, x) {
-  modal('Join these records?', [h('p', {}, `${plural(db.appts.filter(a => a.pid === p.id).length, 'visit')} of ${p.name} (${p.phone || 'no phone'}) will move to the login of ${x.name} (${x.phone || 'no phone'}), who will be able to see them. Check with the patient first: anyone can sign up with any name and phone.`),
+  modal('Join these records?', [h('p', {}, `${plural(db.appts.filter(a => a.pid === p.id).length, 'visit')} of ${p.name} (${p.phone || 'no phone'}) and any prescriptions will move to the login of ${x.name} (${x.phone || 'no phone'}), who will be able to see them. Check with the patient first: anyone can sign up with any name and phone.`),
     h('div', { class: 'foot' }, btn('Keep separate', () => openPatient(p.id)), btn('Join records', () => {
       closeDlg(); change('Records joined', () => {
         const to = patient(x.id), from = patient(p.id);
         if (!to || !from) return;
-        db.appts.forEach(a => { if (a.pid === from.id) a.pid = to.id; });
+        [...db.appts, ...db.rx].forEach(a => { if (a.pid === from.id) a.pid = to.id; });
+        to.allergies = [to.allergies, from.allergies].filter(Boolean).join('; ');
         to.notes = [to.notes, from.notes].filter(Boolean).join('\n');
         db.patients = db.patients.filter(y => y.id !== from.id);
       });
     }, 'primary'))]);
 }
 function confirmDelete(p, n) {
-  modal(`Delete ${p.name}?`, [h('p', {}, `This removes the patient and ${plural(n, 'visit')} from the schedule.`),
+  modal(`Delete ${p.name}?`, [h('p', {}, `This removes the patient, ${plural(n, 'visit')} and ${plural(db.rx.filter(r => r.pid === p.id).length, 'prescription')}.`),
     h('div', { class: 'foot' }, btn('Keep patient', () => openPatient(p.id)), btn('Delete patient', () => {
-      closeDlg(); change(`${p.name} deleted`, () => { db.patients = db.patients.filter(x => x.id !== p.id); db.appts = db.appts.filter(a => a.pid !== p.id); });
+      closeDlg(); change(`${p.name} deleted`, () => { db.patients = db.patients.filter(x => x.id !== p.id); db.appts = db.appts.filter(a => a.pid !== p.id); db.rx = db.rx.filter(r => r.pid !== p.id); });
     }, 'danger'))]);
 }

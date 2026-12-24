@@ -94,6 +94,7 @@ function patientHome() {
   const item = a => h('li', { class: 'visit' }, h('div', {}, h('strong', { class: 'num' }, `${short(a.date)}, ${C.time12(a.start)}`),
     h('span', { class: `tag ${a.status === 'booked' && live(a) ? 'done' : a.status === 'requested' ? 'late' : a.status}` }, label(a)),
     h('div', { class: 'muted' }, [a.type, a.reason].filter(Boolean).join(' · '))),
+    rxOf(a.id) && btn('View prescription', () => viewRx(a.id)),
     live(a) && ['requested', 'booked'].includes(a.status) && btn('Cancel visit', () => askCancel(a), 'danger'));
 
   // The next days with a free time, up to a month ahead.

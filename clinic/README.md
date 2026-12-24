@@ -19,13 +19,14 @@ Try it without any setup: `clinic/?demo=doctor` and `clinic/?demo=patient` (made
 ## Who can see what
 
 - **Doctor**: everything.
-- **Patient**: their own details and visits, the clinic's hours, and which times are taken, without names. They can ask for one slot at a time and cancel their own visits. They never see the doctor's notes.
+- **Patient**: their own details and visits, the clinic's hours, and which times are taken, without names. They can ask for one slot at a time and cancel their own visits. They can read and print their own prescriptions but not change them. They never see the doctor's notes or the allergy field.
 
 ## Good to know
 
 - Taken times are published by the doctor's signed-in page. While no doctor is signed in, two patients can ask for the same time; the doctor then confirms one and is asked to choose another time for the second.
 - Patients see a confirmation on their page. No email or SMS is sent; the doctor can send a WhatsApp reminder from a visit.
 - Anyone can create a patient account with any name and phone number, so check identity before joining a login to an existing record.
+- Prescriptions belong to a visit: write one while the patient is with the doctor or after. The app does not check doses, interactions or allergies. The printed sheet has a line to sign; pharmacies may refuse an unsigned one.
 - Download a backup from Settings now and then.
 
 ## Tests
