@@ -27,6 +27,8 @@ Pick from six languages:
 • Marathi (मराठी)
 • Malayalam (മലയാളം)
 
+Or learn English, with the lessons explained in Telugu, Odia, Tamil, Kannada, Marathi or Malayalam.
+
 WHAT YOU LEARN
 • 34 units per language and more than 450 everyday words and phrases: greetings, family, food, numbers, shopping, travel, health, weather and more
 • Practical units for real life: phone calls, at the office and at a work site
