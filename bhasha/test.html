@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Mor Bhasha</title>
+<meta name="description" content="Join the test of Mor Bhasha, the app for learning Indian languages and English, on Google Play.">
+<style>
+@font-face{font-family:Nunito;src:url(fonts/Nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+:root{--bg:#fbf8f3;--surface:#fff;--ink:#2b2622;--soft:#6f665e;--line:#e7dfd5;--accent:#e8742a;--accent-dark:#b85d1e;--ok:#3f9b3a;--ok-dark:#2e7a2a;--teal:#16a085}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171412;--surface:#211d1a;--ink:#f3ede6;--soft:#b9afa5;--line:#38312b;--accent:#f28b45;--accent-dark:#b85d1e;--ok:#62c25c;--ok-dark:#3f8f3a}}
+:root[data-theme="dark"]{--bg:#171412;--surface:#211d1a;--ink:#f3ede6;--soft:#b9afa5;--line:#38312b;--accent:#f28b45;--accent-dark:#b85d1e;--ok:#62c25c;--ok-dark:#3f8f3a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;line-height:1.5}
+main{max-width:560px;margin:0 auto;padding:28px 16px 48px}
+.head{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.logo{width:64px;height:64px;border-radius:18px;background:linear-gradient(160deg,#1bb394,#0e6b5c);display:grid;place-items:center;font-size:42px;flex:none}
+h1{margin:0;font-size:1.6rem;line-height:1.15}
+.sub{color:var(--soft);margin:0}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:18px;margin-top:18px}
+.step{display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:900;display:grid;place-items:center}
+h2{margin:2px 0 6px;font-size:1.1rem}
+p{margin:0 0 10px}
+label{display:block;font-weight:800;margin:6px 0}
+input{width:100%;font:inherit;font-size:1.05rem;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+input:focus{outline:none;border-color:var(--accent)}
+.btn{display:block;width:100%;text-align:center;margin-top:12px;padding:14px 18px;border:0;border-radius:14px;font:inherit;font-weight:900;font-size:1rem;text-decoration:none;color:#fff;background:var(--accent);box-shadow:0 4px 0 var(--accent-dark);cursor:pointer}
+.btn.ok{background:var(--ok);box-shadow:0 4px 0 var(--ok-dark)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.err{color:#d64545;font-weight:800;margin:8px 0 0;min-height:1.2em}
+.done{display:none;margin-top:12px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--ok) 14%,var(--surface));font-weight:700}
+.note{color:var(--soft);font-size:.9rem}
+footer{text-align:center;color:var(--soft);font-size:.85rem;margin-top:26px}
+</style>
+</head>
+<body>
+<main>
+  <div class="head"><div class="logo" aria-hidden="true">🦚</div>
+    <div><h1>Test Mor Bhasha</h1><p class="sub">Learn Telugu, Odia, Tamil, Kannada, Marathi, Malayalam and English</p></div></div>
+  <p class="note">Thank you for helping! The app is free. Google needs testers to use it for 14 days before it can be published for everyone. You need an Android phone.</p>
+
+  <section class="card"><div class="step"><span class="num">1</span><div style="flex:1">
+    <h2>Send your Gmail address</h2>
+    <p>Use the Gmail account that is signed in to Google Play on your phone.</p>
+    <form id="f" novalidate>
+      <label for="mail">Your Gmail address</label>
+      <input id="mail" type="email" inputmode="email" autocomplete="email" placeholder="yourname@gmail.com" required>
+      <label for="nm">Your name (optional)</label>
+      <input id="nm" type="text" autocomplete="name" placeholder="Name">
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn" type="submit">Send my address</button>
+    </form>
+    <div class="done" id="done">Your email app has opened with a message to the developer. Tap <b>Send</b> there. You will be added as a tester within a day.</div>
+    <p class="note" style="margin-top:10px">Nothing is stored on this page: the address goes only in that email.</p>
+  </div></div></section>
+
+  <section class="card"><div class="step"><span class="num">2</span><div style="flex:1">
+    <h2>Become a tester</h2>
+    <p>After you have been added, open this link on your phone, signed in with the same Gmail, and tap <b>Become a tester</b>.</p>
+    <a class="btn ok" href="https://play.google.com/apps/testing/io.github.usb10ai.bhasha">Become a tester</a>
+  </div></div></section>
+
+  <section class="card"><div class="step"><span class="num">3</span><div style="flex:1">
+    <h2>Install and keep it for 14 days</h2>
+    <p>Install Mor Bhasha from Google Play, try a lesson, and keep the app installed for at least 14 days.</p>
+    <a class="btn ghost" href="https://play.google.com/store/apps/details?id=io.github.usb10ai.bhasha">Open in Google Play</a>
+    <p class="note" style="margin-top:10px">If the Play Store page is blank on your phone, open the same link on a computer, signed in with your Gmail, and click <b>Install</b>.</p>
+  </div></div></section>
+
+  <footer>Mor Bhasha by USB10 AI · <a href="privacy.html" style="color:inherit">Privacy policy</a></footer>
+</main>
+<script>
+const TO = "usb10ai@gmail.com";
+document.getElementById("f").addEventListener("submit", e => {
+  e.preventDefault();
+  const mail = document.getElementById("mail").value.trim(), name = document.getElementById("nm").value.trim();
+  const err = document.getElementById("err");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { err.textContent = "Please enter a valid email address."; return; }
+  err.textContent = "";
+  const body = `Please add me as a tester for Mor Bhasha.\n\nGmail: ${mail}${name ? "\nName: " + name : ""}`;
+  location.href = `mailto:${TO}?subject=${encodeURIComponent("Mor Bhasha tester: " + mail)}&body=${encodeURIComponent(body)}`;
+  document.getElementById("done").style.display = "block";
+});
+</script>
+</body>
+</html>
