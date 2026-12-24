@@ -60,7 +60,11 @@ android {
     }
     buildTypes {
         getByName("release") {
-            isMinifyEnabled = false
+            // R8 shrinks and obfuscates the code (Google Play asks for this); the mapping file
+            // goes inside the .aab, so Play can still show readable crash reports.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (uploadKeystore != null) signingConfig = signingConfigs.getByName("upload")
         }
     }
@@ -71,4 +75,7 @@ dependencies {
     // Ads and the consent (GDPR) form: Google Play version only.
     "playImplementation"("com.google.android.gms:play-services-ads:24.4.0")
     "playImplementation"("com.google.android.ump:user-messaging-platform:3.2.0")
+    // Newer versions of two libraries the ads SDK pulls in (Play flags the old ones as outdated)
+    "playImplementation"("androidx.fragment:fragment:1.8.5")
+    "playImplementation"("androidx.activity:activity:1.9.3")
 }
