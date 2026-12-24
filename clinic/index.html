@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clinic Schedule</title>
+<meta name="description" content="Clinic appointments: patients ask for a time, the doctor confirms and runs the day.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232746b8'/%3E%3Cpath d='M16 8v16M8 16h16' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="id"><strong id="clinicName"></strong><span id="doctorName"></span></div>
+  <nav id="tabs" aria-label="Views"></nav>
+  <button class="primary" id="newBtn" hidden>Book patient</button>
+  <button id="outBtn" hidden>Sign out</button>
+</header>
+<div id="notice"></div>
+<main id="main"></main>
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>This appointment book needs JavaScript.</noscript>
+<script src="core.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="stores.js"></script>
+<script src="portal.js"></script>
+</body>
+</html>

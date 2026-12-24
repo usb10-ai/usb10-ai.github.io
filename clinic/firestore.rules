@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    // A doctor is anyone whose user ID is listed in the doctors collection.
+    // The app can never write to that list: add doctors in the Firebase console.
+    function doctor() { return signedIn() && exists(/databases/$(db)/documents/doctors/$(request.auth.uid)); }
+
+    match /doctors/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+    }
+    match /clinic/{id} {
+      allow read: if signedIn();
+      allow write: if doctor();
+    }
+    // Taken times by date, with no names.
+    match /busy/{date} {
+      allow read: if signedIn();
+      allow write: if doctor();
+    }
+    // The doctor's private notes.
+    match /notes/{pid} {
+      allow read, write: if doctor();
+    }
+
+    match /patients/{pid} {
+      function own() { return signedIn() && request.auth.uid == pid; }
+      function validSelf() {
+        let p = request.resource.data;
+        return p.keys().hasOnly(['name', 'phone', 'age', 'account'])
+          && p.name is string && p.name.size() > 0 && p.name.size() <= 100
+          && p.phone is string && p.phone.size() <= 20
+          && p.age is string && p.age.size() <= 3
+          && p.account == true;
+      }
+      allow read: if doctor() || own();
+      allow create, update: if doctor() || (own() && validSelf());
+      allow delete: if doctor();
+    }
+
+    match /appts/{id} {
+      function mine(a) { return signedIn() && a.pid == request.auth.uid; }
+      // Patients can only ask for one slot. The doctor confirms it.
+      function validRequest() {
+        let a = request.resource.data;
+        return a.keys().hasOnly(['pid', 'date', 'start', 'dur', 'status', 'type', 'reason', 'arrivedAt'])
+          && a.status == 'requested' && a.arrivedAt == null
+          && a.date is string && a.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && a.start is int && a.start >= 0 && a.start < 1440
+          && a.dur == get(/databases/$(db)/documents/clinic/main).data.settings.slot
+          && a.type in ['New visit', 'Follow-up']
+          && a.reason is string && a.reason.size() <= 200
+          && exists(/databases/$(db)/documents/patients/$(request.auth.uid));
+      }
+      function cancelling() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && resource.data.status in ['requested', 'booked']
+          && request.resource.data.status == 'cancelled';
+      }
+      allow read: if doctor() || mine(resource.data);
+      allow create: if doctor() || (mine(request.resource.data) && validRequest());
+      allow update: if doctor() || (mine(resource.data) && cancelling());
+      allow delete: if doctor();
+    }
+  }
+}
