@@ -78,11 +78,8 @@ public class MainActivity extends Activity {
         public void onReceive(Context c, Intent intent) {
             int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
             if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-                Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
-                if (confirm != null) {
-                    try { startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
-                    catch (Exception e) { js("onError", "Could not open the installer: " + e.getMessage()); }
-                }
+                try { if (!InstallPrompt.show(MainActivity.this, intent)) js("onError", "Could not open the installer. You can also download the APK from " + SITE); }
+                catch (Exception e) { js("onError", "Could not open the installer: " + e.getMessage()); }
             } else if (status == PackageInstaller.STATUS_SUCCESS) {
                 js("onStatus", "Updated! Restart Mor Bhasha to use the new version.");
             } else if (status == PackageInstaller.STATUS_FAILURE_ABORTED) {
@@ -173,9 +170,13 @@ public class MainActivity extends Activity {
         });
         web.setWebChromeClient(new WebChromeClient()); // shows the page's confirm() dialogs
 
-        IntentFilter f = new IntentFilter(ACTION_INSTALL_STATUS);
-        if (Build.VERSION.SDK_INT >= 33) registerReceiver(installStatus, f, Context.RECEIVER_NOT_EXPORTED);
-        else registerReceiver(installStatus, f);
+        // Install results from our own updater (website version only). Only this app may send them:
+        // not exported on Android 13+, and guarded by a signature permission on older versions.
+        if (!IS_PLAY) {
+            IntentFilter f = new IntentFilter(ACTION_INSTALL_STATUS);
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(installStatus, f, Context.RECEIVER_NOT_EXPORTED);
+            else registerReceiver(installStatus, f, getPackageName() + ".INSTALL_STATUS", null);
+        }
 
         tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
             @Override

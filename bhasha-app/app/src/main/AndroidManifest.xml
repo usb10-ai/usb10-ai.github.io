@@ -4,6 +4,9 @@
     <!-- In-app updates (website version only): the app downloads the new APK and hands it to
          Android's installer. The Play version removes this permission (src/play/AndroidManifest.xml). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Only this app (same signing key) may deliver install results to its updater -->
+    <permission android:name="${applicationId}.INSTALL_STATUS" android:protectionLevel="signature" />
+    <uses-permission android:name="${applicationId}.INSTALL_STATUS" />
     <!-- Lets the app find the installed text-to-speech engine on Android 11+ -->
     <queries>
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
