@@ -196,3 +196,34 @@ table.xgrid{border-collapse:separate;border-spacing:0;table-layout:fixed;font:11
   .namebox{width:64px}
   .xgrid th .rz{width:14px;right:-7px}
 }
+
+/* ---------- zip viewer ---------- */
+.zipdlg{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
+.zipdlg[hidden]{display:none}
+.zipbox{position:relative;width:min(640px,100%);max-height:min(86vh,760px);display:flex;flex-direction:column;background:var(--panel);color:var(--ink);border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.3);overflow:hidden}
+.ziphead{display:flex;align-items:center;gap:8px;padding:12px 12px 8px}
+.ziptitles{flex:1;min-width:0}
+.ziptitle{font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ziptitle::before{content:"📦 "}
+.zipsub{color:var(--muted);font-size:12px}
+.zipfilter{margin:0 12px 8px;height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);color:var(--ink)}
+.ziplist{overflow-y:auto;padding:0 6px 10px;flex:1}
+.zdir{font-size:12px;color:var(--muted);padding:10px 8px 4px;font-weight:600;overflow-wrap:anywhere}
+.zrow{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px}
+.zrow.openable{cursor:pointer}
+.zrow:hover{background:var(--hover)}
+.zic{font-size:22px;width:28px;text-align:center;flex:none}
+.zname{flex:1;min-width:0;display:flex;flex-direction:column}
+.zname b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zname small{color:var(--muted);font-size:12px}
+.zact{display:flex;gap:4px;flex:none}
+.zact button{height:32px;padding:0 10px;border:1px solid var(--line)}
+.zact button.primary{border-color:transparent}
+.zempty{padding:24px;text-align:center;color:var(--muted)}
+.zippreview{position:absolute;inset:0;background:var(--panel);display:flex;flex-direction:column;z-index:2}
+.zippreview[hidden]{display:none}
+.zphead{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.zphead b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zippreview img{max-width:100%;max-height:100%;object-fit:contain;margin:auto;padding:12px;min-height:0}
+.zippreview pre{flex:1;overflow:auto;margin:0;padding:12px;font:12px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:700px){ .zipdlg{padding:0} .zipbox{max-height:100%;height:100%;border-radius:0} .zact button{padding:0 8px} }

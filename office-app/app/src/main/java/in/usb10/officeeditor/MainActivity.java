@@ -141,14 +141,15 @@ public class MainActivity extends Activity {
                     for (String part : t.split(",")) {
                         part = part.trim();
                         if (part.contains("/")) mimes.add(part);
-                        if (part.equals(".docx") || part.equals(".pptx") || part.equals(".xlsx") || part.equals(".doc") || part.equals(".ppt")) office = true;
+                        if (part.equals(".docx") || part.equals(".pptx") || part.equals(".xlsx") || part.equals(".doc") || part.equals(".ppt") || part.equals(".zip")) office = true;
                     }
                 }
                 if (office) {
                     if (!mimes.contains(DOCX)) mimes.add(DOCX);
                     if (!mimes.contains(PPTX)) mimes.add(PPTX);
                     if (!mimes.contains(XLSX)) mimes.add(XLSX);
-                    for (String m : new String[]{XLSM, "text/csv", "text/comma-separated-values", "application/msword", "application/rtf", "text/rtf", "application/vnd.ms-powerpoint"})
+                    for (String m : new String[]{XLSM, "text/csv", "text/comma-separated-values", "application/msword", "application/rtf", "text/rtf", "application/vnd.ms-powerpoint",
+                            "application/zip", "application/x-zip-compressed"})
                         if (!mimes.contains(m)) mimes.add(m);
                     mimes.add("application/octet-stream"); // some providers don't know Office types
                 }
@@ -253,10 +254,11 @@ public class MainActivity extends Activity {
             public void run() {
                 try {
                     byte[] data = readAll(src);
+                    if (data.length > 80 * 1024 * 1024) throw new Exception("too large");
                     String name = displayName(src);
                     if (name == null) name = "Document";
                     String lower = name.toLowerCase();
-                    if (!lower.matches(".*\\.(docx|doc|rtf|pptx|ppt|pps|xlsx|xlsm|csv)$")) {
+                    if (!lower.matches(".*\\.(docx|doc|rtf|pptx|ppt|pps|xlsx|xlsm|csv|zip)$")) {
                         if (PPTX.equals(type)) name += ".pptx";
                         else if (XLSX.equals(type)) name += ".xlsx";
                         else if (XLSM.equals(type)) name += ".xlsm";
@@ -264,13 +266,15 @@ public class MainActivity extends Activity {
                         else if ("application/msword".equals(type)) name += ".doc";
                         else if ("application/vnd.ms-powerpoint".equals(type)) name += ".ppt";
                         else if (type != null && type.contains("rtf")) name += ".rtf";
+                        else if (type != null && type.contains("zip")) name += ".zip";
                         else name += "." + sniffKind(data);
                     }
                     incomingData = Base64.encodeToString(data, Base64.NO_WRAP);
                     incomingName = name;
                     runOnUiThread(new Runnable() { public void run() { deliverIncoming(); } });
                 } catch (Exception e) {
-                    runOnUiThread(new Runnable() { public void run() { toast("Could not open the file"); } });
+                    final boolean big = "too large".equals(e.getMessage());
+                    runOnUiThread(new Runnable() { public void run() { toast(big ? "This file is too large to open (over 80 MB)" : "Could not open the file"); } });
                 }
             }
         }).start();
@@ -280,7 +284,7 @@ public class MainActivity extends Activity {
         if (pageReady && incomingName != null) web.evaluateJavascript("window.App && App.openFromAndroid()", null);
     }
 
-    /** Guess the Office type from the zip's part names: ppt/ = PowerPoint, xl/ = Excel, otherwise Word. */
+    /** Guess the type: old binary Office, RTF, or for zip files the part names (ppt/ = PowerPoint, xl/ = Excel, word/ = Word, else a plain zip). */
     private static String sniffKind(byte[] zip) {
         if (zip.length > 4 && (zip[0] & 0xff) == 0xd0 && (zip[1] & 0xff) == 0xcf && (zip[2] & 0xff) == 0x11 && (zip[3] & 0xff) == 0xe0) {
             // old binary Office file: the stream names (UTF-16) tell PowerPoint from Word
@@ -293,6 +297,8 @@ public class MainActivity extends Activity {
         String tail = new String(zip, from, n - from, java.nio.charset.StandardCharsets.ISO_8859_1);
         if (tail.contains("ppt/presentation.xml")) return "pptx";
         if (tail.contains("xl/workbook.xml")) return "xlsx";
+        if (tail.contains("word/document.xml")) return "docx";
+        if (zip.length > 4 && zip[0] == 'P' && zip[1] == 'K') return "zip";
         return "docx";
     }
 

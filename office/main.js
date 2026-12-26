@@ -32,6 +32,8 @@ const App = {
   },
   async openFile(file) {
     const ext = file.name.split('.').pop().toLowerCase();
+    if (ext === 'zip') return this.guard(async () => ZipView.open(await readFileAsArrayBuffer(file), file.name));
+    if (ext === 'rar' || ext === '7z') return toast(`.${ext} archives are not supported — only .zip. Extract it with a file manager first.`, 6000);
     if (ext === 'xls') return toast('Old .xls files are not supported yet. Open them in Excel or LibreOffice and save as .xlsx first.', 6000);
     const kind = { docx: 'word', doc: 'word', rtf: 'word', pptx: 'ppt', ppt: 'ppt', pps: 'ppt', xlsx: 'xls', xlsm: 'xls', csv: 'xls' }[ext];
     if (!kind) return toast('Please choose a .docx, .xlsx or .pptx file');
@@ -93,7 +95,8 @@ const App = {
   onAndroidSaved(ok, name) {
     const p = this.pendingSave;
     this.pendingSave = null;
-    if (!p || !ok) return;
+    if (!p) { if (ok) toast('Saved ' + (name || 'file')); return; } // e.g. a file saved out of a zip
+    if (!ok) return;
     p.ed.fileName = name || p.name;
     p.ed.dirty = false;
     Drafts.del(this.kindOf(p.ed));
@@ -153,6 +156,7 @@ const App = {
     WordEditor.init();
     PptEditor.init();
     XlsxEditor.init();
+    ZipView.init();
     $$('.tab').forEach((t) => (t.onclick = () => this.setMode(t.dataset.mode)));
     $('#btnOpen').onclick = () => $('#fileInput').click();
     $('#fileInput').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) this.openFile(f); };
@@ -172,7 +176,7 @@ const App = {
       const f = e.dataTransfer.files && e.dataTransfer.files[0];
       if (!f) return;
       e.preventDefault();
-      if (/\.(docx|pptx|xlsx|xlsm|csv|doc|rtf|ppt|pps|xls)$/i.test(f.name)) this.openFile(f);
+      if (/\.(docx|pptx|xlsx|xlsm|csv|doc|rtf|ppt|pps|xls|zip|rar|7z)$/i.test(f.name)) this.openFile(f);
       else if (/^image\//.test(f.type)) {
         e.preventDefault();
         if (this.mode === 'ppt') PptEditor.insertImage(f);

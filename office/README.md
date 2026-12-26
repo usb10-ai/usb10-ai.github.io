@@ -39,6 +39,13 @@ entirely in the browser — nothing is uploaded anywhere, and it works offline
   colours, alignment and bullet levels, shape positions and fills, and pictures (PNG/JPEG/BMP); saved as .pptx
 - Editing is done on the original XML, so content the editor doesn't understand (charts, SmartArt, animations, transitions) is preserved on save
 
+## ZIP files
+- Opening a **.zip** lists its files by folder, with a search box
+- Office files inside (.docx, .doc, .rtf, .xlsx, .xlsm, .csv, .pptx, .ppt) open in the right editor; zips inside zips open too (with Back)
+- Pictures and text files can be previewed; any file can be saved out of the zip
+- A zip holding a single document opens it straight away; the 📦 button returns to the zip's file list
+- Password-protected zips and .rar / .7z archives are not supported
+
 ## Shortcuts
 Ctrl+O open · Ctrl+S save · Ctrl+Z / Ctrl+Y undo/redo · F5 present
 
@@ -53,6 +60,7 @@ Ctrl+O open · Ctrl+S save · Ctrl+Z / Ctrl+Y undo/redo · F5 present
 - `ppt.js` – .pptx package model, slide renderer and text serializer
 - `main.js`, `common.js` – app shell and helpers
 - `blank.pptx` – template for new presentations
+- `zip.js` – zip file browser (list, preview, open, save out)
 - `ppt97.js` – reader for old .ppt (PowerPoint 97–2003 binary), rebuilt as .pptx
 - `doc97.js` – reader for old .doc (Word 97–2003 binary), RTF and web-page .doc files
 - `xlsx.js` – .xlsx workbook model, number formats, formula evaluation and grid editor

@@ -26,10 +26,11 @@
   </nav>
   <div class="filebar">
     <span id="fileName" class="filename">Untitled.docx</span>
+    <button id="btnZip" title="Back to the zip" hidden>📦</button>
     <button id="btnNew" title="New file">New</button>
     <button id="btnOpen" title="Open a Word, Excel or PowerPoint file (Ctrl+O)">Open…</button>
     <button id="btnSave" class="primary" title="Save / download (Ctrl+S)">Save</button>
-    <input type="file" id="fileInput" accept=".docx,.doc,.rtf,.xlsx,.xlsm,.csv,.pptx,.ppt,.pps,application/msword,application/rtf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel.sheet.macroEnabled.12,text/csv,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden>
+    <input type="file" id="fileInput" accept=".docx,.doc,.rtf,.xlsx,.xlsm,.csv,.pptx,.ppt,.pps,.zip,application/zip,application/x-zip-compressed,application/msword,application/rtf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel.sheet.macroEnabled.12,text/csv,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden>
   </div>
 </header>
 
@@ -233,7 +234,19 @@
 </section>
 
 <div id="presenter" class="presenter" hidden><div id="presSlide"></div><div class="presinfo" id="presInfo"></div><button id="presClose" class="presclose" title="End slideshow (Esc)">✕</button></div>
-<div id="drop" class="drop" hidden>Drop a Word, Excel or PowerPoint file to open it</div>
+<div id="zipDlg" class="zipdlg" hidden>
+  <div class="zipbox" role="dialog" aria-labelledby="zipTitle">
+    <div class="ziphead">
+      <button id="zipBack" title="Back to the outer zip" hidden>←</button>
+      <div class="ziptitles"><div id="zipTitle" class="ziptitle"></div><div id="zipSub" class="zipsub"></div></div>
+      <button id="zipClose" title="Close (Esc)">✕</button>
+    </div>
+    <input id="zipFilter" class="zipfilter" placeholder="Search files in this zip" autocomplete="off">
+    <div id="zipList" class="ziplist"></div>
+    <div id="zipPreview" class="zippreview" hidden></div>
+  </div>
+</div>
+<div id="drop" class="drop" hidden>Drop a Word, Excel, PowerPoint or zip file to open it</div>
 <div id="toast" class="toast" hidden></div>
 
 <script src="vendor/jszip.min.js"></script>
@@ -247,6 +260,7 @@
 <script src="vendor/formula-parser.min.js"></script>
 <script src="vendor/formulajs.min.js"></script>
 <script src="xlsx.js"></script>
+<script src="zip.js"></script>
 <script src="main.js"></script>
 </body>
 </html>
