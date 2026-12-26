@@ -1,1 +1,1 @@
-{"code": 40, "name": "1.0.40", "notes": "Add a tester sign-up page and QR code", "apk": "Bhasha.apk", "native": "c5760d3605928c57"}
+{"code": 42, "name": "1.0.42", "notes": "Shrink the Google Play build with R8 and update two libraries", "apk": "Bhasha.apk", "native": "aca168a4c44bf93e"}
