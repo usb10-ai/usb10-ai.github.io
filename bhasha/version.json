@@ -1,1 +1,1 @@
-{"code": 42, "name": "1.0.42", "notes": "Shrink the Google Play build with R8 and update two libraries", "apk": "Bhasha.apk", "native": "aca168a4c44bf93e"}
+{"code": 43, "name": "1.0.43", "notes": "Fix the intent redirection warning from Google Play", "apk": "Bhasha.apk", "native": "970c3522bdb540e9"}
