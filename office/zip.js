@@ -28,8 +28,11 @@ const ZipView = {
   async open(buf, name, nested = false) {
     let zip;
     try { zip = await JSZip.loadAsync(buf); } catch (err) {
-      const msg = /encrypt/i.test(String(err && err.message)) ? 'This zip is password-protected, which is not supported. Extract it with a file manager first.'
-        : 'This zip file could not be read. It may be damaged or use an unsupported compression.';
+      const m = String(err && err.message);
+      const msg = /encrypt/i.test(m) ? 'This zip is password-protected, which is not supported. Extract it with a file manager first.'
+        : /compression/i.test(m) ? 'This zip uses a compression method (from 7-Zip or similar) that is not supported. Extract it with a file manager, or re-zip it with normal compression.'
+        : 'This zip file could not be read — it may be damaged or incomplete (for example, still downloading).';
+      console.warn('zip open failed', err);
       toast(msg, 6000);
       return;
     }

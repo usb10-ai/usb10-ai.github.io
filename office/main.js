@@ -30,13 +30,51 @@ const App = {
       toast('Sorry — ' + (err && err.message ? err.message : 'something went wrong'), 5000);
     }
   },
+  /** What a file really is, from its first bytes (and part names for zip-based files). */
+  async sniff(buf) {
+    const u8 = new Uint8Array(buf, 0, Math.min(buf.byteLength, 8));
+    const ascii = String.fromCharCode(...u8);
+    if (ascii.startsWith('PK')) {
+      try {
+        const z = await JSZip.loadAsync(buf);
+        if (z.file('word/document.xml')) return 'docx';
+        if (z.file('xl/workbook.xml')) return 'xlsx';
+        if (z.file('ppt/presentation.xml')) return 'pptx';
+      } catch { /* let the zip viewer explain */ }
+      return 'zip';
+    }
+    if (u8[0] === 0xd0 && u8[1] === 0xcf && u8[2] === 0x11 && u8[3] === 0xe0) {
+      const all = new TextDecoder('latin1').decode(new Uint8Array(buf));
+      if (all.includes('P\0o\0w\0e\0r\0P\0o\0i\0n\0t\0 \0D\0o\0c')) return 'ppt';
+      if (all.includes('W\0o\0r\0k\0b\0o\0o\0k') || all.includes('B\0o\0o\0k\0\0\0')) return 'xls';
+      return 'doc';
+    }
+    if (ascii.startsWith('{\\rtf')) return 'rtf';
+    if (ascii.startsWith('Rar!')) return 'rar';
+    if (u8[0] === 0x37 && u8[1] === 0x7a && u8[2] === 0xbc && u8[3] === 0xaf) return '7z';
+    if (ascii.startsWith('%PDF')) return 'pdf';
+    return null;
+  },
   async openFile(file) {
-    const ext = file.name.split('.').pop().toLowerCase();
+    const KNOWN = ['docx', 'doc', 'rtf', 'pptx', 'ppt', 'pps', 'xlsx', 'xlsm', 'csv', 'xls', 'zip', 'rar', '7z'];
+    let name = file.name || 'file';
+    let ext = name.includes('.') ? name.split('.').pop().toLowerCase() : '';
+    if (!KNOWN.includes(ext)) {
+      // the name doesn't say (e.g. "msf:1234" from some Android apps): look at the contents
+      const buf = await readFileAsArrayBuffer(file);
+      const real = await this.sniff(buf);
+      if (real === 'pdf') return toast('PDF files can be kept inside a zip and saved out, but not opened or edited here.', 6000);
+      if (!real) return toast(`"${name}" isn't a file type Office Editor can open. It opens Word, Excel, PowerPoint (new and old formats), CSV and zip files.`, 7000);
+      const base = name.replace(/\.[^.]*$/, '').replace(/^.*[:/]/, '') || 'Document';
+      name = base + '.' + real;
+      ext = real;
+      file = new File([buf], name);
+    }
     if (ext === 'zip') return this.guard(async () => ZipView.open(await readFileAsArrayBuffer(file), file.name));
     if (ext === 'rar' || ext === '7z') return toast(`.${ext} archives are not supported — only .zip. Extract it with a file manager first.`, 6000);
     if (ext === 'xls') return toast('Old .xls files are not supported yet. Open them in Excel or LibreOffice and save as .xlsx first.', 6000);
     const kind = { docx: 'word', doc: 'word', rtf: 'word', pptx: 'ppt', ppt: 'ppt', pps: 'ppt', xlsx: 'xls', xlsm: 'xls', csv: 'xls' }[ext];
-    if (!kind) return toast('Please choose a .docx, .xlsx or .pptx file');
+    if (!kind) return toast('Please choose a Word, Excel, PowerPoint or zip file');
     const target = this.editors()[kind];
     if (target.dirty && !confirm(`You have unsaved changes in ${target.fileName}. Discard them?`)) return;
     toast('Opening ' + file.name + '…', 1500);

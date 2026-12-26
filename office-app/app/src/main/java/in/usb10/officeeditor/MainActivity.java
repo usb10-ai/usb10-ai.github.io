@@ -153,7 +153,11 @@ public class MainActivity extends Activity {
                         if (!mimes.contains(m)) mimes.add(m);
                     mimes.add("application/octet-stream"); // some providers don't know Office types
                 }
-                if (mimes.isEmpty()) i.setType("*/*");
+                if (office) {
+                    // documents & zips: show every file. File managers label zips and Office files
+                    // inconsistently, and the editor recognises files by their contents anyway.
+                    i.setType("*/*");
+                } else if (mimes.isEmpty()) i.setType("*/*");
                 else {
                     i.setType(mimes.size() == 1 ? mimes.get(0) : "*/*");
                     i.putExtra(Intent.EXTRA_MIME_TYPES, mimes.toArray(new String[0]));
@@ -214,6 +218,13 @@ public class MainActivity extends Activity {
         tag.setTextColor(Color.parseColor("#646b75"));
         tag.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         center.addView(tag);
+        TextView ver = new TextView(this);
+        try { ver.setText("Version " + getPackageManager().getPackageInfo(getPackageName(), 0).versionName); } catch (Exception ignored) { }
+        ver.setTextColor(Color.parseColor("#9aa0a6"));
+        ver.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        ver.setPadding(0, dp(6), 0, 0);
+        ver.setGravity(Gravity.CENTER_HORIZONTAL);
+        center.addView(ver);
         box.addView(center, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
 
         TextView by = new TextView(this);
