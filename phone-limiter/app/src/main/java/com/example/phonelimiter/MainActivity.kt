@@ -418,7 +418,9 @@ class MainActivity : Activity() {
                 val box = CheckBox(c).apply {
                     isChecked = Prefs.taskDone(c, i)
                     setOnCheckedChangeListener { _, v ->
-                        Prefs.setDone(c, i, v); strike(field, v); Badges.onPriorityToggled(c, v); refreshBadges(); UsageService.refresh(c)
+                        Prefs.setDone(c, i, v); strike(field, v); Badges.onPriorityToggled(c, v)
+                        if (v) Celebrate.tick(c, fxLayer, habits = false)
+                        refreshBadges(); UsageService.refresh(c)
                         if (v == Celebrate.allPrioritiesDone(c) || !v) list.post { refreshTasks() } // show/hide "Done for today"
                     }
                 }
@@ -484,7 +486,9 @@ class MainActivity : Activity() {
                         if (Magic.isMagicHabit(before) && Magic.startArea(c) != null && Magic.doneToday(c) != v) {
                             Magic.markDone(c, v); habitList.post { refreshHabits() }
                         }
-                        strike(field, v); showStreak(); Badges.onHabitToggled(c); refreshBadges(); UsageService.refresh(c)
+                        strike(field, v); showStreak(); Badges.onHabitToggled(c)
+                        if (v) Celebrate.tick(c, fxLayer, habits = true)
+                        refreshBadges(); UsageService.refresh(c)
                         habitList.postDelayed({ refreshHabits() }, 350L) // let the tick show, then move it
                         if (grown != null) Toast.makeText(c, "🎉 10-day streak! From tomorrow: $grown (streak starts again)", Toast.LENGTH_LONG).show()
                         if (Habits.name(c, i) != before) habitList.post { refreshHabits() }
