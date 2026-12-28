@@ -72,7 +72,7 @@ class MainActivity : Activity() {
             val total = now + ml
             val grown = Habits.setRepsToday(c, i, total)
             if (grown != null) Toast.makeText(c, "🎉 10-day streak! From tomorrow: $grown (streak starts again)", Toast.LENGTH_LONG).show()
-            else Toast.makeText(c, "💧 +$ml ml · ${Steps.fmt(total)} / ${Steps.fmt(goal)} ml", Toast.LENGTH_SHORT).show()
+            else Toast.makeText(c, "💧 +$ml ml · ${Steps.fmt(total.toLong())} / ${Steps.fmt(goal.toLong())} ml", Toast.LENGTH_SHORT).show()
             if (total >= goal && now < goal) Celebrate.tick(c, fxLayer, habits = true)
             Badges.onHabitToggled(c); UsageService.refresh(c); done()
         }
@@ -87,7 +87,7 @@ class MainActivity : Activity() {
             })
         }
         val dlg = android.app.AlertDialog.Builder(c)
-            .setTitle("💧 Hydration — ${Steps.fmt(now)} / ${Steps.fmt(goal)} ml")
+            .setTitle("💧 Hydration — ${Steps.fmt(now.toLong())} / ${Steps.fmt(goal.toLong())} ml")
             .setView(box)
             .setNegativeButton("Close", null).create()
         listOf("🥛 Glass  +250 ml" to { add(250) }, "🍶 Bottle  +500 ml" to { add(500) },
@@ -167,64 +167,6 @@ class MainActivity : Activity() {
         if (edge != dragEdge) { dragEdge = edge; ui.removeCallbacks(autoScroll); if (edge != 0) ui.post(autoScroll) }
     }
 
-    /** The Reminders tab: today's count, the last 7 days, which apps, and each reminder's time. */
-    private fun buildReminders(page: LinearLayout) {
-        val c = this
-        page.removeAllViews()
-        val d0 = java.time.LocalDate.now()
-        val log = ScreenTime.reminderLog(c, d0)
-        val count = ScreenTime.reminders(c, d0)
-        page.addView(Ui.card(c).apply {
-            addView(Ui.text(c, "Reminders today", 14f, Ui.MUTED))
-            addView(Ui.text(c, "$count", 44f, bold = true))
-            val y = ScreenTime.reminders(c, d0.minusDays(1))
-            addView(Ui.text(c, when { count < y -> "▼ ${y - count} fewer than yesterday ($y)"; count > y -> "▲ ${count - y} more than yesterday ($y)"; else -> "Same as yesterday ($y)" }, 15f, Ui.MUTED))
-            val days = (6 downTo 0).map { d0.minusDays(it.toLong()) }
-            addView(BarChart(c).apply {
-                unit = 1L; fmt = { it.toString() }
-                values = days.map { ScreenTime.reminders(c, it).toLong() }
-                labels = days.map { if (it == d0) "Today" else it.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault()) }
-            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, 140)).apply { topMargin = Ui.dp(c, 12) })
-        })
-        // Today's reminders by hour
-        page.addView(Ui.card(c).apply {
-            addView(Ui.text(c, "Today by hour", 18f, bold = true))
-            val now = java.time.LocalTime.now().hour
-            val perHour = LongArray(24).also { a -> log.forEach { r -> r.time.take(2).toIntOrNull()?.let { h -> if (h in 0..23) a[h]++ } } }
-            val hours = (0..now).toList()
-            addView(BarChart(c).apply {
-                unit = 1L; fmt = { it.toString() }
-                values = hours.map { perHour[it] }
-                labels = hours.map { h -> if (h % 3 == 0 || h == now) "${h}h" else "" }
-            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, 140)).apply { topMargin = Ui.dp(c, 8) })
-            if (log.isEmpty() && count > 0) addView(Ui.text(c, "Times are kept from this update on.", 13f, Ui.MUTED))
-        })
-        val byApp = log.filter { it.app.isNotBlank() }.groupingBy { it.app }.eachCount().entries.sortedByDescending { it.value }
-        if (byApp.isNotEmpty()) page.addView(Ui.card(c).apply {
-            addView(Ui.text(c, "Reminded while using", 18f, bold = true))
-            byApp.take(8).forEach { (app, n) ->
-                addView(LinearLayout(c).apply {
-                    setPadding(0, Ui.dp(c, 6), 0, 0)
-                    addView(Ui.text(c, app, 16f), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                    addView(Ui.text(c, "$n×", 16f, Ui.MUTED))
-                })
-            }
-        })
-        page.addView(Ui.card(c).apply {
-            addView(Ui.text(c, "Today's reminders", 18f, bold = true))
-            if (log.isEmpty()) addView(Ui.text(c,
-                if (count > 0) "$count reminders today. Times are listed from now on (this build started keeping them)." else "No reminders yet today 👍",
-                14f, Ui.MUTED).apply { setPadding(0, Ui.dp(c, 6), 0, 0) })
-            log.asReversed().forEach { r ->
-                addView(LinearLayout(c).apply {
-                    setPadding(0, Ui.dp(c, 8), 0, 0)
-                    addView(Ui.text(c, r.time, 16f, Ui.ACCENT, true), LinearLayout.LayoutParams(Ui.dp(c, 64), ViewGroup.LayoutParams.WRAP_CONTENT))
-                    addView(Ui.text(c, r.kind + if (r.app.isNotBlank()) "  ·  ${r.app}" else "", 15f),
-                        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                })
-            }
-        })
-    }
 
     /** Long habit/priority names wrap onto more lines instead of being cut off (Enter still just closes the keyboard). */
     private fun wrapText(e: EditText) {
@@ -297,16 +239,14 @@ class MainActivity : Activity() {
         root.addView(Ui.text(c, "Phone Limiter", 30f, bold = true))
         root.addView(Ui.text(c, "Take breaks. Sleep at night.  ·  ${BuildConfig.VERSION_NAME}", 15f, Ui.MUTED))
 
-        // Three tabs: Today (daily things), Reminders, Settings
+        // Two tabs: Today (daily things), Settings
         val today = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
-        val remindersPage = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; visibility = android.view.View.GONE }
         val settingsPage = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; visibility = android.view.View.GONE }
-        val tabToday = Ui.button(c, "Today"); val tabRem = Ui.button(c, "Reminders"); val tabSettings = Ui.button(c, "Settings")
-        val pages = listOf(today, remindersPage, settingsPage); val tabs = listOf(tabToday, tabRem, tabSettings)
+        val tabToday = Ui.button(c, "Today"); val tabSettings = Ui.button(c, "Settings")
+        val pages = listOf(today, settingsPage); val tabs = listOf(tabToday, tabSettings)
         fun showTab(t: Int) {
             pages.forEachIndexed { i, p -> p.visibility = if (i == t) android.view.View.VISIBLE else android.view.View.GONE }
             tabs.forEachIndexed { i, b -> b.background = Ui.rounded(if (i == t) Ui.ACCENT else Ui.CARD, 14f, c) }
-            if (t == 1) buildReminders(remindersPage)
         }
         tabs.forEachIndexed { i, b -> b.setOnClickListener { showTab(i) }; b.textSize = 15f }
         root.addView(LinearLayout(c).apply {
@@ -317,7 +257,7 @@ class MainActivity : Activity() {
                 })
             }
         })
-        root.addView(today); root.addView(remindersPage); root.addView(settingsPage)
+        root.addView(today); root.addView(settingsPage)
         showTab(0)
         // Gyaan: scroll-and-learn ideas (merged from the Gyaan app). Time there isn't limited.
         today.addView(Ui.card(c).apply {
@@ -594,7 +534,7 @@ class MainActivity : Activity() {
                 }
                 if (Water.isWater(Habits.name(c, i))) Habits.goalOf(Habits.name(c, i))?.let { goal ->
                     val ml = Habits.repsToday(c, i)
-                    nameCol.addView(Ui.text(c, "💧 ${Steps.fmt(ml)} / ${Steps.fmt(goal)} ml (${ml * 100 / goal}%) · tap to add", 13f, Color.parseColor("#4FC3F7")).apply {
+                    nameCol.addView(Ui.text(c, "💧 ${Steps.fmt(ml.toLong())} / ${Steps.fmt(goal.toLong())} ml (${ml * 100 / goal}%) · tap to add", 13f, Color.parseColor("#4FC3F7")).apply {
                         setPadding(Ui.dp(c, 4), 0, 0, Ui.dp(c, 4))
                         setOnClickListener { addWater(i, goal) { habitsHook?.invoke() } }
                     })
