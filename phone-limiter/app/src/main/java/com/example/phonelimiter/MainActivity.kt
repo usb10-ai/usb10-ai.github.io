@@ -64,6 +64,40 @@ class MainActivity : Activity() {
             .setNegativeButton("Cancel", null).show()
     }
 
+    /** Hydration: quick +250 ml glass / +500 ml bottle, or a custom amount / fix today's total. */
+    private fun addWater(i: Int, goal: Int, done: () -> Unit) {
+        val c = this
+        val now = Habits.repsToday(c, i)
+        fun add(ml: Int) {
+            val total = now + ml
+            val grown = Habits.setRepsToday(c, i, total)
+            if (grown != null) Toast.makeText(c, "🎉 10-day streak! From tomorrow: $grown (streak starts again)", Toast.LENGTH_LONG).show()
+            else Toast.makeText(c, "💧 +$ml ml · ${Steps.fmt(total)} / ${Steps.fmt(goal)} ml", Toast.LENGTH_SHORT).show()
+            if (total >= goal && now < goal) Celebrate.tick(c, fxLayer, habits = true)
+            Badges.onHabitToggled(c); UsageService.refresh(c); done()
+        }
+        val days = Habits.last7(c, i)
+        val box = LinearLayout(c).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(Ui.dp(c, 24), Ui.dp(c, 8), Ui.dp(c, 24), 0)
+            addView(TextView(c).apply {
+                textSize = 14f
+                text = "Last 7 days (ml):\n" +
+                    days.joinToString("   ") { (d, n) -> "${d.dayOfWeek.name.take(3).lowercase().replaceFirstChar { it.uppercase() }} $n" } +
+                    "\nAverage: ${Math.round(days.sumOf { it.second } / 7.0)} ml"
+            })
+        }
+        val dlg = android.app.AlertDialog.Builder(c)
+            .setTitle("💧 Hydration — ${Steps.fmt(now)} / ${Steps.fmt(goal)} ml")
+            .setView(box)
+            .setNegativeButton("Close", null).create()
+        listOf("🥛 Glass  +250 ml" to { add(250) }, "🍶 Bottle  +500 ml" to { add(500) },
+               "✏️ Custom amount / edit today" to { enterReps(i, goal, done) }).forEach { (t, f) ->
+            box.addView(Button(c).apply { text = t; isAllCaps = false; textSize = 16f; setOnClickListener { dlg.dismiss(); f() } },
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dp(c, 6) })
+        }
+        dlg.show()
+    }
+
     /** Dialog to log how many reps were done: "Add" adds to today's total, "Set total" replaces it. */
     private fun enterReps(i: Int, goal: Int, done: () -> Unit) {
         val c = this
@@ -253,6 +287,7 @@ class MainActivity : Activity() {
                 arrayOf(Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.ACTIVITY_RECOGNITION)
             else arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
         val c = this
+        Water.ensureHabit(c)
         val stepLabelUpdaters = ArrayList<() -> Unit>() // live step counts in the habits list
         val root = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
@@ -557,7 +592,13 @@ class MainActivity : Activity() {
                     show(); stepLabelUpdaters.add(::show)
                     nameCol.addView(label)
                 }
-                Habits.goalOf(Habits.name(c, i))?.let { goal ->
+                if (Water.isWater(Habits.name(c, i))) Habits.goalOf(Habits.name(c, i))?.let { goal ->
+                    val ml = Habits.repsToday(c, i)
+                    nameCol.addView(Ui.text(c, "💧 ${Steps.fmt(ml)} / ${Steps.fmt(goal)} ml (${ml * 100 / goal}%) · tap to add", 13f, Color.parseColor("#4FC3F7")).apply {
+                        setPadding(Ui.dp(c, 4), 0, 0, Ui.dp(c, 4))
+                        setOnClickListener { addWater(i, goal) { habitsHook?.invoke() } }
+                    })
+                } else Habits.goalOf(Habits.name(c, i))?.let { goal ->
                     nameCol.addView(Ui.text(c, "✍️ ${Habits.repsToday(c, i)} / $goal today · 7-day avg ${Math.round(Habits.last7(c, i).sumOf { it.second } / 7.0)} · tap to enter", 13f, Color.parseColor("#7FD1B9")).apply {
                         setPadding(Ui.dp(c, 4), 0, 0, Ui.dp(c, 4))
                         setOnClickListener { enterReps(i, goal) { habitsHook?.invoke() } }
