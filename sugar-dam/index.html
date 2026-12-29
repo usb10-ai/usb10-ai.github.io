@@ -191,11 +191,11 @@ function moves(){
   return out.sort((x,y)=>x.score-y.score);
 }
 // Set a plan going: cells vanish one by one as the blast reaches them (see blastStep)
-let pending=[],effects=[],stuck=false,told={};
+let pending=[],effects=[],stuck=false,told={},tapped=null;
 function run(p){
   const n=p.hit.size;
   for(const[k,s]of p.keeps){const t=cells[k];t.s=s;t.pop=1;if(s===RAINBOW)t.k=RAIN;
-    if(!told[s]){told[s]=1;say({[ROW]:'Striped candy! Match it to blast the whole row.',[COLUMN]:'Striped candy! Match it to blast the whole column.',[WRAP]:'Wrapped candy! Match it to blast everything around it.',[RAINBOW]:'Rainbow ball! Swap it with a candy to clear that colour.'}[s],3.4)}
+    if(!told[s]){told[s]=1;say({[ROW]:'Striped candy! Tap or match it to blast the whole row.',[COLUMN]:'Striped candy! Tap or match it to blast the whole column.',[WRAP]:'Wrapped candy! Tap or match it to blast everything around it.',[RAINBOW]:'Rainbow ball! Swap it with a candy to clear that colour, or just tap it.'}[s],3.4)}
     tone(520,.3,'triangle',.14,1040)}
   pending=[...p.hit].map(([i,t])=>({i,t}));
   for(const f of p.fx)effects.push({...f,l:f.f==='box'?.45:.38,on:false});
@@ -206,6 +206,7 @@ function run(p){
   hint=null;idle=0;sel=null;stuck=false;
 }
 function blastStep(dt){
+  if(tapped&&busy<=0&&!pending.length){const i=cells.indexOf(tapped);tapped=null;if(i>=0)fire(i)}
   for(const f of effects){f.t-=dt;if(f.t<=0){
     if(!f.on){f.on=true;if(!calm)shake=Math.max(shake,f.f==='box'?6+f.n*2:f.f==='zap'?2:4);
       if(f.f==='box')tone(130,.4,'sawtooth',.16,38);else if(f.f==='zap')tone(900+rnd(500),.09,'square',.035,300);else tone(950,.32,'sawtooth',.08,140)}
@@ -239,14 +240,15 @@ function trySwap(a,b){
   },190);
 }
 function fire(i){
-  if(!stuck||busy>0||mode!=='play')return;
-  started=true;const p=expand(new Map([[i,0]]));p.flush();run(p);
+  if(mode!=='play'||!cells[i]?.s)return;
+  if(busy>0||pending.length){tapped=cells[i];return} // goes off as soon as the current blast ends
+  tapped=null;started=true;$('tip').textContent='';const p=expand(new Map([[i,0]]));p.flush();run(p);
 }
 
 /* ---------- Level set-up ---------- */
 function begin(n,saved){
   level=n;L={...levelOf(n)};wall=saved?.wall??WALL0;drained=saved?.drained??0;
-  bits=[];balls=[];pending=[];effects=[];stuck=false;mode='play';started=false;sel=cur=hint=null;busy=idle=flow=shake=jam=0;picked=false;
+  bits=[];balls=[];pending=[];effects=[];stuck=false;tapped=null;mode='play';started=false;sel=cur=hint=null;busy=idle=flow=shake=jam=0;picked=false;
   puff={x:0,y:0,vy:0,a:0};
   if(saved)cells=saved.cells.map(t=>t&&tile(...t));
   else{
@@ -670,7 +672,7 @@ cv.addEventListener('pointermove',e=>{
 });
 cv.addEventListener('pointerup',()=>{
   if(!down)return;const i=down.i;down=null;
-  if(sel!==null&&sel!==i&&near(sel,i))trySwap(sel,i);else if(stuck&&cells[i]?.s)fire(i);else sel=sel===i?null:i;
+  if(sel!==null&&sel!==i&&near(sel,i))trySwap(sel,i);else if(cells[i]?.s)fire(i);else sel=sel===i?null:i;
 });
 cv.addEventListener('pointercancel',()=>{down=null});
 cv.addEventListener('keydown',e=>{
@@ -679,7 +681,7 @@ cv.addEventListener('keydown',e=>{
     const c=cur%N+d[0],r=(cur/N|0)+d[1];if(c<0||r<0||c>=N||r>=N)return;
     const to=r*N+c;if(picked)trySwap(cur,to);cur=to}
   else if((e.key==='Enter'||e.key===' ')&&cur!==null){e.preventDefault();
-    if(stuck&&cells[cur]?.s)fire(cur);else{picked=!picked&&movable(cur);sel=picked?cur:null}}
+    if(cells[cur]?.s)fire(cur);else{picked=!picked&&movable(cur);sel=picked?cur:null}}
 });
 $('go').onclick=()=>{begin(mode==='won'?level+1:level);cv.focus({preventScroll:true})};
 $('again').onclick=()=>begin(level);
