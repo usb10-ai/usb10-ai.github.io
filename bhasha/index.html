@@ -333,6 +333,8 @@ main.has-nav{padding-bottom:96px}
 .prompt.read{align-items:flex-start}
 .prompt.read .reader{font-size:3.2rem;line-height:1;flex:none}
 .prompt.read .bubble{flex:1}
+.blank{display:inline-block;min-width:3.2em;border-bottom:3px solid var(--sky);text-align:center;color:var(--sky);font-weight:900;padding:0 4px;margin:0 2px}
+.blank.on{border-bottom-style:solid}
 .piece-note{background:color-mix(in srgb,var(--gold) 18%,var(--surface));border-radius:12px;padding:8px 12px;font-size:.9rem!important;color:var(--ink)!important}
 .btn.gold{background:var(--gold);box-shadow:0 4px 0 var(--gold-dark);color:#2b2208}
 .milestone{min-height:100dvh;display:flex;align-items:center;text-align:center;position:relative;overflow:hidden;background:var(--bg)}
@@ -399,32 +401,32 @@ const C = window.COURSES;
 const EN_UI = { newWord: "New word", newPhrase: "New phrase", whatMean: "What does this mean?", selectTrans: "Select the correct translation",
   listen: "Listen", whatHear: "What do you hear?", writeEn: "Write this in English", translate: "Translate this sentence",
   readRespond: "Read and respond", tapPairs: "Tap the matching pairs", matchWords: "Match the words", check: "Check",
-  cont: "Continue", correctAns: "Correct answer:", matchHint: "Tap an English word, then its meaning." };
+  cont: "Continue", correctAns: "Correct answer:", matchHint: "Tap an English word, then its meaning.", fillBlank: "Complete the sentence" };
 const UIX = {
   te: { from: "తెలుగు ద్వారా", newWord: "కొత్త పదం", newPhrase: "కొత్త వాక్యం", whatMean: "దీని అర్థం ఏమిటి?", selectTrans: "సరైన అనువాదాన్ని ఎంచుకోండి",
     listen: "వినండి", whatHear: "మీకు ఏమి వినిపిస్తోంది?", writeEn: "దీన్ని ఇంగ్లీషులో రాయండి", translate: "ఈ వాక్యాన్ని అనువదించండి",
     readRespond: "చదివి జవాబివ్వండి", tapPairs: "సరిపోయే జతలను నొక్కండి", matchWords: "పదాలను జతపరచండి", check: "సరిచూడండి",
-    cont: "కొనసాగించండి", correctAns: "సరైన జవాబు:", matchHint: "ఒక ఇంగ్లీష్ పదాన్ని, తర్వాత దాని అర్థాన్ని నొక్కండి." },
+    cont: "కొనసాగించండి", correctAns: "సరైన జవాబు:", matchHint: "ఒక ఇంగ్లీష్ పదాన్ని, తర్వాత దాని అర్థాన్ని నొక్కండి.", fillBlank: "వాక్యాన్ని పూర్తి చేయండి" },
   or: { from: "ଓଡ଼ିଆ ମାଧ୍ୟମରେ", newWord: "ନୂଆ ଶବ୍ଦ", newPhrase: "ନୂଆ ବାକ୍ୟ", whatMean: "ଏହାର ଅର୍ଥ କ'ଣ?", selectTrans: "ଠିକ୍ ଅନୁବାଦ ବାଛନ୍ତୁ",
     listen: "ଶୁଣନ୍ତୁ", whatHear: "ଆପଣ କ'ଣ ଶୁଣୁଛନ୍ତି?", writeEn: "ଏହାକୁ ଇଂରାଜୀରେ ଲେଖନ୍ତୁ", translate: "ଏହି ବାକ୍ୟର ଅନୁବାଦ କରନ୍ତୁ",
     readRespond: "ପଢ଼ି ଉତ୍ତର ଦିଅନ୍ତୁ", tapPairs: "ମେଳ ଖାଉଥିବା ଯୋଡ଼ି ଦବାନ୍ତୁ", matchWords: "ଶବ୍ଦ ମେଳ କରନ୍ତୁ", check: "ଯାଞ୍ଚ କରନ୍ତୁ",
-    cont: "ଆଗକୁ ଯାଆନ୍ତୁ", correctAns: "ଠିକ୍ ଉତ୍ତର:", matchHint: "ଗୋଟିଏ ଇଂରାଜୀ ଶବ୍ଦ, ତା'ପରେ ତାହାର ଅର୍ଥ ଦବାନ୍ତୁ।" },
+    cont: "ଆଗକୁ ଯାଆନ୍ତୁ", correctAns: "ଠିକ୍ ଉତ୍ତର:", matchHint: "ଗୋଟିଏ ଇଂରାଜୀ ଶବ୍ଦ, ତା'ପରେ ତାହାର ଅର୍ଥ ଦବାନ୍ତୁ।", fillBlank: "ବାକ୍ୟଟି ସମ୍ପୂର୍ଣ୍ଣ କରନ୍ତୁ" },
   ta: { from: "தமிழ் வழியாக", newWord: "புதிய சொல்", newPhrase: "புதிய சொற்றொடர்", whatMean: "இதன் பொருள் என்ன?", selectTrans: "சரியான மொழிபெயர்ப்பைத் தேர்ந்தெடுக்கவும்",
     listen: "கேளுங்கள்", whatHear: "நீங்கள் என்ன கேட்கிறீர்கள்?", writeEn: "இதை ஆங்கிலத்தில் எழுதுங்கள்", translate: "இந்த வாக்கியத்தை மொழிபெயர்க்கவும்",
     readRespond: "படித்துப் பதிலளிக்கவும்", tapPairs: "பொருந்தும் ஜோடிகளைத் தட்டவும்", matchWords: "சொற்களைப் பொருத்தவும்", check: "சரிபார்",
-    cont: "தொடரவும்", correctAns: "சரியான பதில்:", matchHint: "ஒரு ஆங்கிலச் சொல்லைத் தட்டி, பிறகு அதன் பொருளைத் தட்டவும்." },
+    cont: "தொடரவும்", correctAns: "சரியான பதில்:", matchHint: "ஒரு ஆங்கிலச் சொல்லைத் தட்டி, பிறகு அதன் பொருளைத் தட்டவும்.", fillBlank: "வாக்கியத்தை நிறைவு செய்யுங்கள்" },
   kn: { from: "ಕನ್ನಡದ ಮೂಲಕ", newWord: "ಹೊಸ ಪದ", newPhrase: "ಹೊಸ ವಾಕ್ಯ", whatMean: "ಇದರ ಅರ್ಥವೇನು?", selectTrans: "ಸರಿಯಾದ ಅನುವಾದವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
     listen: "ಕೇಳಿ", whatHear: "ನಿಮಗೆ ಏನು ಕೇಳಿಸುತ್ತಿದೆ?", writeEn: "ಇದನ್ನು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಬರೆಯಿರಿ", translate: "ಈ ವಾಕ್ಯವನ್ನು ಅನುವಾದಿಸಿ",
     readRespond: "ಓದಿ ಉತ್ತರಿಸಿ", tapPairs: "ಹೊಂದುವ ಜೋಡಿಗಳನ್ನು ಒತ್ತಿ", matchWords: "ಪದಗಳನ್ನು ಹೊಂದಿಸಿ", check: "ಪರಿಶೀಲಿಸಿ",
-    cont: "ಮುಂದುವರಿಸಿ", correctAns: "ಸರಿಯಾದ ಉತ್ತರ:", matchHint: "ಒಂದು ಇಂಗ್ಲಿಷ್ ಪದವನ್ನು, ನಂತರ ಅದರ ಅರ್ಥವನ್ನು ಒತ್ತಿ." },
+    cont: "ಮುಂದುವರಿಸಿ", correctAns: "ಸರಿಯಾದ ಉತ್ತರ:", matchHint: "ಒಂದು ಇಂಗ್ಲಿಷ್ ಪದವನ್ನು, ನಂತರ ಅದರ ಅರ್ಥವನ್ನು ಒತ್ತಿ.", fillBlank: "ವಾಕ್ಯವನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ" },
   mr: { from: "मराठीतून", newWord: "नवीन शब्द", newPhrase: "नवीन वाक्य", whatMean: "याचा अर्थ काय?", selectTrans: "योग्य भाषांतर निवडा",
     listen: "ऐका", whatHear: "तुम्हाला काय ऐकू येते?", writeEn: "हे इंग्रजीत लिहा", translate: "या वाक्याचे भाषांतर करा",
     readRespond: "वाचा आणि उत्तर द्या", tapPairs: "जुळणाऱ्या जोड्यांवर टॅप करा", matchWords: "शब्द जुळवा", check: "तपासा",
-    cont: "पुढे चला", correctAns: "योग्य उत्तर:", matchHint: "एक इंग्रजी शब्द, मग त्याचा अर्थ टॅप करा." },
+    cont: "पुढे चला", correctAns: "योग्य उत्तर:", matchHint: "एक इंग्रजी शब्द, मग त्याचा अर्थ टॅप करा.", fillBlank: "वाक्य पूर्ण करा" },
   ml: { from: "മലയാളത്തിലൂടെ", newWord: "പുതിയ വാക്ക്", newPhrase: "പുതിയ വാചകം", whatMean: "ഇതിന്റെ അർത്ഥം എന്താണ്?", selectTrans: "ശരിയായ വിവർത്തനം തിരഞ്ഞെടുക്കുക",
     listen: "കേൾക്കുക", whatHear: "നിങ്ങൾ എന്താണ് കേൾക്കുന്നത്?", writeEn: "ഇത് ഇംഗ്ലീഷിൽ എഴുതുക", translate: "ഈ വാചകം വിവർത്തനം ചെയ്യുക",
     readRespond: "വായിച്ച് മറുപടി നൽകുക", tapPairs: "ചേരുന്ന ജോഡികൾ ടാപ്പ് ചെയ്യുക", matchWords: "വാക്കുകൾ ചേർക്കുക", check: "പരിശോധിക്കുക",
-    cont: "തുടരുക", correctAns: "ശരിയായ ഉത്തരം:", matchHint: "ഒരു ഇംഗ്ലീഷ് വാക്ക്, പിന്നെ അതിന്റെ അർത്ഥം ടാപ്പ് ചെയ്യുക." }
+    cont: "തുടരുക", correctAns: "ശരിയായ ഉത്തരം:", matchHint: "ഒരു ഇംഗ്ലീഷ് വാക്ക്, പിന്നെ അതിന്റെ അർത്ഥം ടാപ്പ് ചെയ്യുക.", fillBlank: "വാചകം പൂർത്തിയാക്കുക" }
 };
 const EN_ALPHABET = {
   vowels: [["A","ay"],["E","ee"],["I","eye"],["O","oh"],["U","you"]],
@@ -848,6 +850,35 @@ function readRespond(s, pool) {
   return { type: "mcq", qtype: T("readRespond"), title: "", item: s, mode: "read", who: READERS[Math.random() * READERS.length | 0],
     options: opts.map(o => ({ html: mean(o.e), key: o.e })), answer: s.e, reveal: s.e };
 }
+/* Complete the sentence: one word of a sentence is missing; pick it from four words. */
+const PUNCT = /^([^?.!,।]*)([?.!,।]*)$/;
+function fillBlank(s, sentPool, itemPool) {
+  const words = tokens(s.n);
+  if (words.length < 2) return null;
+  const bare = w => (w.match(PUNCT) || [w, w, ""])[1];
+  const skip = new Set(["a", "an", "the", "is", "am", "are", "i", "to", "of"]);
+  let idx = shuffle(words.map((w, i) => i)).filter(i => bare(words[i]).length > 1);
+  const good = idx.filter(i => !skip.has(bare(words[i]).toLowerCase()));
+  idx = good.length ? good : idx;
+  if (!idx.length) return null;
+  const at = idx[0], answer = bare(words[at]), low = answer.toLowerCase();
+  const seen = new Set([low]), opts = [answer];
+  const cands = shuffle([...sentPool.flatMap(z => tokens(z.n)), ...itemPool.filter(z => !z.n.includes(" ")).map(z => z.n)]);
+  for (const c of cands) {
+    const w = bare(c); if (w.length < 2 || /[()]/.test(w) || seen.has(w.toLowerCase()) || words.some(x => bare(x).toLowerCase() === w.toLowerCase())) continue;
+    seen.add(w.toLowerCase()); opts.push(sameCase(w, answer)); if (opts.length >= 4) break;
+  }
+  if (opts.length < 3) return null;
+  return { type: "mcq", qtype: T("fillBlank"), title: "", item: s, mode: "fill", before: words.slice(0, at).join(" "),
+    after: (words[at].slice(answer.length) + " " + words.slice(at + 1).join(" ")).trim(),
+    options: shuffle(opts).map(w => ({ html: nat(w, "n"), key: w })), answer, reveal: s.n, revealSub: [s.t, s.e].filter(Boolean).join(" — ") };
+}
+// English choices take the answer's capitalisation, so a capital letter never gives the answer away
+function sameCase(w, like) {
+  if (!/^[A-Za-z]/.test(w) || !/^[A-Za-z]/.test(like) || w === w.toUpperCase() && w.length > 1 && w !== "I") return w;
+  return like[0] === like[0].toUpperCase() ? w[0].toUpperCase() + w.slice(1) : w[0].toLowerCase() + w.slice(1);
+}
+const addFill = (ex, s, sentPool, itemPool) => { const f = s && fillBlank(s, sentPool, itemPool); if (f) ex.push(f); };
 function matchPairs(items) {
   return { type: "match", qtype: T("tapPairs"), title: "", pairs: pick(items, Math.min(5, items.length)) };
 }
@@ -873,6 +904,7 @@ function buildLesson(unitIdx, lessonIdx) {
     ex.push(matchPairs(focus.concat(pick(earlier, Math.max(0, 5 - focus.length)))));
     const s1 = sents[step.chunk % Math.max(1, sents.length)];
     if (s1 && step.chunk > 0) ex.push(buildToEnglish(s1, prior));
+    if (step.chunk > 0) addFill(ex, sents[(step.chunk + 1) % Math.max(1, sents.length)], prior, pool);
   } else if (step.kind === "phrases") {
     for (const s of sents) {
       if (!seen[s.n]) ex.push({ type: "intro", qtype: T("newPhrase"), item: s });
@@ -880,12 +912,14 @@ function buildLesson(unitIdx, lessonIdx) {
     }
     for (const s of pick(sents, Math.min(4, sents.length))) ex.push(buildToNative(s, prior, items));
     for (const s of pick(sents, 2)) ex.push(readRespond(s, prior));
+    for (const s of pick(sents, 2)) addFill(ex, s, prior, pool);
   } else {
     for (const it of pick(items, 5)) ex.push(mcqTranslate(it, pool));
     for (const it of pick(items, 3)) ex.push(listen ? mcqListen(it, items) : mcqMeaning(it, pool));
     ex.push(matchPairs(items));
     for (const s of pick(sents, 4)) ex.push(Math.random() < .6 ? buildToNative(s, prior, items) : buildToEnglish(s, prior));
     if (sents.length) ex.push(readRespond(pick(sents, 1)[0], prior));
+    for (const s of pick(sents, 2)) addFill(ex, s, prior, pool);
   }
   return ex;
 }
@@ -899,6 +933,7 @@ function buildPractice() {
   ex.push(matchPairs(items));
   for (const s of pick(sents, 3)) ex.push(Math.random() < .5 ? buildToNative(s, sents, items) : buildToEnglish(s, sents));
   for (const s of pick(sents, 2)) ex.push(readRespond(s, sents));
+  for (const s of pick(sents, 2)) addFill(ex, s, sents, pool);
   return shuffle(ex.filter(e => e.type !== "match")).concat(ex.filter(e => e.type === "match"));
 }
 function buildLetterQuiz(kind) {
@@ -1216,6 +1251,9 @@ function showEx() {
         ${sp ? `<button class="speak" data-speak="${esc(ex.item.n)}" aria-label="Play" style="float:left;margin:0 10px 4px 0;width:36px;height:36px">🔊</button>` : ""}
         ${nat(ex.item.n, "n")}${S.translit ? `<span class="t">${esc(ex.item.t)}</span>` : ""}</div></div>
         <p style="font-weight:900;font-size:1.1rem;margin:0 0 12px">${mean(Tp("whatMean"))}</p>`;
+    } else if (ex.mode === "fill") {
+      inner += `<div class="prompt"><div class="mascot">🦚</div><div class="bubble"><span class="n ${L()}" lang="${course().base ? "en" : L()}" style="font-size:1.25rem">${esc(ex.before)}
+        <span class="blank" id="blank">&nbsp;</span> ${esc(ex.after)}</span><span class="t">${mean(ex.item.e)}</span></div></div>`;
     } else if (ex.mode === "listen") {
       inner += `<button class="speak big" data-speak="${esc(ex.item.n)}" aria-label="Play again">🔊</button>
         <div style="text-align:center;margin:-14px 0 20px"><button class="stat" data-speak-slow="${esc(ex.item.n)}" style="margin:auto;color:var(--sky)">🐢 slower</button></div>`;
@@ -1292,7 +1330,7 @@ function feedback(ok) {
   if (ok) countCorrect();
   const foot = $("#foot"), fb = $("#fb"), go = $("#go");
   foot.classList.add(ok ? "right" : "wrong");
-  const isNat = ex.mode === "e2n" || ex.mode === "listen" || ex.target === "n";
+  const isNat = ex.mode === "e2n" || ex.mode === "listen" || ex.mode === "fill" || ex.target === "n";
   const ans = isNat ? nat(ex.reveal) : ex.mode === "letter" ? esc(ex.reveal) : mean(ex.reveal);
   const sub = ex.revealSub && S.translit || ex.mode === "listen" ? `<br><small>${esc(ex.revealSub || "")}</small>` : "";
   const praise = R.combo >= 5 && R.combo % 5 === 0 ? `🔥 ${R.combo} in a row!` : ["Excellent!", "Great job!", "Correct!", "Nice!", "Well done!"][Math.random() * 5 | 0];
@@ -1304,7 +1342,7 @@ function feedback(ok) {
     $(".hearts").textContent = "❤️ " + R.hearts;
     $(".lbody .wrap").classList.add("shake");
   }
-  if (ok && canSpeak(L()) && (ex.mode === "e2n" || ex.target === "n")) setTimeout(() => speak(ex.answer), 450);
+  if (ok && canSpeak(L()) && (ex.mode === "e2n" || ex.mode === "fill" || ex.target === "n")) setTimeout(() => speak(ex.mode === "fill" ? ex.item.n : ex.answer), 450);
   R.lastOk = ok;
 }
 
@@ -1452,6 +1490,7 @@ document.addEventListener("click", e => {
     document.querySelectorAll("[data-opt]").forEach(b => b.classList.toggle("sel", b === t));
     $("#go").disabled = false;
     const o = ex.options[R.sel]; if (o.speak) speak(o.speak);
+    if (ex.mode === "fill") { const bl = $("#blank"); if (bl) { bl.textContent = o.key; bl.classList.add("on"); } }
     return;
   }
   if (t.dataset.tile != null) { sfx("select"); R.built.push(+t.dataset.tile); if (ex.target === "n") speak(ex.bank[+t.dataset.tile]); updateBuildUI(); return; }
