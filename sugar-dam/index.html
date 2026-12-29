@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sugar Dam</title>
+<meta name="claude:search" content="Sugar Dam is a match-3 rescue puzzle game. Swap candies in a biscuit dam to match three, tunnel through it and drain the candy avalanche before the sliding wall pushes Puff the marshmallow into molten caramel. Physics candy, levels, drills and bombs, in a chocolate and raspberry cartoon style; plays by touch, mouse or keyboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap">
+<style>
+:root{--rasp:#6d1240;--deep:#430a29;--cream:#fff1dc;--choc:#3a1a12;--gold:#ffc233}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:radial-gradient(circle at 50% 35%,#a01f5c,var(--rasp) 45%,var(--deep));color:var(--cream);font:17px/1.4 "Lilita One","Trebuchet MS",sans-serif;overflow:hidden;display:flex;flex-direction:column;align-items:center;-webkit-user-select:none;user-select:none}
+header{width:100%;max-width:560px;display:flex;align-items:center;gap:6px;padding:6px 10px;flex:none}
+h1{font-size:22px;line-height:1.05;font-weight:400;margin:0;flex:1}
+#lv{min-width:66px;text-align:center}
+button{font:inherit;color:var(--choc);background:var(--gold);border:0;border-radius:14px;min-height:44px;min-width:44px;cursor:pointer;box-shadow:inset 0 -4px #d98a12}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,canvas:focus-visible{outline:3px solid #fff;outline-offset:2px}
+header button{background:#8f2458;color:var(--cream);box-shadow:inset 0 -4px #57103a;display:grid;place-items:center;padding:0}
+header svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+main{flex:1;min-height:0;width:100%;display:grid;place-items:center;position:relative;padding-bottom:6px}
+canvas{display:block;touch-action:none;border-radius:16px;box-shadow:0 8px 40px #0007;cursor:pointer}
+#tip{position:absolute;left:50%;top:14%;transform:translateX(-50%);width:max-content;max-width:min(330px,90%);background:var(--cream);color:var(--choc);padding:9px 16px;border-radius:16px;text-align:center;pointer-events:none;transition:opacity .3s}
+#tip:empty{opacity:0}
+#dlg{position:absolute;inset:0;display:grid;place-items:center;background:#2b0619a6;border-radius:16px}
+#dlg[hidden]{display:none}
+#card{background:var(--cream);color:var(--choc);border-radius:28px;padding:24px;text-align:center;width:min(310px,88%);box-shadow:0 10px 0 #d9a978}
+#card h2{font-size:36px;line-height:1.05;font-weight:400;margin:0}
+#card p{margin:10px 0 18px}
+#stars{font-size:46px;line-height:1.2;color:var(--gold);-webkit-text-stroke:2px #b96a0c;letter-spacing:4px}
+#stars i{font-style:normal;color:#e8d3b4;-webkit-text-stroke-color:#c9ab82}
+#go{width:100%;font-size:22px;min-height:54px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Sugar Dam</h1>
+  <button id="prev" aria-label="Previous level"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <span id="lv">Level 1</span>
+  <button id="next" aria-label="Next level"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button id="again" aria-label="Restart level"><svg viewBox="0 0 24 24"><path d="M5 12a7.5 7.5 0 1 0 2.5-5.600M8 2v5h5"/></svg></button>
+  <button id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M17 9q3 3 0 6"/></svg></button>
+</header>
+<main>
+  <canvas id="c" tabindex="0" aria-label="Game board. Arrow keys move the cursor, Enter picks up a candy, then an arrow key swaps it."></canvas>
+  <div id="tip" role="status"></div>
+  <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dt" hidden><div id="card">
+    <div id="stars"></div><h2 id="dt"></h2><p id="dp"></p><button id="go"></button>
+  </div></div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i), cv=$('c'), g=cv.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rnd=n=>Math.random()*n, pick=n=>rnd(n)|0, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------- World layout, in world units ---------- */
+const W=400,H=750, T=35,N=8;              // tile size, N x N dam
+const GX=106,GY=370,RX=GX+N*T,GB=GY+N*T;  // dam box
+const LINTEL=70,WALL0=236,PIT0=12,PIT1=94; // roof underside, wall start, caramel pit
+const FALL=134;                           // wall position at which Puff is off the ledge
+const BR=7.7,MAXB=350;                    // loose candy radius and count
+const rampY=x=>714-(x-PIT1)*.14;
+
+/* ---------- Levels ---------- */
+// time: seconds to be pushed off; notch: cells already open [col,row]
+const LEVELS=[
+ {colors:3,time:75,goal:90, stones:0,notch:[[5,0],[6,0],[7,0],[6,1],[7,1],[6,2],[7,2],[6,3]]},
+ {colors:3,time:65,goal:110,stones:0,notch:[[6,0],[7,0],[4,1],[5,1],[6,1],[4,2],[5,2]]},
+ {colors:3,time:62,goal:120,stones:4,notch:[[4,0],[5,0],[4,1],[5,1]]},
+ {colors:4,time:75,goal:120,stones:0,notch:[[5,0],[6,0],[7,0],[7,1],[7,2]]},
+ {colors:4,time:70,goal:130,stones:5,notch:[[4,0],[7,0],[4,1],[7,1],[4,2],[7,2]]},
+ {colors:4,time:65,goal:140,stones:7,notch:[[5,0],[6,0]]}
+];
+const levelOf=n=>{
+  if(n<=LEVELS.length)return LEVELS[n-1];
+  const k=n-LEVELS.length;
+  return{colors:n%4===0?5:4,time:Math.max(48,68-k*1.5)+(n%4===0?12:0),goal:Math.min(220,140+k*8),stones:Math.min(14,5+k),notch:[[4+n%4,0],[4+n%4,1]]};
+};
+
+/* ---------- State ---------- */
+let level=1,best=1,L,cells,balls,bits,wall,drained,mode,clock=0,busy=0,idle=0,started,shake=0,flow=0,sel=null,cur=null,hint=null,puff,steam=0,sound=true,picked=false,tipT=0,endT=0;
+try{best=clamp(+localStorage.getItem('sugardam.best')||1,1,999);sound=localStorage.getItem('sugardam.sound')!=='0'}catch{}
+const store=(k,v)=>{try{localStorage.setItem('sugardam.'+k,v)}catch{}};
+const at=(c,r)=>c>=0&&r>=0&&c<N&&r<N?cells[r*N+c]:undefined;
+const put=(c,r,v)=>{cells[r*N+c]=v};
+const tile=(k,s=0)=>({k,s,ox:0,oy:0,pop:0});
+const STONE=9;
+
+/* ---------- Sound ---------- */
+let ac;
+function tone(f,d=.12,type='sine',v=.12,to=f){
+  if(!sound)return;
+  try{ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+    const o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime;
+    o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);
+    a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(a).connect(ac.destination);o.start();o.stop(t+d)}catch{}
+}
+const tune=(a,gap=90)=>a.forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.14),i*gap));
+
+/* ---------- Match-3 rules (cleared cells stay open: it is a dam, nothing falls in) ---------- */
+function runs(){
+  const out=[];
+  for(const [dc,dr] of [[1,0],[0,1]])for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    const k=at(c,r)?.k;if(k===undefined||k===STONE||at(c-dc,r-dr)?.k===k)continue;
+    let n=1;while(at(c+dc*n,r+dr*n)?.k===k)n++;
+    if(n>2)out.push(Array.from({length:n},(_,i)=>(r+dr*i)*N+c+dc*i));
+  }
+  return out;
+}
+const swapCells=(a,b)=>{[cells[a],cells[b]]=[cells[b],cells[a]]};
+const movable=i=>cells[i]&&cells[i].k!==STONE;
+// Fewest solid tiles left between the candy and the bottom of the dam
+function depth(open){
+  let row=Array.from({length:N},(_,c)=>c*T+GX>WALL0?0:9);
+  for(let r=0;r<N;r++){
+    const cost=c=>{const i=r*N+c,t=cells[i];return!t||open?.has(i)?0:t.k===STONE?1.6:1};
+    row=row.map((v,c)=>v+cost(c));
+    for(let c=1;c<N;c++)row[c]=Math.min(row[c],row[c-1]+cost(c));
+    for(let c=N-2;c>=0;c--)row[c]=Math.min(row[c],row[c+1]+cost(c));
+  }
+  return Math.min(...row);
+}
+function moves(){
+  const out=[];
+  for(let i=0;i<N*N;i++)for(const d of[1,N]){
+    const j=i+d;if((d===1&&i%N===N-1)||j>=N*N||!movable(i)||!movable(j)||cells[i].k===cells[j].k)continue;
+    swapCells(i,j);const m=runs();
+    if(m.length)out.push({a:i,b:j,score:depth(blast(new Set(m.flat())))-m.flat().length*.01});
+    swapCells(i,j);
+  }
+  return out.sort((x,y)=>x.score-y.score);
+}
+// Everything a set of cleared cells takes with it: specials, then neighbouring cookie blocks
+function blast(set,keep){
+  const q=[...set];
+  for(const i of q){
+    const t=cells[i],c=i%N,r=i/N|0,add=j=>{if(cells[j]&&!set.has(j)){set.add(j);q.push(j)}};
+    if(!t||i===keep)continue;
+    if(t.s===1)for(let y=r+1;y<N;y++)add(y*N+c);
+    if(t.s===2)for(let y=r-1;y<=r+1;y++)for(let x=c-1;x<=c+1;x++)if(x>=0&&y>=0&&x<N&&y<N)add(y*N+x);
+  }
+  for(const i of[...set]){const c=i%N,r=i/N|0;
+    for(const[x,y]of[[c-1,r],[c+1,r],[c,r-1],[c,r+1]])if(at(x,y)?.k===STONE)set.add(y*N+x)}
+  return set;
+}
+function crush(set,keep=-1,special=0){
+  blast(set,keep);
+  let n=0;
+  for(const i of set){
+    const t=cells[i];if(!t||i===keep)continue;
+    const x=GX+(i%N+.5)*T,y=GY+((i/N|0)+.5)*T;
+    burst(x,y,t.k===STONE?'#6b3a22':COL[t.k][1],7);burst(x,y,'#e7bd84',4);
+    cells[i]=null;n++;
+  }
+  if(keep>=0){const t=cells[keep];t.s=special;t.pop=1;say(special===1?'Drill! Tap it to bore straight down.':'Bomb! Tap it to blow a big hole.')}
+  wall=Math.min(WALL0,wall+n*1.3);
+  if(!calm)shake=Math.min(9,2+n);
+  [0,4,7].forEach((s,i)=>setTimeout(()=>tone(330*2**((s+n)/12),.16,'triangle',.13),i*55));
+  hint=null;idle=0;
+  if(!moves().length)refresh();
+}
+// No move left: recolour what remains, or hand over a drill where it helps
+function refresh(){
+  const live=cells.map((t,i)=>i).filter(movable);
+  if(live.some(i=>cells[i].s))return;
+  for(let n=0;n<300;n++){
+    for(const i of live)cells[i].k=pick(L.colors);
+    if(!runs().length&&moves().length){live.forEach(i=>cells[i].pop=1);say('No matches left, so the dam was reshuffled.');return}
+  }
+  if(!live.length){cells.fill(null);return}
+  let b=live[0],s=99;
+  for(const i of live){cells[i].s=1;const d=depth(blast(new Set([i])));cells[i].s=0;if(d<s){s=d;b=i}}
+  cells[b].s=1;cells[b].pop=1;say('Here is a drill. Tap it!');
+}
+function trySwap(a,b){
+  if(busy>0||mode!=='play')return;
+  sel=null;picked=false;
+  if(!movable(a)||!movable(b)){tone(150,.1,'square',.05);return}
+  const dx=(b%N-a%N)*T,dy=((b/N|0)-(a/N|0))*T;
+  const slide=()=>{swapCells(a,b);Object.assign(cells[a],{ox:dx,oy:dy});Object.assign(cells[b],{ox:-dx,oy:-dy})};
+  slide();tone(420,.07,'sine',.08);busy=.2;started=true;idle=0;hint=null;$('tip').textContent='';
+  const m=runs(),lv=L;
+  setTimeout(()=>{
+    if(mode!=='play'||L!==lv)return;
+    if(!m.length){slide();busy=.2;tone(170,.12,'square',.05);return}
+    const set=new Set(m.flat()),big=m.length>1&&set.size>4||m.some(x=>x.length>4);
+    const special=big?2:m.some(x=>x.length>3)?1:0;
+    const keep=special?(set.has(b)&&!cells[b].s?b:[...set].find(i=>!cells[i].s)??-1):-1;
+    crush(set,keep,special);
+  },190);
+}
+function fire(i){
+  if(busy>0||mode!=='play')return;
+  started=true;tone(cells[i].s===1?700:120,.35,'sawtooth',.12,60);crush(new Set([i]));sel=null;
+}
+
+/* ---------- Level set-up ---------- */
+function begin(n,saved){
+  level=n;L={...levelOf(n)};wall=saved?.wall??WALL0;drained=saved?.drained??0;
+  bits=[];balls=[];mode='play';started=false;sel=cur=hint=null;busy=idle=flow=shake=0;picked=false;
+  puff={x:0,y:0,vy:0,a:0};
+  if(saved)cells=saved.cells.map(t=>t&&tile(...t));
+  else{
+    do{
+      cells=Array.from({length:N*N},()=>tile(pick(L.colors)));
+      for(const[c,r]of L.notch)put(c,r,null);
+      for(let s=L.stones;s;){const i=N*2+pick(N*(N-2));if(movable(i)){cells[i]=tile(STONE);s--}}
+      for(let k=0,m;k<200&&(m=runs()).length;k++)for(const x of m)cells[x[1]].k=pick(L.colors);
+    }while(runs().length||moves().length<3);
+  }
+  for(let y=GY-BR;y>-20&&balls.length<MAXB;y-=BR*1.75)for(let x=wall+BR+3;x<RX-BR;x+=BR*2.02)if(y>LINTEL||x>WALL0+BR)balls.push(ball(x+rnd(2),y));
+  for(let i=0;i<260;i++)step(1/240);
+  $('lv').textContent='Level '+n;$('prev').disabled=n<2;$('next').disabled=n>=best;$('dlg').hidden=true;
+  $('tip').textContent='';
+  if(n===1)say('Swap candies to match three. Tunnel down so the avalanche can drain!',60);
+  else if(n===3)say('Cookie blocks crumble when you match beside them.',6);
+}
+const ball=(x,y)=>({x,y,px:x,py:y,k:pick(5),a:rnd(6.3)});
+function say(t,s=2.6){$('tip').textContent=t;tipT=s}
+function finish(won,lv){
+  if(L!==lv)return; // the level was restarted meanwhile
+  $('dlg').hidden=false;
+  const n=won?(endT>.66?3:endT>.33?2:1):0;
+  $('stars').innerHTML=won?[1,2,3].map(i=>i<=n?'★':'<i>★</i>').join(''):'';
+  $('dt').textContent=won?'Puff is safe!':'Sticky ending';
+  $('dp').textContent=won?(n===3?'Drained with plenty of ledge to spare.':'Tunnel sooner to keep more ledge and earn more stars.'):'The candy pushed Puff into the caramel. Aim your matches in one straight tunnel down.';
+  $('go').textContent=won?'Next level':'Try again';$('go').focus({preventScroll:true});
+}
+
+/* ---------- Loose-candy physics: position-based circles in small steps ---------- */
+const HS=18,HW=Math.ceil(W/HS)+2,HH=Math.ceil((H+80)/HS)+2,heads=new Int32Array(HW*HH),links=new Int32Array(MAXB+40);
+const boxOut=(b,x0,y0,x1,y1)=>{
+  const cx=clamp(b.x,x0,x1),cy=clamp(b.y,y0,y1),dx=b.x-cx,dy=b.y-cy,d2=dx*dx+dy*dy;
+  if(d2>=BR*BR)return;
+  if(d2>1e-6){const d=Math.sqrt(d2),k=(BR-d)/d;b.x+=dx*k;b.y+=dy*k}
+};
+function solid(b){
+  // roof over Puff, sliding wall, retracting plank
+  if(b.y<GY+2){
+    boxOut(b,0,-200,WALL0,LINTEL);
+    if(b.y>LINTEL-2&&b.x<wall+BR)b.x=wall+BR;
+  }else if(b.x<wall&&b.y<GY+BR)b.y=GY+BR;
+  if(b.x>RX-BR)b.x=RX-BR;
+  if(b.y>GY-BR&&b.y<GB+BR){
+    if(b.y<GB&&b.x<GX+BR)b.x=GX+BR;
+    const c=(b.x-GX)/T|0,r=Math.floor((b.y-GY)/T);
+    if(at(c,r)){ // centre inside a tile: leave by the nearest open side
+      const lx=b.x-GX-c*T,ly=b.y-GY-r*T;let m=1e9,f=null;
+      if(!at(c,r-1)&&ly<m){m=ly;f=()=>b.y=GY+r*T-BR}
+      if(c<N-1&&!at(c+1,r)&&T-lx<m){m=T-lx;f=()=>b.x=GX+(c+1)*T+BR}
+      if(c>0&&!at(c-1,r)&&lx<m){m=lx;f=()=>b.x=GX+c*T-BR}
+      if(!at(c,r+1)&&T-ly<m){f=()=>b.y=GY+(r+1)*T+BR}
+      f?f():b.y-=T/2;
+    }else for(let y=r-1;y<=r+1;y++)for(let x=c-1;x<=c+1;x++)if(at(x,y))boxOut(b,GX+x*T,GY+y*T,GX+x*T+T,GY+y*T+T);
+  }
+  if(b.y>GB){const f=rampY(b.x)-BR;if(b.y>f)b.y=f}
+}
+// Gentle current: in every open cell that can reach the bottom, which way is out (-1, 0 down, 1; 9 = dead end)
+const current=new Int8Array(N*N);
+function chart(){
+  current.fill(9);const q=[];
+  const visit=(c,r,d)=>{if(at(c,r)===null&&current[r*N+c]===9){current[r*N+c]=d;q.push([c,r])}};
+  for(let c=0;c<N;c++)visit(c,N-1,0);
+  for(const[c,r]of q){visit(c,r-1,0);visit(c-1,r,1);visit(c+1,r,-1)}
+}
+function step(dt){
+  const G=900*dt*dt,lim=BR*.75,jit=flow<4?.12:.02;
+  chart();
+  for(const b of balls){
+    const vx=clamp((b.x-b.px)*.997,-lim,lim),vy=clamp((b.y-b.py)*.997+G,-lim,lim);
+    let push=b.y>GB?-.05:0;
+    if(b.y>GY&&b.y<GB&&b.x>GX){const c=(b.x-GX)/T|0,d=current[((b.y-GY)/T|0)*N+c];
+      if(d===0)push=(GX+(c+.5)*T-b.x)*.0008;else if(d!==9&&d!==undefined)push=d*G*.45}
+    b.px=b.x;b.py=b.y;b.x+=vx+push+(Math.random()-.5)*jit;b.y+=vy;b.a+=vx*.09;
+  }
+  heads.fill(-1);
+  const hx=x=>clamp(x/HS+1|0,0,HW-1),hy=y=>clamp((y+80)/HS|0,0,HH-1);
+  for(let i=0;i<balls.length;i++){
+    const b=balls[i],X=hx(b.x),Y=hy(b.y);
+    for(let y=Math.max(0,Y-1);y<=Math.min(HH-1,Y+1);y++)for(let x=Math.max(0,X-1);x<=Math.min(HW-1,X+1);x++)
+      for(let j=heads[y*HW+x];j>=0;j=links[j]){
+        const o=balls[j],dx=b.x-o.x,dy=b.y-o.y,d2=dx*dx+dy*dy;
+        if(d2<4*BR*BR&&d2>1e-6){const d=Math.sqrt(d2),k=(2*BR-d)/d*.48;b.x+=dx*k;b.y+=dy*k;o.x-=dx*k;o.y-=dy*k}
+      }
+    links[i]=heads[Y*HW+X];heads[Y*HW+X]=i;
+  }
+  for(const b of balls){solid(b);
+    // lose energy on contact so the pile settles
+    const vx=b.x-b.px,vy=b.y-b.py;b.px=b.x-vx*.995;b.py=b.y-vy*.995}
+}
+
+/* ---------- Frame update ---------- */
+function burst(x,y,c,n){if(calm)n=2;for(let i=0;i<n;i++){const a=rnd(6.3),v=40+rnd(150);bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,r:2+rnd(3.5),c,l:.5+rnd(.4)})}}
+function update(dt){
+  clock+=dt;busy=Math.max(0,busy-dt);shake=Math.max(0,shake-dt*22);steam=Math.max(0,steam-dt*3);
+  if(tipT>0&&(tipT-=dt)<=0)$('tip').textContent='';
+  for(let i=0;i<4;i++)step(dt/4);
+  // caramel swallows what comes off the ramp
+  let out=0;
+  balls=balls.filter(b=>{
+    if(b.x<PIT1-2&&b.y>GB){out++;steam=1;if(rnd(1)<.5)bits.push({x:b.x-6,y:b.y-8,vx:-rnd(20),vy:-50-rnd(40),r:5+rnd(5),c:'#fff3',l:.9,up:1});return false}
+    return b.y<H+50;
+  });
+  if(out){drained+=out;if(rnd(1)<.6)tone(500+rnd(500),.05,'sine',.05)}
+  flow+=(out/dt-flow)*Math.min(1,dt*2);
+  // hopper refills the shaft from above the screen
+  if(mode==='play'&&balls.length<MAXB)for(let k=0;k<3;k++){
+    const x=WALL0+BR+4+rnd(RX-WALL0-2*BR-8),y=-24;
+    if(!balls.some(b=>Math.abs(b.y-y)<BR*2&&Math.abs(b.x-x)<BR*2))balls.push(ball(x,y));
+  }
+  if(mode==='play'&&$('dlg').hidden){
+    if(started)wall=Math.min(WALL0,wall+dt*(flow*2.2-(WALL0-FALL)/L.time));
+    idle+=dt;
+    if(!hint&&(idle>7||level===1&&!started)&&busy<=0){hint=moves()[0]??null}
+    if(drained>=L.goal){mode='won';endT=(wall-FALL)/(WALL0-FALL);tune([523,659,784,1047]);best=Math.max(best,level+1);store('best',best);setTimeout(finish,calm?300:1700,true,L)}
+    else if(wall<=FALL){mode='lost';puff={x:0,y:0,vy:-190,a:0};tone(500,.7,'triangle',.15,90);setTimeout(finish,1500,false,L)}
+  }
+  if(mode==='won')wall=Math.min(WALL0,wall+dt*40);
+  if(mode==='lost'){puff.vy+=700*dt;puff.y+=puff.vy*dt;puff.x-=62*dt;puff.a-=4*dt;
+    const y=caramelY();if(!puff.in&&GY+puff.y>y+18){puff.in=1;for(let i=0;i<4;i++)burst(52,y,'#ffb02e',8);tone(110,.4,'sine',.25,50)}}
+  for(const t of cells)if(t){const k=Math.exp(-dt*18);t.ox*=k;t.oy*=k;t.pop=Math.max(0,t.pop-dt*3)}
+  for(const p of bits){p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(!p.up)p.vy+=500*dt;else p.r+=8*dt}
+  bits=bits.filter(p=>p.l>0);
+}
+const caramelY=()=>430+240*clamp(drained/L.goal,0,1);
+
+/* ---------- Art ---------- */
+const COL=[['#ff8a93','#e8203f','#9b0b2a'],['#ffe98a','#ffb80f','#c06f00'],['#a8f08a','#2fb344','#0e6b2c'],['#8fdcff','#1f8df0','#0b48a6'],['#e0a2ff','#9a3be0','#541493']];
+const poly=(n,r,a=0,r2=r)=>Array.from({length:n},(_,i)=>{const t=a+i*2*Math.PI/n,q=i%2?r2:r;return[Math.cos(t)*q,Math.sin(t)*q]});
+const SHAPE=[ // heart, star, gumdrop square, drop, hexagon
+  p=>{p.moveTo(0,8.5);p.bezierCurveTo(-15,-1,-8,-12,0,-5);p.bezierCurveTo(8,-12,15,-1,0,8.5)},
+  p=>poly(10,10,-Math.PI/2,5.4).forEach(q=>p.lineTo(...q)),
+  p=>[[-7,-7],[7,-7],[7,7],[-7,7]].forEach(q=>p.lineTo(...q)),
+  p=>{p.moveTo(0,-10);p.bezierCurveTo(4,-4,8,-1,8,3.5);p.arc(0,3.5,6.800,0,Math.PI);p.bezierCurveTo(-8,-1,-4,-4,0,-10)},
+  p=>poly(6,9).forEach(q=>p.lineTo(...q))
+];
+function candy(p,k){ // about 28 units across, centred on 0,0
+  const[a,b,c]=COL[k];p.lineJoin='round';
+  const path=()=>{p.beginPath();SHAPE[k](p);p.closePath()};
+  p.save();p.translate(0,1.6);path();p.strokeStyle=c;p.lineWidth=7;p.stroke();p.restore();
+  const f=p.createLinearGradient(0,-13,0,13);f.addColorStop(0,a);f.addColorStop(.45,b);f.addColorStop(1,b);
+  path();p.fillStyle=p.strokeStyle=f;p.lineWidth=5.500;p.stroke();p.fill();
+  p.fillStyle='#ffffffb8';p.beginPath();p.ellipse(-4.5,-5.5,3.600,1.900,-.6,0,7);p.fill();
+}
+let scale=1,dpr=1,back,spr=[],loose=[],biscuit,stone;
+const sheet=(w,h,fn)=>{const c=document.createElement('canvas'),s=scale*dpr;c.width=Math.ceil(w*s);c.height=Math.ceil(h*s);const p=c.getContext('2d');p.scale(s,s);fn(p);c.w=w;c.h=h;return c};
+const rr=(p,x,y,w,h,r)=>{p.beginPath();p.roundRect(x,y,w,h,r)};
+function wafer(p,x,y,w,h){
+  const f=p.createLinearGradient(x,y,x,y+h);f.addColorStop(0,'#f6d49c');f.addColorStop(1,'#d79a58');
+  p.fillStyle='#8d5228';rr(p,x,y,w,h,5);p.fill();p.fillStyle=f;rr(p,x+1,y+1,w-2,h-4,5);p.fill();
+}
+function buildArt(){
+  spr=COL.map((_,k)=>sheet(32,32,p=>{p.translate(16,15.5);candy(p,k)}));
+  loose=COL.map((_,k)=>sheet(20,20,p=>{p.translate(10,10);p.scale(.6,.6);candy(p,k)}));
+  biscuit=sheet(T,T,p=>{wafer(p,.5,.5,T-1,T-1);p.fillStyle='#fff3dc88';rr(p,4,4,T-8,T-10,5);p.fill()});
+  stone=sheet(T,T,p=>{p.fillStyle='#24100a';rr(p,.5,.5,T-1,T-1,6);p.fill();p.fillStyle='#6b3a22';rr(p,1,1,T-2,T-5,6);p.fill();
+    p.strokeStyle='#8a5233';p.lineWidth=2;rr(p,5,5,T-10,T-13,4);p.stroke();
+    p.fillStyle='#3a1a12';for(const[x,y,r]of[[11,12,2.6],[23,10,2],[18,18,3],[10,23,2],[25,22,2.6]]){p.beginPath();p.arc(x,y,r,0,7);p.fill()}});
+  back=sheet(W,H,p=>{
+    let f=p.createLinearGradient(0,0,0,H);f.addColorStop(0,'#3b1812');f.addColorStop(1,'#1c0a09');p.fillStyle=f;p.fillRect(0,0,W,H);
+    // chocolate cavern chunks
+    let s=7;const q=n=>(s=s*16807%2147483647)/2147483647*n;
+    for(let i=0;i<120;i++){const x=q(W),y=q(H),r=12+q(22);p.fillStyle=['#4a2117','#30130e','#54281b','#3f1b13'][q(4)|0];
+      p.beginPath();for(let k=0;k<6;k++){const a=k*1.047+q(.6);p.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r*.8)}p.fill();p.strokeStyle='#1a080733';p.lineWidth=1.500;p.stroke()}
+    // shaft behind the dam
+    p.fillStyle='#180807b0';p.fillRect(GX,GY,N*T,N*T+60);
+    // roof
+    p.fillStyle='#7f1748';rr(p,-10,-20,WALL0+4,LINTEL+12,18);p.fill();
+    p.fillStyle='#a32461';for(let i=0;i<7;i++){p.beginPath();p.arc(10+i*34,16,4,0,7);p.fill();p.beginPath();p.arc(27+i*34,36,4,0,7);p.fill()}
+    for(let i=0;i<4;i++)wafer(p,-2+i*59.500,LINTEL-20,59,20);
+    // icing drips
+    p.fillStyle='#fff1dc';p.beginPath();p.moveTo(0,LINTEL-24);p.lineTo(WALL0,LINTEL-24);
+    for(let i=0;i<12;i++){const x=WALL0-i*WALL0/12,d=[10,5,14,7][i%4];p.quadraticCurveTo(x,LINTEL-20+d,x-WALL0/24,LINTEL-20+d);p.quadraticCurveTo(x-WALL0/12,LINTEL-20+d,x-WALL0/12,LINTEL-17)}p.fill();
+    // outer walls
+    for(let y=0;y<H;y+=42){if(y>=LINTEL)wafer(p,-6,y,18,42);wafer(p,RX,y,20,42)}
+    // pit divider and ramp
+    for(let y=GY;y<GB+14;y+=30)wafer(p,PIT1,y,GX-PIT1,30);
+    p.fillStyle='#8d5228';p.beginPath();p.moveTo(PIT1,rampY(PIT1));p.lineTo(RX,rampY(RX));p.lineTo(RX,H);p.lineTo(PIT1,H);p.fill();
+    p.strokeStyle='#f6d49c';p.lineWidth=7;p.beginPath();p.moveTo(PIT1+2,rampY(PIT1)+3.500);p.lineTo(RX,rampY(RX)+3.500);p.stroke();
+    p.fillStyle='#a9683a';for(let x=PIT1+22;x<RX;x+=34){p.beginPath();p.arc(x,rampY(x)+18,3,0,7);p.fill()}
+  });
+}
+function drawPuff(danger){
+  const lost=mode==='lost',won=mode==='won';
+  if(lost&&puff.in)return;
+  const run=started&&mode==='play'?clock*9:clock*2,hop=won&&!calm?Math.abs(Math.sin(clock*7))*18:0;
+  g.save();g.translate(wall-29+puff.x,GY-27+puff.y-hop);g.rotate(lost?puff.a:won?0:.16);
+  g.lineCap='round';
+  // legs, braced backwards
+  g.strokeStyle='#d98ea0';g.lineWidth=5;
+  for(const s of[0,Math.PI]){const k=won?(s?6:-6):-15+Math.sin(run+s)*7;g.beginPath();g.moveTo(-4+(s?6:0),12);g.lineTo(k,26);g.stroke();
+    g.fillStyle='#e8203f';g.beginPath();g.ellipse(k+3,26,6.500,4,0,0,7);g.fill()}
+  // body
+  const sq=1+Math.sin(clock*12)*.025*(won?1:danger);g.scale(1/sq,sq);
+  const f=g.createLinearGradient(-20,0,22,0);f.addColorStop(0,'#f3b9c6');f.addColorStop(.4,'#fff6f0');f.addColorStop(1,'#ffe3e4');
+  g.fillStyle=f;rr(g,-19,-23,38,41,13);g.fill();g.fillStyle='#fffaf5';g.beginPath();g.ellipse(0,-17,16,6,0,0,7);g.fill();
+  g.strokeStyle='#e8203f';g.lineWidth=5;g.beginPath();g.moveTo(-18,9);g.quadraticCurveTo(0,15,18,9);g.stroke(); // scarf
+  g.beginPath();g.moveTo(-17,9);g.quadraticCurveTo(-26,8+Math.sin(clock*8)*4,-32,12);g.stroke();
+  // arms
+  g.strokeStyle='#f0aebd';g.lineWidth=6;g.beginPath();
+  if(won||lost){g.moveTo(-16,-2);g.lineTo(-27,-17);g.moveTo(16,-2);g.lineTo(27,-17)}else{g.moveTo(6,0);g.lineTo(25,-7);g.moveTo(4,7);g.lineTo(25,3)}
+  g.stroke();
+  // face
+  g.fillStyle='#3a1a12';g.strokeStyle='#3a1a12';g.lineWidth=2.200;
+  if(won){for(const x of[-5,8]){g.beginPath();g.arc(x,-6,3.500,Math.PI,0);g.stroke()}}
+  else for(const x of[-3,9]){g.beginPath();g.ellipse(x,-6,2.700,danger>.6||lost?4.600:3.400,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x+1,-7.500,1.100,0,7);g.fill();g.fillStyle='#3a1a12'}
+  g.beginPath();if(won){g.arc(1.500,-1,4.500,0,Math.PI);g.fill()}else if(danger>.6||lost){g.ellipse(3,3,3,3.800,0,0,7);g.fill()}else{g.moveTo(-1,3);g.quadraticCurveTo(3,0,7,3);g.stroke()}
+  g.fillStyle='#ff7f9a88';for(const x of[-9,14]){g.beginPath();g.arc(x,0,3,0,7);g.fill()}
+  if(!won&&!lost&&danger>.35&&started){g.fillStyle='#8fdcff';for(let i=0;i<3;i++){const t=(clock*1.6+i/3)%1;g.globalAlpha=1-t;g.beginPath();g.arc(-14-t*16,-20-Math.sin(t*3)*12+i*4,2.400,0,7);g.fill()}g.globalAlpha=1}
+  g.restore();
+}
+function draw(){
+  const s=scale*dpr,img=(c,x,y,w=c.w,h=c.h)=>g.drawImage(c,x,y,w,h);
+  g.setTransform(s,0,0,s,0,0);
+  if(shake)g.translate(Math.sin(clock*70)*shake*.4,Math.cos(clock*57)*shake*.4);
+  img(back,0,0);
+  const danger=1-clamp((wall-FALL)/(WALL0-FALL),0,1);
+  // caramel, sinking as candy pours into it
+  const cy=caramelY(),wob=x=>cy+Math.sin(x*.12+clock*2.2)*2.500;
+  let f=g.createRadialGradient(53,cy,5,53,cy,150);f.addColorStop(0,'#ff8a1f70');f.addColorStop(1,'#ff8a1f00');g.fillStyle=f;g.fillRect(PIT0,cy-150,220,150);
+  f=g.createLinearGradient(0,cy,0,cy+260);f.addColorStop(0,'#ffcf4a');f.addColorStop(.08,'#ff9a1c');f.addColorStop(1,'#b8420a');
+  g.fillStyle=f;g.beginPath();g.moveTo(PIT0,H);for(let x=PIT0;x<=PIT1;x+=6)g.lineTo(x,wob(x));g.lineTo(PIT1,H);g.fill();
+  g.strokeStyle='#fff0a8';g.lineWidth=3;g.beginPath();for(let x=PIT0+1;x<=PIT1;x+=6)g.lineTo(x,wob(x));g.stroke();
+  g.fillStyle='#ffe07a66';for(let i=0;i<6;i++){const t=(clock*.13+i*.37)%1,y=H-t*(H-cy-8);g.beginPath();g.arc(PIT0+10+(i*29)%62,y,2+i%3*2,0,7);g.fill()}
+  // loose candy
+  for(const b of balls){g.save();g.translate(b.x,b.y);g.rotate(b.a);img(loose[b.k],-10,-10);g.restore()}
+  // dam
+  const wig=i=>hint&&(i===hint.a||i===hint.b)?Math.sin(clock*9)*2:0;
+  cells.forEach((t,i)=>{
+    if(!t)return;const x=GX+i%N*T,y=GY+(i/N|0)*T;
+    if(t.k===STONE)return img(stone,x,y);
+    img(biscuit,x,y);
+    if(sel===i||cur===i){g.strokeStyle=sel===i?'#e8203f':'#fff';g.lineWidth=3;rr(g,x+2,y+2,T-4,T-5,6);g.stroke()}
+  });
+  cells.forEach((t,i)=>{
+    if(!t||t.k===STONE)return;
+    const x=GX+(i%N+.5)*T+t.ox,y=GY+((i/N|0)+.5)*T-1+t.oy;
+    const z=(1+Math.sin(t.pop*Math.PI)*.35+(t.s?Math.sin(clock*6)*.05:0))*30,w=wig(i);
+    img(spr[t.k],x-z/2+w,y-z/2,z,z);
+    if(t.s){g.fillStyle='#3a1a12';g.beginPath();g.arc(x,y,8.500,0,7);g.fill();g.fillStyle=g.strokeStyle='#fff';g.lineWidth=2.200;g.lineCap='round';g.beginPath();
+      if(t.s===1){g.moveTo(x,y-5);g.lineTo(x,y+5);g.moveTo(x-3.500,y+1.500);g.lineTo(x,y+5);g.lineTo(x+3.500,y+1.500);g.stroke()}
+      else{g.arc(x-.5,y+1,3.800,0,7);g.fill();g.beginPath();g.moveTo(x+2,y-2);g.lineTo(x+4.500,y-5);g.stroke()}}
+  });
+  // plank and sliding candy-cane wall
+  g.fillStyle='#8d5228';rr(g,PIT1-6,GY-5,wall-PIT1+6,7,3);g.fill();g.fillStyle='#f6d49c';rr(g,PIT1-6,GY-5,wall-PIT1+6,4,3);g.fill();
+  g.save();rr(g,wall-9,LINTEL-2,9,GY-LINTEL+2,4);g.clip();g.fillStyle='#fff';g.fillRect(wall-9,LINTEL-2,9,GY);
+  g.strokeStyle='#19b5b0';g.lineWidth=8;for(let y=LINTEL-10;y<GY+10;y+=19){g.beginPath();g.moveTo(wall-14,y+8);g.lineTo(wall+4,y-8);g.stroke()}
+  g.fillStyle='#0a5a6640';g.fillRect(wall-9,LINTEL,3,GY);g.restore();
+  drawPuff(danger);
+  // goal sign on the roof
+  g.fillStyle='#fff1dc';g.font='17px "Lilita One","Trebuchet MS",sans-serif';g.textAlign='left';g.textBaseline='middle';
+  g.lineWidth=5;g.lineJoin='round';g.strokeStyle='#4a0b2b';const left=Math.max(0,L.goal-drained),txt=left?left+' candies to drain':'Drained!';
+  g.strokeText(txt,16,25);g.fillText(txt,16,25);
+  for(const p of bits){g.globalAlpha=Math.min(1,p.l*3);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}g.globalAlpha=1;
+  // pointing glove on the very first move
+  if(hint&&level===1&&!started){const t=calm?0:(1-Math.cos(clock*3))/2,p=i=>[GX+(i%N+.5)*T,GY+((i/N|0)+.5)*T],[ax,ay]=p(hint.a),[bx,by]=p(hint.b);
+    g.save();g.translate(ax+(bx-ax)*t,ay+(by-ay)*t);g.rotate(-.35);g.fillStyle='#fff';g.strokeStyle='#3a1a12';g.lineWidth=2.200;
+    g.beginPath();g.moveTo(-5,4);g.quadraticCurveTo(0,-5,5,4);g.lineTo(5,18);g.quadraticCurveTo(22,17,22,28);g.quadraticCurveTo(22,46,8,46);g.quadraticCurveTo(-6,46,-13,30);g.quadraticCurveTo(-14,22,-5,26);g.closePath();g.fill();g.stroke();
+    g.beginPath();for(const x of[10,15.500]){g.moveTo(x,20);g.lineTo(x,27)}g.stroke();g.restore()}
+  if(danger>.7&&mode==='play'){g.strokeStyle=`rgba(255,60,60,${.35+.3*Math.sin(clock*8)})`;g.lineWidth=10;g.strokeRect(0,0,W,H)}
+}
+
+/* ---------- Input ---------- */
+let down=null;
+const cellAt=e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/scale,y=(e.clientY-b.top)/scale,c=Math.floor((x-GX)/T),r=Math.floor((y-GY)/T);return{x,y,i:c>=0&&r>=0&&c<N&&r<N?r*N+c:-1}};
+const near=(a,b)=>Math.abs(a%N-b%N)+Math.abs((a/N|0)-(b/N|0))===1;
+cv.addEventListener('pointerdown',e=>{const p=cellAt(e);cur=null;if(p.i<0||!movable(p.i)){sel=null;return}down=p;try{cv.setPointerCapture(e.pointerId)}catch{}});
+cv.addEventListener('pointermove',e=>{
+  if(!down)return;const p=cellAt(e),dx=p.x-down.x,dy=p.y-down.y;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<T*.45)return;
+  const h=Math.abs(dx)>Math.abs(dy),c=down.i%N+(h?Math.sign(dx):0),r=(down.i/N|0)+(h?0:Math.sign(dy)),a=down.i;down=null;
+  if(c>=0&&r>=0&&c<N&&r<N)trySwap(a,r*N+c);
+});
+cv.addEventListener('pointerup',()=>{
+  if(!down)return;const i=down.i;down=null;
+  if(sel!==null&&sel!==i&&near(sel,i))trySwap(sel,i);else if(cells[i]?.s)fire(i);else sel=sel===i?null:i;
+});
+cv.addEventListener('pointercancel',()=>{down=null});
+cv.addEventListener('keydown',e=>{
+  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(d){e.preventDefault();if(cur===null){cur=N*4+4;return}
+    const c=cur%N+d[0],r=(cur/N|0)+d[1];if(c<0||r<0||c>=N||r>=N)return;
+    const to=r*N+c;if(picked)trySwap(cur,to);cur=to}
+  else if((e.key==='Enter'||e.key===' ')&&cur!==null){e.preventDefault();
+    if(cells[cur]?.s)fire(cur);else{picked=!picked&&movable(cur);sel=picked?cur:null}}
+});
+$('go').onclick=()=>{begin(mode==='won'?level+1:level);cv.focus({preventScroll:true})};
+$('again').onclick=()=>begin(level);
+$('prev').onclick=()=>begin(level-1);$('next').onclick=()=>begin(level+1);
+const showSound=()=>{$('wave').setAttribute('d',sound?'M17 9q3 3 0 6':'M17 9l5 6M22 9l-5 6');$('snd').setAttribute('aria-pressed',sound)};
+$('snd').onclick=()=>{sound=!sound;store('sound',sound?1:0);showSound();tone(660)};
+
+/* ---------- Fit, loop, boot ---------- */
+function fit(){
+  const m=cv.parentElement.getBoundingClientRect();
+  scale=Math.max(.3,Math.min(m.width/W,(m.height-6)/H));dpr=Math.min(2.5,devicePixelRatio||1);
+  cv.style.width=W*scale+'px';cv.style.height=H*scale+'px';cv.width=Math.round(W*scale*dpr);cv.height=Math.round(H*scale*dpr);buildArt();
+}
+let last=0,acc=0;
+function frame(t){
+  acc=Math.min(acc+(t-last)/1000,.05);last=t;
+  while(acc>=1/60){update(1/60);acc-=1/60}
+  draw();requestAnimationFrame(frame);
+}
+function boot(d){
+  d=d||{};fit();showSound();
+  if(d.cells?.length===N*N)begin(d.level,d);else begin(best);
+  const ro=new ResizeObserver(fit);ro.observe(cv.parentElement);
+  requestAnimationFrame(t=>{last=t;frame(t)});
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>mode==='play'?{level,wall,drained,cells:cells.map(t=>t&&[t.k,t.s])}:{});
+hot?.ready?hot.ready(boot):boot(hot?.data);
+/*TEST*/
+}
+</script>
+</body>
+</html>
