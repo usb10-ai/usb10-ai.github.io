@@ -73,15 +73,15 @@ const rampY=x=>714-(x-PIT1)*.14;
 const LEVELS=[
  {colors:3,time:32,goal:120,stones:0, notch:[[5,0],[6,0],[7,0],[6,1],[7,1]]},
  {colors:4,time:29,goal:140,stones:0, notch:[[6,0],[7,0],[5,1],[6,1]]},
- {colors:4,time:27,goal:160,stones:6, notch:[[4,0],[5,0],[4,1]]},
- {colors:4,time:26,goal:170,stones:10,notch:[[7,0],[7,1]]},
- {colors:5,time:26,goal:180,stones:6, notch:[[4,0],[7,0],[4,1]]},
- {colors:5,time:26,goal:200,stones:10,notch:[[5,0]]}
+ {colors:4,time:25,goal:160,stones:6, notch:[[4,0],[5,0],[4,1]]},
+ {colors:4,time:23,goal:170,stones:10,notch:[[7,0],[7,1]]},
+ {colors:5,time:23,goal:180,stones:6, notch:[[4,0],[7,0],[4,1]]},
+ {colors:5,time:23,goal:200,stones:10,notch:[[5,0]]}
 ];
 const levelOf=n=>{
   if(n<=LEVELS.length)return LEVELS[n-1];
   const k=n-LEVELS.length;
-  return{colors:n%3===0?4:5,time:Math.max(22,26-k*.3)-(n%3===0?2:0),goal:Math.min(320,200+k*10),stones:Math.min(18,10+k),notch:[[4+n%4,0]]};
+  return{colors:n%3===0?4:5,time:Math.max(20,24-k*.3),goal:Math.min(320,200+k*10),stones:Math.min(18,10+k),notch:[[4+n%4,0]]};
 };
 
 /* ---------- State ---------- */
@@ -168,18 +168,13 @@ function crush(set,keep=-1,special=0){
   hint=null;idle=0;
   if(!moves().length)refresh();
 }
-// No move left: recolour what remains, or hand over a drill where it helps
+// No move left: candies never change colour or shape, so one of them gains a drill instead
 function refresh(){
   const live=cells.map((t,i)=>i).filter(movable);
   if(live.some(i=>cells[i].s))return;
-  for(let n=0;n<300;n++){
-    for(const i of live)cells[i].k=pick(L.colors);
-    if(!runs().length&&moves().length){live.forEach(i=>cells[i].pop=1);say('No matches left, so the dam was reshuffled.');return}
-  }
   if(!live.length){cells.fill(null);return}
-  let b=live[0],s=99;
-  for(const i of live){cells[i].s=1;const d=depth(blast(new Set([i])));cells[i].s=0;if(d<s){s=d;b=i}}
-  cells[b].s=1;cells[b].pop=1;say('Here is a drill. Tap it!');
+  const t=cells[live[pick(live.length)]];
+  t.s=1;t.pop=1;say('No matches left, so here is a drill. Tap it!');
 }
 function trySwap(a,b){
   if(busy>0||mode!=='play')return;
@@ -532,9 +527,11 @@ function draw(){
     g.fillStyle='#8a4a2255';g.beginPath();g.ellipse(x,y+10.500,9.500,3.200,0,0,7);g.fill();
     if(t.s){g.globalAlpha=.8;img(glow,x-24,y-24,48,48);g.globalAlpha=1}
     img(spr[t.k],x-z/2,y-z/2,z,z);
-    if(t.s){dot(g,x,y,9.500,'#fff');dot(g,x,y,8,'#4a1530');g.fillStyle=g.strokeStyle='#fff';g.lineWidth=2.400;g.lineCap=g.lineJoin='round';g.beginPath();
-      if(t.s===1){g.moveTo(x,y-5);g.lineTo(x,y+4.500);g.moveTo(x-3.500,y+1);g.lineTo(x,y+4.500);g.lineTo(x+3.500,y+1);g.stroke()}
-      else{g.arc(x-.8,y+1,4,0,7);g.fill();g.beginPath();g.moveTo(x+2,y-2);g.lineTo(x+4.500,y-5);g.stroke();dot(g,x+4.800,y-5.200,1.500+Math.sin(clock*15)*.6,'#ffc233')}}
+    if(t.s){ // badge in the corner, so the candy's colour and shape stay readable
+      g.save();g.translate(x+9,y+8);g.scale(.72,.72);dot(g,0,0,10,'#fff');dot(g,0,0,8.300,'#4a1530');g.fillStyle=g.strokeStyle='#fff';g.lineWidth=2.600;g.lineCap=g.lineJoin='round';g.beginPath();
+      if(t.s===1){g.moveTo(0,-5);g.lineTo(0,4.500);g.moveTo(-3.500,1);g.lineTo(0,4.500);g.lineTo(3.500,1);g.stroke()}
+      else{g.arc(-.8,1,4,0,7);g.fill();g.beginPath();g.moveTo(2,-2);g.lineTo(4.500,-5);g.stroke();dot(g,4.800,-5.200,1.500+Math.sin(clock*15)*.6,'#ffc233')}
+      g.restore()}
   });
   // plank and sliding candy-cane wall
   g.fillStyle='#5b2a18';rr(g,PIT1-8,GY-6,wall-PIT1+8,9,4);g.fill();g.fillStyle=lin(g,0,GY-6,0,GY+2,'#fffaf0','#f0b978');rr(g,PIT1-7,GY-5.500,wall-PIT1+6,6,3);g.fill();
