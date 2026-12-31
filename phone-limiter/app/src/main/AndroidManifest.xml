@@ -8,6 +8,7 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <uses-permission android:name="android.permission.health.READ_STEPS" />
@@ -47,6 +48,10 @@
         </activity-alias>
         <activity android:name=".GyaanActivity" android:exported="false"
             android:configChanges="orientation|screenSize|uiMode" />
+        <activity android:name=".FocusActivity" android:exported="false"
+            android:launchMode="singleTop" android:screenOrientation="portrait"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+        <receiver android:name=".FocusAlarm" android:exported="false" />
         <activity android:name=".MagicActivity" android:exported="false"
             android:theme="@android:style/Theme.Material.NoActionBar" />
         <activity android:name=".CounterActivity" android:exported="false"

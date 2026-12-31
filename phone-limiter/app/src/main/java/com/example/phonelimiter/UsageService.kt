@@ -16,6 +16,7 @@ class UsageService : Service() {
     private var ticks = 0
     private val detector by lazy { ForegroundDetector(this) }
     private var overlayIsRestriction = false
+    private var overlayIsFocus = false
     private var lastAccrue = 0L
     private var lastTick = 0L
 
@@ -34,6 +35,8 @@ class UsageService : Service() {
                 Japa.counting -> tracker.restart(t)
                 // Time in Phone Limiter itself doesn't count, and it never prompts or blocks itself.
                 Japa.ownAppInUse -> tracker.exclude(dt)
+                // Focus timer: block distracting apps, and no break prompts while studying.
+                enforceFocus() -> {}
                 else -> { check(); enforce() }
             }
             if (++ticks % 10 == 0) updateStatus()
@@ -111,6 +114,9 @@ class UsageService : Service() {
             habits.isNotEmpty() -> lines += "Habits left: " + habits.joinToString(", ")
             Habits.count(this) > 0 -> lines += "✅ All habits done today"
         }
+        Focus.phase(this)?.takeIf { it.kind != Focus.Kind.DONE }?.let {
+            lines.add(0, if (it.kind == Focus.Kind.FOCUS) "🎯 Focusing — ${Focus.clock(it.leftMs)} left" else "☕ Focus break — ${Focus.clock(it.leftMs)} left")
+        }
         if (Steps.hasStepHabit(this)) lines += "Steps today: ${Steps.fmt(Steps.today(this))}"
         val mins = if (::tracker.isInitialized) tracker.elapsedMs(now()) / 60_000L else 0L
         lines += if (Prefs.isPaused(this)) "⏸ Paused — back on at ${Prefs.clock(Prefs.pausedUntil(this))}"
@@ -174,7 +180,31 @@ class UsageService : Service() {
 
     private fun dismissOverlay() {
         overlay?.let { v -> runCatching { (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(v) } }
-        overlay = null; overlayIsRestriction = false
+        overlay = null; overlayIsRestriction = false; overlayIsFocus = false
+    }
+
+    /** During a focus block, cover every app except Phone Limiter, calls, home and the chosen study apps. */
+    private fun enforceFocus(): Boolean {
+        if (!Focus.blocking(this)) { if (overlayIsFocus) dismissOverlay(); return false }
+        tracker.restart(now()) // studying isn't "phone time"
+        if (!Settings.canDrawOverlays(this) || !Restriction.usageAccessGranted(this)) return true
+        val fg = detector.foreground() ?: return true
+        val ok = fg in Focus.allowed(this) || !Restriction.shouldBlock(fg, packageName, Restriction.homePackage(this), packageName)
+        if (ok) { if (overlayIsFocus) dismissOverlay(); return true }
+        if (overlay != null) { if (overlayIsFocus) (overlay?.tag as? Runnable)?.run(); return true }
+        val wm = getSystemService(WINDOW_SERVICE) as WindowManager
+        val v = BreakView.buildFocus(this, Restriction.appLabel(this, fg),
+            onBack = { dismissOverlay(); startActivity(Intent(this, FocusActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
+            onHome = { dismissOverlay(); BreakActivity.goHome(this) })
+        val lp = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.OPAQUE)
+        runCatching { wm.addView(v, lp); overlay = v; overlayIsFocus = true }
+        (getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+            .vibrate(VibrationEffect.createOneShot(120, VibrationEffect.DEFAULT_AMPLITUDE))
+        return true
     }
 
     private fun restrictionActive() = Prefs.allowedPkg(this) != null &&

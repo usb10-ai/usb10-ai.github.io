@@ -22,7 +22,8 @@ class MainActivity : Activity() {
     private var statusHook: (() -> Unit)? = null
     /** Top layer for the fireworks when everything is done. */
     private var fxLayer: FrameLayout? = null
-    override fun onResume() { super.onResume(); Japa.ownScreensOpen++; refreshAllowedHook?.invoke(); statusHook?.invoke(); habitsHook?.invoke(); ui.postDelayed(periodic, 60_000L) }
+    private var focusHook: (() -> Unit)? = null
+    override fun onResume() { super.onResume(); Japa.ownScreensOpen++; focusHook?.invoke(); refreshAllowedHook?.invoke(); statusHook?.invoke(); habitsHook?.invoke(); ui.postDelayed(periodic, 60_000L) }
     /** Pull today's steps from Samsung Health (via Health Connect), then auto-tick step habits. */
     @Suppress("unused") private fun syncSteps() {
         if (!Steps.hasStepHabit(this)) return
@@ -259,6 +260,22 @@ class MainActivity : Activity() {
         })
         root.addView(today); root.addView(settingsPage)
         showTab(0)
+        // Focus / study timer
+        val focusInfo = Ui.text(c, "", 14f, Ui.MUTED)
+        today.addView(Ui.card(c).apply {
+            addView(Ui.text(c, "🎯 Focus timer", 18f, bold = true))
+            addView(focusInfo)
+            addView(Ui.button(c, "Start studying").apply { setOnClickListener { startActivity(Intent(c, FocusActivity::class.java)) } })
+            focusHook = {
+                val p = Focus.phase(c)
+                focusInfo.text = when {
+                    p != null && p.kind == Focus.Kind.FOCUS -> "Focusing now — ${Focus.clock(p.leftMs)} left. Tap to open."
+                    p != null && p.kind == Focus.Kind.BREAK -> "On a break — ${Focus.clock(p.leftMs)} left."
+                    else -> "Study with other apps blocked. Today: ${Focus.minutesToday(c)} min · 🔥 ${Focus.streak(c)}-day streak"
+                }
+            }
+            focusHook?.invoke()
+        })
         // Gyaan: scroll-and-learn ideas (merged from the Gyaan app). Time there isn't limited.
         today.addView(Ui.card(c).apply {
             addView(Ui.text(c, "📚 Gyaan", 18f, bold = true))

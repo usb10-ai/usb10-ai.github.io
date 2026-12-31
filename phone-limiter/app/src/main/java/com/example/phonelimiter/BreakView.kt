@@ -129,4 +129,28 @@ object BreakView {
         if (onOpenApp != null) root.addView(openAppButton(c, onOpenApp))
         return scrollable(c, root, night)
     }
+
+    /** Focus timer is running: "Stay focused" screen over a blocked app. Its tag (a Runnable) refreshes the time. */
+    fun buildFocus(c: Context, appLabel: String, onBack: () -> Unit, onHome: () -> Unit): View {
+        val root = LinearLayout(c).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+            setBackgroundColor(Ui.BG)
+            setPadding(Ui.dp(c, 32), Ui.dp(c, 32), Ui.dp(c, 32), Ui.dp(c, 32))
+            isClickable = true
+        }
+        fun centered(s: String, size: Float, color: Int = Color.WHITE, bold: Boolean = false) =
+            Ui.text(c, s, size, color, bold).apply { gravity = Gravity.CENTER; setPadding(0, 0, 0, Ui.dp(c, 16)) }
+        root.addView(centered("🎯", 64f))
+        root.addView(centered("Stay focused", 28f, bold = true))
+        val left = centered("", 44f, Ui.ACCENT, bold = true)
+        root.addView(left)
+        val subject = Focus.runSubject(c)
+        root.addView(centered((if (subject.isNotBlank()) "📖 $subject\n" else "") + "$appLabel can wait until your focus time is over.", 17f, Ui.MUTED))
+        root.addView(Ui.button(c, "Back to my focus timer").apply { setOnClickListener { onBack() } })
+        root.addView(Ui.button(c, "Go to home screen", Color.parseColor("#263449")).apply { setOnClickListener { onHome() } })
+        val update = Runnable { Focus.phase(c)?.let { left.text = Focus.clock(it.leftMs) + " left" } }
+        update.run(); root.tag = update
+        val sv = scrollable(c, root, false); sv.tag = update
+        return sv
+    }
 }
