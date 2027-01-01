@@ -4,7 +4,7 @@ The code is already prepared for Play:
 
 - A separate **Play version** of the app with package name `io.github.usb10ai.bhasha`.
 - It targets Android 16 (API 36), as Play requires.
-- It shows **AdMob ads**: a banner on the home screens (and below lesson exercises from Unit 6 on) and one full-screen ad after a lesson, at most every 3 minutes. It has no self-updater, because Play handles updates.
+- It shows **AdMob ads**: a banner on the home screens (and in stories, letter quizzes and below lesson exercises from Unit 6 on) and one full-screen ad after a lesson, at most every 3 minutes. It has no self-updater, because Play handles updates.
 - The website APK (`Bhasha.apk`) keeps working exactly as before, with its in-app updater.
 
 You do these steps; nothing is uploaded to Google automatically.
