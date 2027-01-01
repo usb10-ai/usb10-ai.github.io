@@ -853,7 +853,7 @@ function readRespond(s, pool) {
 }
 /* Complete the sentence: one word of a sentence is missing; pick it from four words. */
 const PUNCT = /^([^?.!,।]*)([?.!,।]*)$/;
-function fillBlank(s, sentPool, itemPool) {
+function fillBlank(s, sentPool, itemPool, known) {
   const words = tokens(s.n);
   if (words.length < 2) return null;
   const bare = w => (w.match(PUNCT) || [w, w, ""])[1];
@@ -861,6 +861,7 @@ function fillBlank(s, sentPool, itemPool) {
   let idx = shuffle(words.map((w, i) => i)).filter(i => bare(words[i]).length > 1);
   const good = idx.filter(i => !skip.has(bare(words[i]).toLowerCase()));
   idx = good.length ? good : idx;
+  if (known) idx = idx.filter(i => known.has(bare(words[i]).toLowerCase())); // the missing word must be one already learned
   if (!idx.length) return null;
   const at = idx[0], answer = bare(words[at]), low = answer.toLowerCase();
   const seen = new Set([low]), opts = [answer];
@@ -882,7 +883,8 @@ function sameCase(w, like) {
 const addFill = (ex, s, sentPool, itemPool) => { const f = s && fillBlank(s, sentPool, itemPool); if (f) ex.push(f); return !!f; };
 // Every lesson gets at least one: try the preferred sentence, then this unit's others, then earlier units'
 function addFillSure(ex, first, sents, prior, itemPool) {
-  for (const s of [first, ...shuffle(sents), ...shuffle(prior)]) if (s && addFill(ex, s, prior, itemPool)) return;
+  const from = sents.concat(prior);
+  for (const s of [first, ...shuffle(sents), ...shuffle(prior)]) if (s && addFill(ex, s, from, itemPool)) return;
 }
 function matchPairs(items) {
   return { type: "match", qtype: T("tapPairs"), title: "", pairs: pick(items, Math.min(5, items.length)) };
@@ -890,8 +892,14 @@ function matchPairs(items) {
 
 function buildLesson(unitIdx, lessonIdx) {
   const u = course().units[unitIdx], plan = unitPlan(u), step = plan[lessonIdx];
-  const items = u.items, pool = allItems(), sents = u.sentences || [];
-  const prior = course().units.slice(0, unitIdx + 1).flatMap(x => x.sentences || []);
+  const sents = u.sentences || [];
+  /* Only what the learner has already met: earlier units, plus this unit's words up to this lesson.
+     This unit's phrases count only from its Phrases lesson on. */
+  const before = course().units.slice(0, unitIdx);
+  const upTo = step.kind === "words" ? plan.filter(x => x.kind === "words" && x.chunk <= step.chunk).flatMap(x => x.items) : u.items;
+  const items = upTo, pool = before.flatMap(x => x.items).concat(upTo);
+  const oldSents = before.flatMap(x => x.sentences || []);
+  const prior = step.kind === "words" ? oldSents : oldSents.concat(sents);
   const listen = canSpeak(L());
   const seen = P().seen || (P().seen = {});
   const ex = [];
@@ -907,9 +915,12 @@ function buildLesson(unitIdx, lessonIdx) {
     // bring back two words from earlier lessons in this unit
     for (const it of pick(earlier, 2)) ex.push(Math.random() < .5 ? mcqTranslate(it, pool) : mcqMeaning(it, pool));
     ex.push(matchPairs(focus.concat(pick(earlier, Math.max(0, 5 - focus.length)))));
-    const s1 = sents[step.chunk % Math.max(1, sents.length)];
-    if (s1 && step.chunk > 0) ex.push(buildToEnglish(s1, prior));
-    addFillSure(ex, sents[(step.chunk + 1) % Math.max(1, sents.length)], sents, prior, pool);
+    // sentence practice from earlier units; Unit 1 has none yet, so it uses one of its own short phrases
+    const s1 = pick(oldSents, 1)[0];
+    if (s1 && step.chunk > 0) ex.push(buildToEnglish(s1, oldSents));
+    if (oldSents.length) addFillSure(ex, null, oldSents, [], pool);
+    else { const known = new Set(upTo.flatMap(it => tokens(it.n.replace(/\(.*?\)/g, ""))).map(w => w.replace(/[?.!,।]/g, "").toLowerCase()));
+      for (const s of shuffle(sents)) { const f = fillBlank(s, [], pool, known); if (f) { ex.push(f); break; } } }
   } else if (step.kind === "phrases") {
     for (const s of sents) {
       if (!seen[s.n]) ex.push({ type: "intro", qtype: T("newPhrase"), item: s });
@@ -931,7 +942,7 @@ function buildLesson(unitIdx, lessonIdx) {
 function buildPractice() {
   const units = course().units.filter((u, i) => unitDone(u) > 0);
   if (!units.length) return null;
-  const items = units.flatMap(u => u.items), sents = units.flatMap(u => u.sentences || []), pool = allItems();
+  const items = units.flatMap(u => u.items), sents = units.flatMap(u => u.sentences || []), pool = items;
   const ex = [];
   for (const it of pick(items, 4)) ex.push(mcqTranslate(it, pool));
   for (const it of pick(items, 3)) ex.push(canSpeak(L()) ? mcqListen(it, items) : mcqMeaning(it, pool));
