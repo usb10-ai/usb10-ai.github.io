@@ -1,0 +1,10 @@
+.gradle/
+build/
+app/build/
+app/src/main/assets/
+local.properties
+*.jks
+*.keystore
+key.txt
+
+!app/debug.keystore

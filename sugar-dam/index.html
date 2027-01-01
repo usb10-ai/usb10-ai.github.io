@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Sugar Dam</title>
-<meta name="claude:search" content="Sugar Dam is a civil engineering match-3 puzzle game. Swap candies in a dam to match three, tunnel through it and drain the candy backfill before earth pressure slides the retaining wall and pushes Puff, a marshmallow site engineer, into molten caramel. Striped, wrapped and rainbow candies set off chain blasts; a live factor of safety and short engineering facts explain what is happening. Cartoon construction-site style; touch, mouse or keyboard.">
+<meta name="claude:search" content="Sugar Dam is a match-3 puzzle game on a building site. Swap candies to match three, dig a path down and let the candy out before it pushes the wall, and Puff the marshmallow builder, into hot caramel. Striped, wrapped and rainbow candies set off chain blasts. A wall strength meter shows how you are doing, and each round ends with a simple building fact. Cartoon style; touch, mouse or keyboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap">
 <style>
@@ -263,31 +263,31 @@ function begin(n,saved){
   for(let i=0;i<260;i++)step(1/240);
   $('lv').textContent='Level '+n;$('prev').disabled=n<2;$('next').disabled=n>=best;$('dlg').hidden=true;
   $('tip').textContent='';
-  if(n===1)say('Backfill is pushing the retaining wall! Match three to tunnel down and drain it.',60);
-  else if(n===3)say('Concrete blocks break when you match beside them.',6);
+  if(n===1)say('Candy is pushing the wall! Match three to dig down and let it out.',60);
+  else if(n===3)say('Grey blocks break when you match next to them.',6);
 }
 const ball=(x,y)=>({x,y,px:x,py:y,k:pick(5),a:rnd(6.3)});
 function say(t,s=2.6){$('tip').textContent=t;tipT=s}
 const FACTS=[
- 'Weep holes let water drain from behind a retaining wall, which lowers the pressure on it.',
- 'Earth pressure grows with depth, so many retaining walls are thickest at the base.',
- 'Double the height of a wall holding dry soil and the total push on it becomes four times as large.',
- 'By Rankine\u2019s theory, soil with a 30\u00b0 friction angle pushes sideways with one third of its vertical stress.',
- 'A spillway passes floodwater safely, so the dam is not overtopped.',
- 'Concrete is weak in tension, so steel bars are cast in to carry the pull.',
- 'Seepage can wash fine grains out of an earth dam. This is called piping, and filter layers prevent it.',
- 'Shield tunnelling machines build the tunnel lining behind them as they move forward.',
- 'Retaining walls are commonly designed with a factor of safety of about 1.5 against sliding.'
+ 'Small holes in a wall let water out. Less water means less push on the wall.',
+ 'Soil pushes harder the deeper you go, so many walls are thicker at the bottom.',
+ 'A taller wall must be much stronger, because more soil pushes on it.',
+ 'Dams have a special path for extra water, so it does not spill over the top.',
+ 'Concrete cracks when it is pulled. Steel bars inside help hold it together.',
+ 'Leaking water can carry soil out of a dam, so engineers watch for leaks.',
+ 'Big tunnel machines build a strong wall around the tunnel as they dig.',
+ 'Engineers make walls stronger than they need to be, just to be safe.',
+ 'A hard hat protects your head from falling things.'
 ];
-// Game version of the factor of safety: 2 with the wall at its start, 1 when it has slid all the way
-const safety=()=>1+clamp((wall-FALL)/(WALL0-FALL),0,1);
+// 100 with the wall where it started, 0 when it has been pushed all the way
+const strength=()=>Math.ceil(100*clamp((wall-FALL)/(WALL0-FALL),0,1));
 function finish(won,lv){
   if(L!==lv)return; // the level was restarted meanwhile
   $('dlg').hidden=false;
   const n=won?(endT>.66?3:endT>.33?2:1):0;
   $('stars').innerHTML=won?[1,2,3].map(i=>i<=n?'★':'<i>★</i>').join(''):'';
-  $('dt').textContent=won?'Wall is stable!':'Wall failure!';
-  $('dp').textContent=won?`Finished with a factor of safety of ${(1+endT).toFixed(2)}.`+(n<3?' Tunnel sooner to keep it higher.':''):'The push beat the resistance. The factor of safety fell to 1 and the wall slid.';
+  $('dt').textContent=won?'The wall is safe!':'Oh no, the wall slid!';
+  $('dp').textContent=won?`Wall strength left: ${Math.ceil(endT*100)}%.`+(n<3?' Dig faster to keep more.':''):'The candy pushed too hard. Dig straight down, as fast as you can.';
   $('df').textContent=FACTS[(level-1+(won?0:4))%FACTS.length];
   $('go').textContent=won?'Next level':'Try again';$('go').focus({preventScroll:true});
 }
@@ -515,7 +515,7 @@ function buildArt(){
     p.strokeStyle='#5b626b';p.lineWidth=1.500;for(let x=PIT1+36;x<RX;x+=42){p.beginPath();p.moveTo(x,rampY(x)+8);p.lineTo(x,H);p.stroke()}
     for(let i=0;i<60;i++){const x=PIT1+6+i*47%(RX-PIT1-10);dot(p,x,rampY(x)+14+i*13%26,.9,i%2?'#dfe4e888':'#4d545c88')}
     p.lineCap='round';p.strokeStyle='#eef1f3';p.lineWidth=7;p.beginPath();p.moveTo(PIT1+3,rampY(PIT1)+3.500);p.lineTo(RX,rampY(RX)+3.500);p.stroke();
-    p.save();p.translate(240,rampY(240)+24);p.rotate(-.139);p.font='13px '+FONT;p.textAlign='center';p.textBaseline='middle';p.fillStyle='#3a4048';p.fillText('\u2190 SPILLWAY',0,0);p.restore();
+    p.save();p.translate(240,rampY(240)+24);p.rotate(-.139);p.font='13px '+FONT;p.textAlign='center';p.textBaseline='middle';p.fillStyle='#3a4048';p.fillText('\u2190 WAY OUT',0,0);p.restore();
   });
   glow=sheet(120,120,p=>{p.fillStyle=rad(p,60,60,60,'#ffe9a8','#ffb84a70','#ff8a1f00');p.fillRect(0,0,120,120)});
 }
@@ -570,12 +570,13 @@ function drawSign(){
   const t=left?left+' to drain':'Drained!';g.strokeText(t,130,25);g.fillText(t,130,25);
   g.save();g.translate(23,24);g.rotate(-.2);g.drawImage(spr[0],-16,-16,32,32);g.restore();
 }
-function drawSafety(){
-  const v=safety(),c=v>1.5?'#7dff8a':v>1.25?'#ffd83d':'#ff6470';
+function drawStrength(){
+  const v=strength(),c=v>50?'#7dff8a':v>25?'#ffd83d':'#ff6470';
   g.strokeStyle='#2a0c22';g.lineWidth=2;g.beginPath();g.moveTo(34,LINTEL);g.lineTo(34,184);g.moveTo(96,LINTEL);g.lineTo(96,184);g.stroke();
-  g.fillStyle='#ffd21f';rr(g,20,180,90,50,7);g.fill();g.fillStyle='#23262b';rr(g,23,183,84,44,5);g.fill();
-  g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.font='11.500px '+FONT;g.fillText('Factor of safety',65,193);
-  g.fillStyle=c;g.font='24px '+FONT;g.fillText(v.toFixed(2),65,213);
+  g.fillStyle='#ffd21f';rr(g,20,180,90,54,7);g.fill();g.fillStyle='#23262b';rr(g,23,183,84,48,5);g.fill();
+  g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.font='12px '+FONT;g.fillText('Wall strength',65,192);
+  g.fillStyle=c;g.font='20px '+FONT;g.fillText(v+'%',65,208);
+  g.fillStyle='#4a4f57';rr(g,29,219,72,7,3.500);g.fill();if(v>0){g.fillStyle=c;rr(g,29,219,Math.max(7,72*v/100),7,3.500);g.fill()}
 }
 // Beams for stripes, a shock ring for wraps, lightning for rainbow balls
 function drawBlasts(){
@@ -647,7 +648,7 @@ function draw(){
   g.fillStyle='#5b2a18';rr(g,PIT1-8,GY-6,wall-PIT1+8,9,4);g.fill();g.fillStyle=lin(g,0,GY-6,0,GY+2,'#fffaf0','#f0b978');rr(g,PIT1-7,GY-5.500,wall-PIT1+6,6,3);g.fill();
   g.fillStyle='#1b082070';g.fillRect(wall,LINTEL,4,GY-LINTEL);
   img(cane,wall-10,LINTEL-3);
-  drawSafety();drawPuff(danger);drawSign();
+  drawStrength();drawPuff(danger);drawSign();
   for(const p of bits){g.globalAlpha=Math.min(1,p.l*3);
     if(p.t){g.font='26px '+FONT;g.textAlign='center';g.lineWidth=6;g.lineJoin='round';g.strokeStyle='#8f1450';g.strokeText(p.t,p.x,p.y);g.fillStyle='#ffe26a';g.fillText(p.t,p.x,p.y);continue}
     dot(g,p.x,p.y,p.r,p.c);if(!p.up&&p.r>3)dot(g,p.x-p.r*.3,p.y-p.r*.3,p.r*.3,'#ffffffa0')}g.globalAlpha=1;

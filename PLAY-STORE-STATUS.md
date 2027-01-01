@@ -23,6 +23,12 @@ AdMob publisher `pub-9373891093670764`; `app-ads.txt` is live at https://usb10-a
   "Test submitted") and put the 3 IDs into `gate-ce-app/app/build.gradle.kts`, then create the app in Play Console
   following `gate-ce-app/play-store/GUIDE.md`.
 
+## Sugar Dam (`io.github.usb10ai.sugardam`), code in `sugar-dam-app/`, game in `sugar-dam/` (added 1 Jan 2027)
+- Prepared on branch `claude/affectionate-edison-atlxxe` (not yet on main): offline app with no ads, no permissions and no data
+  collection, privacy page `sugar-dam/privacy.html`, workflow "Build Sugar Dam app" (artifact `sugar-dam-play-aab`),
+  store material in `sugar-dam-app/play-store/`. Uses the same upload key as the other apps.
+- NEXT: merge into main, then create the app in Play Console following `sugar-dam-app/play-store/GUIDE.md`.
+
 ## Open question
 - Change the contact email on both privacy pages (bhasha/privacy.html, gate-ce/privacy.html) and listing files
   from usbiswal.biswal@gmail.com to usb10ai@gmail.com? (owner to confirm the address)
