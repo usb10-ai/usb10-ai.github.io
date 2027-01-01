@@ -50,7 +50,7 @@ STAY MOTIVATED
 
 SIMPLE AND PRIVATE
 • No account, no sign-up
-• Lessons work offline; a small ad banner appears only on the home screens, never during exercises
+• Lessons work offline; a small ad banner appears on the home screens and, from Unit 6 on, below the exercises
 • Your progress stays on your phone
 
 Pronunciation audio uses your phone's text-to-speech voice. For the best sound, install the Google speech voice for the language you are learning (Settings → Text-to-speech).
