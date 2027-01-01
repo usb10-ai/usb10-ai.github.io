@@ -17,7 +17,7 @@ Package name: `io.github.usb10ai.sugardam`
 
 Play Console → **Create app**
 
-- Name: `Sugar Dam: Match 3 Puzzle`
+- Name: `Sugar Dam: 5 Puzzle Games`
 - Language: English · **Game** · **Free**
 
 ## 3. Set up your app (Dashboard)

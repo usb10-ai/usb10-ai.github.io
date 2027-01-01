@@ -5,37 +5,40 @@ Copy these into Play Console → **Grow users → Store presence → Main store 
 ## App name (30 characters max)
 
 ```
-Sugar Dam: Match 3 Puzzle
+Sugar Dam: 5 Puzzle Games
 ```
 
 ## Short description (80 characters max)
 
 ```
-Match candies, dig a path down and save Puff before the wall slides!
+A new game every 5 levels! Match, build, bridge, turn pipes and smash walls.
 ```
 
 ## Full description (4000 characters max)
 
 ```
-A mountain of candy is pushing the wall, and Puff the marshmallow builder is the only one holding it back!
+Every 5 levels, the whole game changes! Join Puff the marshmallow builder in five different games on one busy building site.
 
-Swap candies to match three and dig a path down through the dam. Once your path reaches the bottom, the loose candy pours out and Puff is safe. Too slow, and it is a splash in hot caramel.
+SUGAR DAM
+Match three candies to dig a path down and let the candy out before the wall slides. Match 4 or 5 to make special candies, then tap them for big blasts.
 
-HOW TO PLAY
-• Swipe a candy to swap it with its neighbour
-• Match three or more of the same kind to clear them
-• Dig a path to the bottom and let the candy out
-• Watch the wall strength meter: do not let it reach zero!
+SKY TOWER
+Tap to drop each floor from the crane. Line them up perfectly to keep your tower wide.
 
-BIG BLASTS
-• Match 4 for a striped candy that clears a whole row or column
-• Make an L or T for a wrapped candy that blasts everything around it
-• Match 5 for a rainbow ball that clears a whole colour
-• Tap a special candy to set it off, or swap two together for an even bigger blast
+BRIDGE RUN
+Hold to grow a plank and let go to drop it across the gap. Too short or too long, and Puff gets wet!
+
+PIPE FIX
+Turn the pipes to bring water from the tank down to a thirsty flower before time runs out.
+
+BIG SMASH
+Bounce the wrecking ball, catch bonuses and knock down the whole wall.
+
+After level 25 the games come round again, and they get harder each time.
 
 FEATURES
-• Hundreds of loose candies that really tumble, pile up and pour
-• Hand-made levels to start, then endless levels that get harder
+• Five games in one, each with its own look
+• Endless levels that get harder
 • Earn up to three stars on every level
 • A simple, fun building fact after each round
 • Play with one hand, in short rounds
@@ -49,7 +52,7 @@ SIMPLE AND PRIVATE
 ## Category and contact
 
 - **App or game:** Game · **Category:** Puzzle
-- **Tags:** Puzzle, Match 3, Casual, Offline
+- **Tags:** Puzzle, Casual, Arcade, Offline
 - **Contact email:** usb10ai@gmail.com
 - **Website:** https://usb10-ai.github.io/sugar-dam/
 - **Privacy policy:** https://usb10-ai.github.io/sugar-dam/privacy.html
@@ -60,8 +63,8 @@ SIMPLE AND PRIVATE
 |---|---|---|
 | App icon | `icon-512.png` | 512 × 512 |
 | Feature graphic | `feature-graphic-1024x500.png` | 1024 × 500 |
-| Phone screenshots | `screenshots/1-start.jpg` … `6-danger.jpg` | 1080 × 1920 |
+| Phone screenshots | `screenshots/1-dam.jpg` … `6-stars.jpg` | 1080 × 1920 |
 
-Suggested order: 2-blast, 1-start, 4-drain, 3-specials, 5-safe, 6-danger.
+Upload them in number order.
 
 Do not mention other companies' games in the title, description or images. Google Play rejects listings that do.

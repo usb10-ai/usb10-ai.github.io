@@ -3,12 +3,14 @@ package io.github.usb10ai.sugardam;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.graphics.Color;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowInsets;
 import android.webkit.ConsoleMessage;
+import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -74,6 +76,14 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        web.addJavascriptInterface(new Object() {   // each game has its own colour around the screen edges
+            @JavascriptInterface
+            public void setColor(String hex) {
+                final int c;
+                try { c = Color.parseColor(hex); } catch (IllegalArgumentException e) { return; }
+                runOnUiThread(() -> { root.setBackgroundColor(c); web.setBackgroundColor(c); });
+            }
+        }, "AndroidApp");
         web.loadUrl("file:///android_asset/www/index.html");
     }
 
