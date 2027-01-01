@@ -269,7 +269,7 @@ class MainActivity : Activity() {
             focusHook = {
                 val p = Focus.phase(c)
                 focusInfo.text = when {
-                    p != null && p.kind == Focus.Kind.FOCUS -> "Focusing now — ${Focus.clock(p.leftMs)} left. Tap to open."
+                    p != null && p.kind == Focus.Kind.FOCUS -> "Focusing now — ${Focus.clock(p.leftMs)} left. Tap Start studying to open the timer."
                     p != null && p.kind == Focus.Kind.BREAK -> "On a break — ${Focus.clock(p.leftMs)} left."
                     else -> "Study with other apps blocked. Today: ${Focus.minutesToday(c)} min · 🔥 ${Focus.streak(c)}-day streak"
                 }
@@ -440,7 +440,7 @@ class MainActivity : Activity() {
                 else Toast.makeText(c, "Maximum ${Prefs.MAX_TASKS} priorities", Toast.LENGTH_SHORT).show()
             }
         })
-        today.addView(prio)
+        today.addView(prio, 0) // priorities first, at the top of Today
 
         // Daily habits: kept every day, ticks reset daily, streak shown
         val habitCard = Ui.card(c)
@@ -598,7 +598,7 @@ class MainActivity : Activity() {
                 else Toast.makeText(c, "Maximum ${Habits.MAX} habits", Toast.LENGTH_SHORT).show()
             }
         })
-        today.addView(habitCard)
+        today.addView(habitCard, 1) // then habits
         refreshBadges()
         today.addView(badgeCard)
 
