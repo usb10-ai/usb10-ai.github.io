@@ -21,7 +21,7 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.13" }
-      - run: python3 bundle-web.py
+      - run: python3 bundle-web.py --check
       - run: gradle assembleDebug
       - run: cp app/build/outputs/apk/debug/app-debug.apk SugarDam-test.apk
       - uses: actions/upload-artifact@v4
@@ -49,10 +49,11 @@ jobs:
           adb logcat -c
           adb shell am start -W -n $P/io.github.usb10ai.sugardam.MainActivity
           (adb logcat > logcat.txt 2>/dev/null &)
-          sleep 15
+          sleep 45
           adb exec-out screencap -p > screen.png
           adb shell input keyevent HOME; sleep 2
           adb shell am start -W -n $P/io.github.usb10ai.sugardam.MainActivity; sleep 5
+          grep -o 'CHECK.*' logcat.txt || true
           adb shell pidof $P || { echo "::error::the app is not running"; exit 1; }
           if grep -E "FATAL EXCEPTION.*|E SugarDam" logcat.txt; then echo "::error::the app reported an error"; exit 1; fi
           pip install -q pillow
