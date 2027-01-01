@@ -879,7 +879,11 @@ function sameCase(w, like) {
   if (!/^[A-Za-z]/.test(w) || !/^[A-Za-z]/.test(like) || w === w.toUpperCase() && w.length > 1 && w !== "I") return w;
   return like[0] === like[0].toUpperCase() ? w[0].toUpperCase() + w.slice(1) : w[0].toLowerCase() + w.slice(1);
 }
-const addFill = (ex, s, sentPool, itemPool) => { const f = s && fillBlank(s, sentPool, itemPool); if (f) ex.push(f); };
+const addFill = (ex, s, sentPool, itemPool) => { const f = s && fillBlank(s, sentPool, itemPool); if (f) ex.push(f); return !!f; };
+// Every lesson gets at least one: try the preferred sentence, then this unit's others, then earlier units'
+function addFillSure(ex, first, sents, prior, itemPool) {
+  for (const s of [first, ...shuffle(sents), ...shuffle(prior)]) if (s && addFill(ex, s, prior, itemPool)) return;
+}
 function matchPairs(items) {
   return { type: "match", qtype: T("tapPairs"), title: "", pairs: pick(items, Math.min(5, items.length)) };
 }
@@ -905,7 +909,7 @@ function buildLesson(unitIdx, lessonIdx) {
     ex.push(matchPairs(focus.concat(pick(earlier, Math.max(0, 5 - focus.length)))));
     const s1 = sents[step.chunk % Math.max(1, sents.length)];
     if (s1 && step.chunk > 0) ex.push(buildToEnglish(s1, prior));
-    if (step.chunk > 0) addFill(ex, sents[(step.chunk + 1) % Math.max(1, sents.length)], prior, pool);
+    addFillSure(ex, sents[(step.chunk + 1) % Math.max(1, sents.length)], sents, prior, pool);
   } else if (step.kind === "phrases") {
     for (const s of sents) {
       if (!seen[s.n]) ex.push({ type: "intro", qtype: T("newPhrase"), item: s });
