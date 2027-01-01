@@ -197,6 +197,7 @@ select{font:inherit;border:2px solid var(--line);border-radius:10px;padding:6px 
 
 /* Footer feedback */
 .lfoot{border-top:2px solid var(--line);padding:16px 0 calc(16px + env(safe-area-inset-bottom));background:var(--bg)}
+.adgap .lfoot{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
 .lfoot.right{background:var(--ok-soft);border-color:transparent}
 .lfoot.wrong{background:var(--bad-soft);border-color:transparent}
 .lfoot .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -955,10 +956,23 @@ function buildLetterQuiz(kind) {
 
 /* ---------- Views ---------- */
 let view = S.lang ? "home" : "pick";
-// Google Play app only: tell the app when the ad banner may show (home-type screens, never in lessons or stories).
+/* Google Play app only: tell the app when the ad banner may show. Home-type screens always; during
+   lessons only from Unit 6 on (and Practice once Unit 5 is finished). Never in stories or letter quizzes.
+   In lessons a wider gap keeps the Check button away from the banner, against accidental taps. */
+const ADS_FROM_UNIT = 5; // index: Unit 6
+function lessonAd() {
+  if (view !== "lesson" || !R || !R.meta) return false;
+  if (R.meta.kind === "lesson") return R.meta.u >= ADS_FROM_UNIT;
+  const u = course().units[ADS_FROM_UNIT - 1];
+  return R.meta.kind === "practice" && !!u && unitDone(u) >= lessonCount(u);
+}
 if (PLAY && APP.adBanner) {
   let adShown = null;
-  setInterval(() => { const show = ["home", "pick", "guide", "event"].includes(view); if (show !== adShown) { adShown = show; try { APP.adBanner(show); } catch (e) {} } }, 400);
+  setInterval(() => {
+    const inLesson = lessonAd(), show = inLesson || ["home", "pick", "guide", "event"].includes(view);
+    document.body.classList.toggle("adgap", inLesson);
+    if (show !== adShown) { adShown = show; try { APP.adBanner(show); } catch (e) {} }
+  }, 400);
 }
 let tab = "learn";
 const app = $("#app");
