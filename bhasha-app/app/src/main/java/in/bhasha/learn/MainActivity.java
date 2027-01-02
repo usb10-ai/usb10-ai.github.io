@@ -15,6 +15,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.speech.RecognizerIntent;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.Voice;
 import android.view.View;
@@ -32,6 +33,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
@@ -44,6 +46,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.Locale;
 import java.util.Set;
 
@@ -58,6 +61,7 @@ import java.util.Set;
 public class MainActivity extends Activity {
     private static final String SITE = "https://usb10-ai.github.io/bhasha/";
     private static final String ACTION_INSTALL_STATUS = "in.bhasha.learn.INSTALL_STATUS";
+    private static final int REQ_SPEECH = 41;
     private static final String ASSET_WWW = "file:///android_asset/www/";
     /** "play" for the Google Play build (no self-updates), "sideload" for the APK on the website. */
     private static final boolean IS_PLAY = "play".equals(BuildConfig.STORE);
@@ -236,6 +240,34 @@ public class MainActivity extends Activity {
             pendingApk = null;
             install(apk);
         }
+    }
+
+    /** "Say this" exercise: Google's voice typing screen listens (so this app needs no microphone
+        permission) and the page gets what it heard. */
+    private void startListening(String lang, String prompt) {
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang);
+        i.putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, true);
+        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5);
+        i.putExtra(RecognizerIntent.EXTRA_PROMPT, prompt);
+        try { startActivityForResult(i, REQ_SPEECH); }
+        catch (Exception e) { sendHeard(null); }
+    }
+
+    private void sendHeard(ArrayList<String> heard) {
+        final String js = "window.bhashaHeard && window.bhashaHeard(" + (heard == null ? "null" : new JSONArray(heard).toString()) + ")";
+        if (web != null) web.post(new Runnable() { public void run() { web.evaluateJavascript(js, null); } });
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQ_SPEECH) return;
+        ArrayList<String> heard = null;
+        if (resultCode == RESULT_OK && data != null) heard = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+        sendHeard(heard);
     }
 
     @Override
@@ -478,6 +510,12 @@ public class MainActivity extends Activity {
         /* Ads (Google Play version only; no-ops in the website version). */
         @JavascriptInterface public void adBanner(boolean show) { ads.setBannerVisible(show); }
         @JavascriptInterface public void adLessonDone() { ads.lessonDone(); }
+        @JavascriptInterface public boolean canListen() {
+            return new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).resolveActivity(getPackageManager()) != null;
+        }
+        @JavascriptInterface public void listen(final String lang, final String prompt) {
+            runOnUiThread(new Runnable() { public void run() { startListening(lang, prompt); } });
+        }
         @JavascriptInterface public boolean adPrivacyRequired() { return ads.privacyRequired(); }
         @JavascriptInterface public void adPrivacy() { ads.showPrivacy(); }
     }

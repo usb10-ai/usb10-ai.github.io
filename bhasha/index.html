@@ -63,6 +63,22 @@ a{color:var(--sky)}
 /* Top bar */
 .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:2px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:10px;height:58px}
+.top .stat,.bname{white-space:nowrap}
+@media (max-width:440px){.top .bname{display:none}}
+.gear{border:0;background:none;font-size:1.3rem;padding:6px;margin-left:-4px;line-height:1;border-radius:10px}
+.gear:active{background:var(--line)}
+.sethead{display:flex;align-items:center;gap:10px;margin:4px 0 10px}
+.sethead h1{margin:0;font-size:1.4rem;font-weight:900}
+.proghead{margin:18px 0 10px;font-size:1.05rem;font-weight:900}
+.proghead:first-child{margin-top:4px}
+.langrows{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px}
+.langrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid var(--line);border-radius:14px;background:var(--surface);padding:10px 12px;color:var(--ink);font:inherit}
+.langrow.cur{border-color:var(--sky)}
+.langrow .ln{flex:1;min-width:0;display:flex;flex-direction:column}
+.langrow .ln b{font-size:1.05rem}
+.langrow .ln small{color:var(--ink-soft);font-weight:700;font-size:.78rem}
+.langrow .lv{font-weight:800;font-size:.82rem;color:var(--ink-soft);white-space:nowrap}
+.setgroup{margin:18px 0 6px;font-size:.78rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
 .brand{font-weight:900;font-size:1.3rem;color:var(--accent);letter-spacing:-.02em;margin-right:auto;display:flex;align-items:center;gap:8px;background:none;border:0;padding:0}
 .brand .logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(160deg,#1bb394,#0e6b5c);display:grid;place-items:center;font-size:1.3rem;line-height:1}
 .stat{display:flex;align-items:center;gap:4px;font-weight:800;color:var(--ink-soft);background:none;border:0;padding:6px 6px;border-radius:10px}
@@ -386,14 +402,21 @@ main.has-nav{padding-bottom:96px}
 .opt>span{min-width:0}
 .mascot{flex:none}
 @media (max-width:360px){.mascot{width:52px;height:52px;font-size:1.7rem}.prompt{gap:10px}.prompt .bubble{padding:10px 12px}.opt .n{font-size:1.2rem}}
+.mic{display:grid;place-items:center;width:120px;height:120px;margin:18px auto 8px;border-radius:50%;border:0;background:var(--sky);box-shadow:0 6px 0 var(--sky-dark);color:#fff;font-size:3rem}
+.mic:active{transform:translateY(4px);box-shadow:0 2px 0 var(--sky-dark)}
+.mic.on{animation:micpulse 1s ease-in-out infinite;background:var(--bad);box-shadow:0 6px 0 var(--bad-dark)}
+.mic:disabled{opacity:.5}
+@keyframes micpulse{50%{transform:scale(1.08)}}
+.micsub{text-align:center;font-weight:800;color:var(--ink-soft);margin:6px 0 14px}
+.due{display:inline-block;margin-left:6px;background:var(--bad);color:#fff;border-radius:10px;padding:0 7px;font-size:.75rem;line-height:1.4}
 .sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:flex-end;justify-content:center;animation:fadein .15s ease-out}
 .sheet{width:100%;max-width:560px;background:var(--surface);border-radius:24px 24px 0 0;padding:26px 20px calc(20px + env(safe-area-inset-bottom));text-align:center;animation:sheetup .22s ease-out}
 .sheet .sic{font-size:3.2rem;line-height:1;margin-bottom:10px}
 .sheet h3{margin:0 0 6px;font-size:1.3rem;font-weight:900;color:var(--ink)}
-.sheet p{margin:0 0 22px;color:var(--muted);font-weight:700;line-height:1.4}
+.sheet p{margin:0 0 22px;color:var(--ink-soft);font-weight:700;line-height:1.4}
 .sheet .btn{width:100%}
 .sheet .leave{display:block;width:100%;margin-top:12px;padding:12px;border:0;background:none;font:inherit;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--bad)}
-.sheet .leave.soft{color:var(--muted)}
+.sheet .leave.soft{color:var(--ink-soft)}
 @keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:.9rem;z-index:20;max-width:calc(100% - 32px)}
@@ -412,32 +435,32 @@ const C = window.COURSES;
 const EN_UI = { newWord: "New word", newPhrase: "New phrase", whatMean: "What does this mean?", selectTrans: "Select the correct translation",
   listen: "Listen", whatHear: "What do you hear?", writeEn: "Write this in English", translate: "Translate this sentence",
   readRespond: "Read and respond", tapPairs: "Tap the matching pairs", matchWords: "Match the words", check: "Check",
-  cont: "Continue", correctAns: "Correct answer:", matchHint: "Tap an English word, then its meaning.", fillBlank: "Complete the sentence" };
+  cont: "Continue", correctAns: "Correct answer:", matchHint: "Tap an English word, then its meaning.", fillBlank: "Complete the sentence", sayThis: "Say this", tapSpeak: "Tap the mic and say it", cantSpeak: "Can't speak now", heard: "I heard:", tryAgain: "Not quite, try again" };
 const UIX = {
   te: { from: "తెలుగు ద్వారా", newWord: "కొత్త పదం", newPhrase: "కొత్త వాక్యం", whatMean: "దీని అర్థం ఏమిటి?", selectTrans: "సరైన అనువాదాన్ని ఎంచుకోండి",
     listen: "వినండి", whatHear: "మీకు ఏమి వినిపిస్తోంది?", writeEn: "దీన్ని ఇంగ్లీషులో రాయండి", translate: "ఈ వాక్యాన్ని అనువదించండి",
     readRespond: "చదివి జవాబివ్వండి", tapPairs: "సరిపోయే జతలను నొక్కండి", matchWords: "పదాలను జతపరచండి", check: "సరిచూడండి",
-    cont: "కొనసాగించండి", correctAns: "సరైన జవాబు:", matchHint: "ఒక ఇంగ్లీష్ పదాన్ని, తర్వాత దాని అర్థాన్ని నొక్కండి.", fillBlank: "వాక్యాన్ని పూర్తి చేయండి" },
+    cont: "కొనసాగించండి", correctAns: "సరైన జవాబు:", matchHint: "ఒక ఇంగ్లీష్ పదాన్ని, తర్వాత దాని అర్థాన్ని నొక్కండి.", fillBlank: "వాక్యాన్ని పూర్తి చేయండి", sayThis: "ఇది చెప్పండి", tapSpeak: "మైక్ నొక్కి చెప్పండి", cantSpeak: "ఇప్పుడు మాట్లాడలేను", heard: "విన్నది:", tryAgain: "సరిగా లేదు, మళ్ళీ ప్రయత్నించండి" },
   or: { from: "ଓଡ଼ିଆ ମାଧ୍ୟମରେ", newWord: "ନୂଆ ଶବ୍ଦ", newPhrase: "ନୂଆ ବାକ୍ୟ", whatMean: "ଏହାର ଅର୍ଥ କ'ଣ?", selectTrans: "ଠିକ୍ ଅନୁବାଦ ବାଛନ୍ତୁ",
     listen: "ଶୁଣନ୍ତୁ", whatHear: "ଆପଣ କ'ଣ ଶୁଣୁଛନ୍ତି?", writeEn: "ଏହାକୁ ଇଂରାଜୀରେ ଲେଖନ୍ତୁ", translate: "ଏହି ବାକ୍ୟର ଅନୁବାଦ କରନ୍ତୁ",
     readRespond: "ପଢ଼ି ଉତ୍ତର ଦିଅନ୍ତୁ", tapPairs: "ମେଳ ଖାଉଥିବା ଯୋଡ଼ି ଦବାନ୍ତୁ", matchWords: "ଶବ୍ଦ ମେଳ କରନ୍ତୁ", check: "ଯାଞ୍ଚ କରନ୍ତୁ",
-    cont: "ଆଗକୁ ଯାଆନ୍ତୁ", correctAns: "ଠିକ୍ ଉତ୍ତର:", matchHint: "ଗୋଟିଏ ଇଂରାଜୀ ଶବ୍ଦ, ତା'ପରେ ତାହାର ଅର୍ଥ ଦବାନ୍ତୁ।", fillBlank: "ବାକ୍ୟଟି ସମ୍ପୂର୍ଣ୍ଣ କରନ୍ତୁ" },
+    cont: "ଆଗକୁ ଯାଆନ୍ତୁ", correctAns: "ଠିକ୍ ଉତ୍ତର:", matchHint: "ଗୋଟିଏ ଇଂରାଜୀ ଶବ୍ଦ, ତା'ପରେ ତାହାର ଅର୍ଥ ଦବାନ୍ତୁ।", fillBlank: "ବାକ୍ୟଟି ସମ୍ପୂର୍ଣ୍ଣ କରନ୍ତୁ", sayThis: "ଏହା କୁହନ୍ତୁ", tapSpeak: "ମାଇକ୍ ଦବାଇ କୁହନ୍ତୁ", cantSpeak: "ଏବେ କହିପାରିବି ନାହିଁ", heard: "ଶୁଣାଗଲା:", tryAgain: "ଠିକ୍ ହେଲା ନାହିଁ, ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ" },
   ta: { from: "தமிழ் வழியாக", newWord: "புதிய சொல்", newPhrase: "புதிய சொற்றொடர்", whatMean: "இதன் பொருள் என்ன?", selectTrans: "சரியான மொழிபெயர்ப்பைத் தேர்ந்தெடுக்கவும்",
     listen: "கேளுங்கள்", whatHear: "நீங்கள் என்ன கேட்கிறீர்கள்?", writeEn: "இதை ஆங்கிலத்தில் எழுதுங்கள்", translate: "இந்த வாக்கியத்தை மொழிபெயர்க்கவும்",
     readRespond: "படித்துப் பதிலளிக்கவும்", tapPairs: "பொருந்தும் ஜோடிகளைத் தட்டவும்", matchWords: "சொற்களைப் பொருத்தவும்", check: "சரிபார்",
-    cont: "தொடரவும்", correctAns: "சரியான பதில்:", matchHint: "ஒரு ஆங்கிலச் சொல்லைத் தட்டி, பிறகு அதன் பொருளைத் தட்டவும்.", fillBlank: "வாக்கியத்தை நிறைவு செய்யுங்கள்" },
+    cont: "தொடரவும்", correctAns: "சரியான பதில்:", matchHint: "ஒரு ஆங்கிலச் சொல்லைத் தட்டி, பிறகு அதன் பொருளைத் தட்டவும்.", fillBlank: "வாக்கியத்தை நிறைவு செய்யுங்கள்", sayThis: "இதைச் சொல்லுங்கள்", tapSpeak: "மைக்கைத் தட்டிச் சொல்லுங்கள்", cantSpeak: "இப்போது பேச முடியாது", heard: "கேட்டது:", tryAgain: "சரியில்லை, மீண்டும் முயலுங்கள்" },
   kn: { from: "ಕನ್ನಡದ ಮೂಲಕ", newWord: "ಹೊಸ ಪದ", newPhrase: "ಹೊಸ ವಾಕ್ಯ", whatMean: "ಇದರ ಅರ್ಥವೇನು?", selectTrans: "ಸರಿಯಾದ ಅನುವಾದವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
     listen: "ಕೇಳಿ", whatHear: "ನಿಮಗೆ ಏನು ಕೇಳಿಸುತ್ತಿದೆ?", writeEn: "ಇದನ್ನು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಬರೆಯಿರಿ", translate: "ಈ ವಾಕ್ಯವನ್ನು ಅನುವಾದಿಸಿ",
     readRespond: "ಓದಿ ಉತ್ತರಿಸಿ", tapPairs: "ಹೊಂದುವ ಜೋಡಿಗಳನ್ನು ಒತ್ತಿ", matchWords: "ಪದಗಳನ್ನು ಹೊಂದಿಸಿ", check: "ಪರಿಶೀಲಿಸಿ",
-    cont: "ಮುಂದುವರಿಸಿ", correctAns: "ಸರಿಯಾದ ಉತ್ತರ:", matchHint: "ಒಂದು ಇಂಗ್ಲಿಷ್ ಪದವನ್ನು, ನಂತರ ಅದರ ಅರ್ಥವನ್ನು ಒತ್ತಿ.", fillBlank: "ವಾಕ್ಯವನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ" },
+    cont: "ಮುಂದುವರಿಸಿ", correctAns: "ಸರಿಯಾದ ಉತ್ತರ:", matchHint: "ಒಂದು ಇಂಗ್ಲಿಷ್ ಪದವನ್ನು, ನಂತರ ಅದರ ಅರ್ಥವನ್ನು ಒತ್ತಿ.", fillBlank: "ವಾಕ್ಯವನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ", sayThis: "ಇದನ್ನು ಹೇಳಿ", tapSpeak: "ಮೈಕ್ ಒತ್ತಿ ಹೇಳಿ", cantSpeak: "ಈಗ ಮಾತನಾಡಲು ಆಗುವುದಿಲ್ಲ", heard: "ಕೇಳಿದ್ದು:", tryAgain: "ಸರಿಯಾಗಲಿಲ್ಲ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ" },
   mr: { from: "मराठीतून", newWord: "नवीन शब्द", newPhrase: "नवीन वाक्य", whatMean: "याचा अर्थ काय?", selectTrans: "योग्य भाषांतर निवडा",
     listen: "ऐका", whatHear: "तुम्हाला काय ऐकू येते?", writeEn: "हे इंग्रजीत लिहा", translate: "या वाक्याचे भाषांतर करा",
     readRespond: "वाचा आणि उत्तर द्या", tapPairs: "जुळणाऱ्या जोड्यांवर टॅप करा", matchWords: "शब्द जुळवा", check: "तपासा",
-    cont: "पुढे चला", correctAns: "योग्य उत्तर:", matchHint: "एक इंग्रजी शब्द, मग त्याचा अर्थ टॅप करा.", fillBlank: "वाक्य पूर्ण करा" },
+    cont: "पुढे चला", correctAns: "योग्य उत्तर:", matchHint: "एक इंग्रजी शब्द, मग त्याचा अर्थ टॅप करा.", fillBlank: "वाक्य पूर्ण करा", sayThis: "हे बोला", tapSpeak: "माइक दाबून बोला", cantSpeak: "आता बोलू शकत नाही", heard: "ऐकले:", tryAgain: "बरोबर नाही, पुन्हा प्रयत्न करा" },
   ml: { from: "മലയാളത്തിലൂടെ", newWord: "പുതിയ വാക്ക്", newPhrase: "പുതിയ വാചകം", whatMean: "ഇതിന്റെ അർത്ഥം എന്താണ്?", selectTrans: "ശരിയായ വിവർത്തനം തിരഞ്ഞെടുക്കുക",
     listen: "കേൾക്കുക", whatHear: "നിങ്ങൾ എന്താണ് കേൾക്കുന്നത്?", writeEn: "ഇത് ഇംഗ്ലീഷിൽ എഴുതുക", translate: "ഈ വാചകം വിവർത്തനം ചെയ്യുക",
     readRespond: "വായിച്ച് മറുപടി നൽകുക", tapPairs: "ചേരുന്ന ജോഡികൾ ടാപ്പ് ചെയ്യുക", matchWords: "വാക്കുകൾ ചേർക്കുക", check: "പരിശോധിക്കുക",
-    cont: "തുടരുക", correctAns: "ശരിയായ ഉത്തരം:", matchHint: "ഒരു ഇംഗ്ലീഷ് വാക്ക്, പിന്നെ അതിന്റെ അർത്ഥം ടാപ്പ് ചെയ്യുക.", fillBlank: "വാചകം പൂർത്തിയാക്കുക" }
+    cont: "തുടരുക", correctAns: "ശരിയായ ഉത്തരം:", matchHint: "ഒരു ഇംഗ്ലീഷ് വാക്ക്, പിന്നെ അതിന്റെ അർത്ഥം ടാപ്പ് ചെയ്യുക.", fillBlank: "വാചകം പൂർത്തിയാക്കുക", sayThis: "ഇത് പറയൂ", tapSpeak: "മൈക്ക് അമർത്തി പറയൂ", cantSpeak: "ഇപ്പോൾ സംസാരിക്കാനാവില്ല", heard: "കേട്ടത്:", tryAgain: "ശരിയായില്ല, വീണ്ടും ശ്രമിക്കൂ" }
 };
 const EN_ALPHABET = {
   vowels: [["A","ay"],["E","ee"],["I","eye"],["O","oh"],["U","you"]],
@@ -719,6 +742,12 @@ function unitUnlocked(i) {
   return i === 0 || unitDone(us[i - 1]) >= lessonCount(us[i - 1]) || us.slice(i).some(u => unitDone(u) > 0);
 }
 function totalLessons(lang) { return C[lang].units.reduce((a, u) => a + lessonCount(u), 0); }
+function wordsLearned(lang) {
+  const d = (S.progress[lang] || {}).done || {};
+  return C[lang].units.reduce((a, u) => a + unitPlan(u).slice(0, d[u.id] || 0).reduce((b, x) => b + (x.items ? x.items.length : 0), 0), 0);
+}
+// every course this learner has ever started
+const usedCourses = () => Object.keys(S.progress || {}).filter(k => C[k] && ((S.progress[k].xp || 0) > 0 || doneLessons(k) > 0));
 function doneLessons(lang) { return C[lang].units.reduce((a, u) => a + Math.min(lessonCount(u), S.progress[lang].done[u.id] || 0), 0); }
 function addXp(n) {
   const d = today();
@@ -883,7 +912,7 @@ function fillBlank(s, sentPool, itemPool, known) {
   if (opts.length < 3) return null;
   return { type: "mcq", qtype: T("fillBlank"), title: "", item: s, mode: "fill", before: words.slice(0, at).join(" "),
     after: (words[at].slice(answer.length) + " " + words.slice(at + 1).join(" ")).trim(),
-    options: shuffle(opts).map(w => ({ html: nat(w, "n"), key: w })), answer, reveal: s.n, revealSub: [s.t, s.e].filter(Boolean).join(" — ") };
+    options: shuffle(opts).map(w => ({ html: nat(w, "n"), key: w, speak: w })), answer, reveal: s.n, revealSub: [s.t, s.e].filter(Boolean).join(" — ") };
 }
 // English choices take the answer's capitalisation, so a capital letter never gives the answer away
 function sameCase(w, like) {
@@ -895,6 +924,87 @@ const addFill = (ex, s, sentPool, itemPool) => { const f = s && fillBlank(s, sen
 function addFillSure(ex, first, sents, prior, itemPool) {
   const from = sents.concat(prior);
   for (const s of [first, ...shuffle(sents), ...shuffle(prior)]) if (s && addFill(ex, s, from, itemPool)) return;
+}
+/* ---------- Spaced repetition ----------
+   Each word and phrase keeps a strength (0-6) and the day it was last practised. A right answer makes it
+   stronger and pushes its next review further away (1, 2, 4, 8, 16, 32 days); a wrong answer weakens it.
+   Practice, and one question in each word lesson, bring back the words that are due or weak. */
+const SR_DAYS = [0, 1, 2, 4, 8, 16, 32];
+const dayNum = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
+const mem = () => P().mem || (P().mem = {});
+function remember(item, ok) {
+  if (!item || !item.n) return;
+  const m = mem(), r = m[item.n] || { s: 0, d: 0, w: 0 };
+  r.s = ok ? Math.min(SR_DAYS.length - 1, r.s + 1) : Math.max(0, r.s - 2);
+  if (!ok) r.w = (r.w || 0) + 1;
+  r.d = dayNum(); m[item.n] = r;
+}
+const isDue = r => !!r && dayNum() - r.d >= SR_DAYS[r.s];
+function dueScore(item) {
+  const r = mem()[item.n]; if (!r) return .3;
+  return (dayNum() - r.d) / Math.max(1, SR_DAYS[r.s]) + (r.s < 2 ? 1 : 0) + Math.min(1, (r.w || 0) * .25);
+}
+// most due / weakest first, with a little shuffling so it doesn't feel fixed
+const reviewFirst = (list, n) => list.map(x => [x, dueScore(x) + Math.random() * .4]).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
+function startedUnits() { return course().units.filter(u => unitDone(u) > 0); }
+function dueCount() {
+  const m = mem(); let n = 0;
+  for (const u of startedUnits()) for (const x of u.items.concat(u.sentences || [])) if (isDue(m[x.n])) n++;
+  return n;
+}
+
+/* ---------- Speaking ("Say this") ----------
+   Uses the phone's speech recognition: Google's voice typing in the Android app, the Web Speech API in
+   Chrome. Skipped where it isn't available, and for an hour after "Can't speak now". */
+const WebSR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const canListen = () => !S.noSpeak && (S.noMicUntil || 0) < Date.now() && (APP && APP.canListen ? !!APP.canListen() : !!WebSR);
+const srLang = () => (C[S.lang].speech || S.lang) + "-IN";
+function sayThis(item) { return { type: "speak", qtype: T("sayThis"), item, tries: 0 }; }
+const addSpeak = (ex, item) => { if (item && canListen()) ex.push(sayThis(item)); };
+const sayNorm = x => x.toLowerCase().normalize("NFC").replace(/\(.*?\)/g, "").replace(/[\u200b-\u200d?.!,।'’"“”\-]/g, "").replace(/\s+/g, "");
+function lev(a, b) {
+  const d = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { let prev = d[0]; d[0] = i;
+    for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; } }
+  return d[b.length];
+}
+function saidRight(heard, item) {
+  const want = sayNorm(item.n), digits = (item.e.match(/\d+/g) || []).join(" ");
+  return heard.some(h => { const g = sayNorm(h);
+    if (!g) return false;
+    if (digits && (h.match(/\d+/g) || []).join(" ") === digits) return true;
+    return g === want || 1 - lev(g, want) / Math.max(g.length, want.length) >= .7; });
+}
+let srLive = null;
+function startListening() {
+  const ex = current(); if (!ex || ex.type !== "speak" || R.state !== "ask") return;
+  const mic = $("#mic"); if (mic) mic.classList.add("on");
+  $("#fb").innerHTML = "";
+  musicDuck(6000);
+  if (APP && APP.listen) { APP.listen(srLang(), ex.item.n); return; }
+  try {
+    const r = srLive = new WebSR(); r.lang = srLang(); r.maxAlternatives = 5; r.interimResults = false;
+    r.onresult = e => window.bhashaHeard(Array.from(e.results[0]).map(a => a.transcript));
+    r.onerror = () => window.bhashaHeard(null);
+    r.onend = () => { if (srLive === r) { srLive = null; const m = $("#mic"); if (m) m.classList.remove("on"); } };
+    r.start();
+  } catch (e) { window.bhashaHeard(null); }
+}
+// Results from the Android app (or the browser): a list of what the recogniser heard, or null if nothing
+window.bhashaHeard = list => {
+  const ex = current(), mic = $("#mic"); if (mic) mic.classList.remove("on");
+  if (!ex || ex.type !== "speak" || R.state !== "ask") return;
+  const heard = (list || []).filter(Boolean);
+  if (heard.length && saidRight(heard, ex.item)) return feedback(true);
+  ex.tries++;
+  if (ex.tries >= 2 && heard.length) return feedback(false, heard[0]);
+  $("#fb").innerHTML = `<span style="color:var(--ink-soft)">${heard.length ? `${mean(Tp("tryAgain"))}<br><small>${mean(Tp("heard"))} ${esc(heard[0])}</small>` : mean(Tp("tapSpeak"))}</span>`;
+};
+function skipSpeaking() {
+  S.noMicUntil = Date.now() + 3600e3; save();
+  R.queue = R.queue.filter((x, i) => i === 0 || x.type !== "speak");
+  R.total = R.queue.length + R.done;
+  advance(true, true);
 }
 function matchPairs(items) {
   return { type: "match", qtype: T("tapPairs"), title: "", pairs: pick(items, Math.min(5, items.length)) };
@@ -922,8 +1032,11 @@ function buildLesson(unitIdx, lessonIdx) {
       ex.push(mcqMeaning(it, pool));
     }
     for (const it of shuffle(focus)) ex.push(listen && Math.random() < .5 ? mcqListen(it, items) : mcqTranslate(it, pool));
-    // bring back two words from earlier lessons in this unit
+    // bring back two words from earlier lessons in this unit, and the most due word from earlier units
     for (const it of pick(earlier, 2)) ex.push(Math.random() < .5 ? mcqTranslate(it, pool) : mcqMeaning(it, pool));
+    const old = reviewFirst(before.flatMap(x => x.items).filter(it => mem()[it.n]), 1)[0];
+    if (old && dueScore(old) >= 1) ex.push(mcqTranslate(old, pool));
+    addSpeak(ex, pick(focus, 1)[0]);
     ex.push(matchPairs(focus.concat(pick(earlier, Math.max(0, 5 - focus.length)))));
     // sentence practice from earlier units; Unit 1 has none yet, so it uses one of its own short phrases
     const s1 = pick(oldSents, 1)[0];
@@ -939,6 +1052,7 @@ function buildLesson(unitIdx, lessonIdx) {
     for (const s of pick(sents, Math.min(4, sents.length))) ex.push(buildToNative(s, prior, items));
     for (const s of pick(sents, 2)) ex.push(readRespond(s, prior));
     for (const s of pick(sents, 2)) addFill(ex, s, prior, pool);
+    addSpeak(ex, pick(sents.filter(x => tokens(x.n).length <= 4), 1)[0] || pick(sents, 1)[0]);
   } else {
     for (const it of pick(items, 5)) ex.push(mcqTranslate(it, pool));
     for (const it of pick(items, 3)) ex.push(listen ? mcqListen(it, items) : mcqMeaning(it, pool));
@@ -954,10 +1068,13 @@ function buildPractice() {
   if (!units.length) return null;
   const items = units.flatMap(u => u.items), sents = units.flatMap(u => u.sentences || []), pool = items;
   const ex = [];
-  for (const it of pick(items, 4)) ex.push(mcqTranslate(it, pool));
-  for (const it of pick(items, 3)) ex.push(canSpeak(L()) ? mcqListen(it, items) : mcqMeaning(it, pool));
-  ex.push(matchPairs(items));
-  for (const s of pick(sents, 3)) ex.push(Math.random() < .5 ? buildToNative(s, sents, items) : buildToEnglish(s, sents));
+  // the words and phrases that are due or weakest come first (spaced repetition)
+  const rev = reviewFirst(items, 12), revS = reviewFirst(sents, 6);
+  for (const it of rev.slice(0, 4)) ex.push(mcqTranslate(it, pool));
+  for (const it of rev.slice(4, 7)) ex.push(canSpeak(L()) ? mcqListen(it, items) : mcqMeaning(it, pool));
+  ex.push(matchPairs(rev.slice(7, 12).length >= 3 ? rev.slice(7, 12) : items));
+  for (const s of revS.slice(0, 3)) ex.push(Math.random() < .5 ? buildToNative(s, sents, items) : buildToEnglish(s, sents));
+  addSpeak(ex, rev[0]);
   for (const s of pick(sents, 2)) ex.push(readRespond(s, sents));
   for (const s of pick(sents, 2)) addFill(ex, s, sents, pool);
   return shuffle(ex.filter(e => e.type !== "match")).concat(ex.filter(e => e.type === "match"));
@@ -1011,6 +1128,7 @@ function topBar() {
     ${c ? `<button class="langbtn" data-act="pick" title="Change language"><span class="${S.lang}" lang="${S.lang}">${esc(c.native)}</span></button>` : ""}
     <span class="stat fire" title="Day streak">🔥 ${liveStreak()}</span>
     ${c ? `<span class="stat xp" title="Total XP">⚡ ${P().xp}</span>` : ""}
+    ${c ? `<button class="gear" data-tab="settings" aria-label="Settings" title="Settings">⚙️</button>` : ""}
     ${APP && UPD.info && (UPD.info.quick ? UPD.ready : UPD.pct == null) ? `<button class="btn ok" data-act="${UPD.info.quick ? "hotReload" : "updNow"}" style="padding:6px 10px;font-size:.72rem;box-shadow:0 3px 0 var(--ok-dark)" title="Version ${esc(UPD.info.name || "")}">⬆ Update</button>` : ""}
   </div></header>`;
 }
@@ -1145,7 +1263,7 @@ function renderHome() {
     body += updateBanner();
     body += eventChip();
     body += `<div class="goal">${ring(xpToday / S.goal)}<div style="flex:1"><b>Daily goal: ${Math.min(xpToday, S.goal)} / ${S.goal} XP</b><small>${xpToday >= S.goal ? "Goal reached — nice work!" : "Finish a lesson to earn 10–15 XP."}</small></div>
-      <button class="btn ghost" data-act="practice" style="padding:10px 14px">Practice</button></div>`;
+      <button class="btn ghost" data-act="practice" style="padding:10px 14px">${(() => { const d = dueCount(); return d ? `Review<small class="due">${d > 99 ? "99+" : d}</small>` : "Practice"; })()}</button></div>`;
     let currentFound = false;
     c.units.forEach((u, i) => {
       const unlocked = unitUnlocked(i), done = unitDone(u), color = UNIT_COLORS[i % UNIT_COLORS.length];
@@ -1187,39 +1305,63 @@ function renderHome() {
   } else if (tab === "letters") {
     const a = c.alphabet, sp = canSpeak(S.lang);
     if (c.base) body += `<div class="note">English is written in the Latin alphabet: 26 letters, of which A, E, I, O and U are vowels. ${sp ? "Tap a letter to hear its name." : ""}</div>`;
-    else body += `<div class="note">${esc(c.name)} is written in the ${esc(c.script)} script. Consonants carry an inherent “a” sound. ${sp ? "Tap a letter to hear it." : (IN_APP ? "No " + esc(c.name) + " voice is installed. Open Progress → Get voice to add one in Android's text-to-speech settings." : "Install " + (/^[AEIOU]/.test(c.name) ? "an " : "a ") + esc(c.name) + " voice on your device (text-to-speech settings) to hear letters spoken.")}</div>`;
+    else body += `<div class="note">${esc(c.name)} is written in the ${esc(c.script)} script. Consonants carry an inherent “a” sound. ${sp ? "Tap a letter to hear it." : (IN_APP ? "No " + esc(c.name) + " voice is installed. Open ⚙️ Settings → Get voice to add one in Android's text-to-speech settings." : "Install " + (/^[AEIOU]/.test(c.name) ? "an " : "a ") + esc(c.name) + " voice on your device (text-to-speech settings) to hear letters spoken.")}</div>`;
     for (const [k, title, list] of [["v", "Vowels", a.vowels], ["c", "Consonants", a.consonants]]) {
       body += `<div class="letters-head"><h2>${title}</h2><button class="btn ghost" data-quiz="${k}" style="padding:8px 14px;font-size:.8rem">Quiz</button></div>
         <div class="grid">${list.map(([g, r]) => `<button class="letter" data-say="${esc(g)}"><span class="g ${S.lang}" lang="${S.lang}">${esc(g)}</span><span class="r">${esc(r)}</span></button>`).join("")}</div>`;
     }
     body += `<div style="margin:22px 0"><button class="btn wide" data-quiz="a">Practise all letters</button></div>`;
-  } else {
+  } else if (tab !== "settings") {
     const days = [...Array(7)].map((_, i) => dayOffset(i - 6));
     const max = Math.max(S.goal, ...days.map(d => S.daily[d] || 0));
-    const words = c.units.reduce((a, u) => a + unitPlan(u).slice(0, unitDone(u)).reduce((b, x) => b + (x.items ? x.items.length : 0), 0), 0);
-    body += `<div class="cards">
+    const words = wordsLearned(S.lang);
+    const used = usedCourses().sort((a, b) => (S.progress[b].xp || 0) - (S.progress[a].xp || 0));
+    const sum = f => used.reduce((a, k) => a + f(k), 0);
+    const cname = k => C[k].base ? `English (${C[C[k].base].name})` : C[k].name;
+    body += `<h2 class="proghead">All languages</h2>
+    <div class="cards">
       <div class="card"><div class="v">🔥 ${liveStreak()}</div><div class="k">Day streak</div></div>
-      <div class="card"><div class="v">⚡ ${P().xp}</div><div class="k">${esc(c.name)} XP</div></div>
-      <div class="card"><div class="v">📘 ${doneLessons(S.lang)}/${totalLessons(S.lang)}</div><div class="k">Lessons done</div></div>
-      <div class="card"><div class="v">💬 ${words}</div><div class="k">Words learned</div></div>
+      <div class="card"><div class="v">⚡ ${sum(k => S.progress[k].xp || 0).toLocaleString("en-IN")}</div><div class="k">Total XP</div></div>
+      <div class="card"><div class="v">📘 ${sum(doneLessons)}</div><div class="k">Lessons done</div></div>
+      <div class="card"><div class="v">💬 ${sum(wordsLearned)}</div><div class="k">Words learned</div></div>
       <div class="card"><div class="v">✅ ${stats().correct.toLocaleString("en-IN")}</div><div class="k">Correct answers</div></div>
       <div class="card"><div class="v">🏅 ${Object.keys(S.badges || {}).length}</div><div class="k">Badges</div></div>
     </div>
-    <div class="card"><b>XP this week</b>
+    ${used.length ? `<div class="langrows">${used.map(k => `<button class="langrow ${k === S.lang ? "cur" : ""}" data-lang="${k}" aria-label="Switch to ${esc(cname(k))}">
+        <span class="ln"><b class="${C[k].base ? "" : k}" lang="${C[k].base ? "en" : k}">${esc(C[k].native)}</b><small>${esc(cname(k))}${k === S.lang ? " · current" : ""}</small></span>
+        <span class="lv">⚡ ${S.progress[k].xp || 0}</span><span class="lv">📘 ${doneLessons(k)}/${totalLessons(k)}</span><span class="lv">💬 ${wordsLearned(k)}</span></button>`).join("")}</div>` : ""}
+    <h2 class="proghead">${esc(cname(S.lang))}</h2>
+    <div class="cards">
+      <div class="card"><div class="v">⚡ ${P().xp}</div><div class="k">XP</div></div>
+      <div class="card"><div class="v">📘 ${doneLessons(S.lang)}/${totalLessons(S.lang)}</div><div class="k">Lessons done</div></div>
+      <div class="card"><div class="v">💬 ${words}</div><div class="k">Words learned</div></div>
+      <div class="card"><div class="v">🧠 ${dueCount()}</div><div class="k">Words to review</div></div>
+    </div>
+    <div class="card"><b>XP this week</b> <small style="color:var(--ink-soft)">· all languages</small>
       <div class="week">${days.map(d => { const v = S.daily[d] || 0; return `<div class="bar" title="${d}: ${v} XP"><i style="height:${Math.round(v / max * 80)}%;${v >= S.goal ? "" : "opacity:.55"}"></i><span>${"SMTWTFS"[new Date(d + "T12:00").getDay()]}</span></div>`; }).join("")}</div>
     </div>
-    <div style="margin-top:14px">
+    ${dueCount() ? `<button class="btn wide" data-act="practice" style="margin-top:14px">🧠 Review ${dueCount()} words now</button>` : ""}
+    <button class="btn ghost wide" data-tab="settings" style="margin-top:12px">⚙️ Settings</button>`;
+  } else if (tab === "settings") {
+    body += `<div class="sethead"><button class="x" data-tab="me" aria-label="Back" style="font-size:1.3rem">←</button><h1>Settings</h1></div>
+    <div class="setgroup">Learning</div>
+    <div>
       <div class="row"><span><b>Daily goal</b></span><select data-set="goal">${[10,20,30,50].map(g => `<option value="${g}" ${S.goal===g?"selected":""}>${g} XP / day</option>`).join("")}</select></div>
+      <div class="row"><span><b>Speaking exercises</b><br><small style="color:var(--ink-soft)">"Say this" questions using the microphone</small></span><input type="checkbox" data-set="speakOn" ${S.noSpeak ? "" : "checked"} style="width:22px;height:22px"></div>
       ${c.base ? "" : `<div class="row"><span><b>Show transliteration</b><br><small style="color:var(--ink-soft)">Roman letters under ${esc(c.name)} words</small></span><input type="checkbox" data-set="translit" ${S.translit?"checked":""} style="width:22px;height:22px"></div>`}
+    </div><div class="setgroup">Sound</div><div>
       <div class="row"><span><b>Sound effects</b></span><input type="checkbox" data-set="sound" ${S.sound?"checked":""} style="width:22px;height:22px"></div>
       <div class="row"><span><b>Background music</b><br><small style="color:var(--ink-soft)">Original 8-bit tunes on the home screens</small></span><input type="checkbox" data-set="music" ${S.music?"checked":""} style="width:22px;height:22px"></div>
       <div class="row"><span><b>Music during lessons</b><br><small style="color:var(--ink-soft)">A faster action tune; it goes quiet when words are spoken</small></span><input type="checkbox" data-set="lessonMusic" ${S.lessonMusic?"checked":""} style="width:22px;height:22px"></div>
       <div class="row"><span><b>Voice for ${esc(c.name)}</b><br><small style="color:var(--ink-soft)">${canSpeak(S.lang) ? esc(voices[S.lang].name) : "None found on this device — listening drills are skipped"}</small></span>${IN_APP && !canSpeak(S.lang) ? `<button class="btn ghost" data-act="ttsSettings" style="padding:8px 14px;font-size:.8rem">Get voice</button>` : ""}</div>
+    </div><div class="setgroup">App</div><div>
       ${PLAY ? `<div class="row"><span><b>App version ${esc(APP.versionName())}</b><br><small style="color:var(--ink-soft)">Updates come from Google Play</small></span></div>` : ""}
       ${PLAY && APP.adPrivacyRequired && APP.adPrivacyRequired() ? `<div class="row"><span><b>Ad privacy choices</b><br><small style="color:var(--ink-soft)">Change your consent for personalised ads</small></span><button class="btn ghost" data-act="adPrivacy" style="padding:8px 14px;font-size:.8rem">Manage</button></div>` : ""}
       ${APP && !PLAY ? `<div class="row"><span><b>App version ${esc(APP.versionName())}</b><br><small style="color:var(--ink-soft)">${UPD.info && UPD.info.quick ? (UPD.ready ? "Version " + esc(UPD.info.name) + " is ready to use" : "Downloading version " + esc(UPD.info.name) + "…") : UPD.info && UPD.pct == null ? "Version " + esc(UPD.info.name) + " is available" : UPD.checking ? "Checking…" : esc(UPD.msg)}</small></span>
         ${UPD.info && UPD.info.quick && UPD.ready ? `<button class="btn ok" data-act="hotReload" style="padding:8px 14px;font-size:.8rem">Refresh now</button>` : UPD.info && !UPD.info.quick && UPD.pct == null ? `<button class="btn ok" data-act="updNow" style="padding:8px 14px;font-size:.8rem">Install update</button>` : `<button class="btn ghost" data-act="updCheck" style="padding:8px 14px;font-size:.8rem">Check for updates</button>`}</div>` : ""}
-      <div class="row"><span><b>Reset ${esc(c.name)} progress</b></span><button class="btn bad" data-act="reset" style="padding:8px 14px;font-size:.8rem">Reset</button></div>
+      <div class="row"><span><b>Privacy policy</b></span><a class="btn ghost" href="https://usb10-ai.github.io/bhasha/privacy.html" style="padding:8px 14px;font-size:.8rem;text-decoration:none">Open</a></div>
+    </div><div class="setgroup">Progress</div><div>
+      <div class="row"><span><b>Reset ${esc(c.name)} progress</b><br><small style="color:var(--ink-soft)">Clears lessons, XP and letters for this course</small></span><button class="btn bad" data-act="reset" style="padding:8px 14px;font-size:.8rem">Reset</button></div>
     </div>`;
   }
   app.innerHTML = topBar() + nav + `<main class="wrap has-nav">${body}<p class="foot-note">Mor Bhasha · free practice for 6 Indian languages · progress is stored only ${IN_APP ? "on this phone" : "in this browser"}${IN_APP ? "" : ` · <a href="Bhasha.apk" download>Get the Android app</a>`} · <a href="https://usb10-ai.github.io/bhasha/privacy.html">Privacy policy</a></p></main>`;
@@ -1260,6 +1402,7 @@ app.addEventListener("click", e => {
 });
 app.addEventListener("change", e => {
   const k = e.target.dataset.set; if (!k) return;
+  if (k === "speakOn") { S.noSpeak = !e.target.checked; S.noMicUntil = 0; save(); render(); return; }
   S[k] = e.target.type === "checkbox" ? e.target.checked : Number(e.target.value); save(); render();
 });
 
@@ -1294,7 +1437,7 @@ function showEx() {
         ${nat(ex.item.n, "n")}${S.translit ? `<span class="t">${esc(ex.item.t)}</span>` : ""}</div></div>
         <p style="font-weight:900;font-size:1.1rem;margin:0 0 12px">${mean(Tp("whatMean"))}</p>`;
     } else if (ex.mode === "fill") {
-      inner += `<div class="prompt"><div class="mascot">🦚</div><div class="bubble"><span class="n ${L()}" lang="${course().base ? "en" : L()}" style="font-size:1.25rem">${esc(ex.before)}
+      inner += `<div class="prompt"><div class="mascot">🦚</div>${sp ? `<button class="speak" data-speak="${esc(ex.item.n)}" aria-label="Play">🔊</button>` : ""}<div class="bubble"><span class="n ${L()}" lang="${course().base ? "en" : L()}" style="font-size:1.25rem">${esc(ex.before)}
         <span class="blank" id="blank">&nbsp;</span> ${esc(ex.after)}</span><span class="t">${mean(ex.item.e)}</span></div></div>`;
     } else if (ex.mode === "listen") {
       inner += `<button class="speak big" data-speak="${esc(ex.item.n)}" aria-label="Play again">🔊</button>
@@ -1308,6 +1451,14 @@ function showEx() {
       <div class="prompt"><div class="mascot">🦚</div>${ex.target === "e" && sp ? `<button class="speak" data-speak="${esc(s.n)}" aria-label="Play">🔊</button>` : ""}<div class="bubble"><span class="n" style="${ex.target === "n" ? "font-size:1.25rem;font-family:Nunito" : ""}">${src}</span></div></div>
       <div class="answer-line l2" id="line"></div>
       <div class="bank" id="bank">${ex.bank.map((w, i) => `<button class="tile ${ex.target === "n" ? "n " + L() : course().base || ""}" data-tile="${i}">${tileHtml(w, ex.target === "n")}</button>`).join("")}</div>`;
+  } else if (ex.type === "speak") {
+    const it = ex.item;
+    inner = `<div class="qtype">${ex.qtype}</div>
+      <div class="prompt"><div class="mascot">🦚</div>${sp ? `<button class="speak" data-speak="${esc(it.n)}" aria-label="Play">🔊</button>` : ""}
+        <div class="bubble">${nat(it.n, "n")}${S.translit && it.t ? `<span class="t">${esc(it.t)}</span>` : ""}<span class="t">${mean(it.e)}</span></div></div>
+      <button class="mic" id="mic" data-mic aria-label="${esc(Tp("tapSpeak"))}">🎤</button>
+      <p class="micsub">${mean(Tp("tapSpeak"))}</p>
+      <div style="text-align:center"><button class="stat" data-nomic style="margin:auto">${mean(Tp("cantSpeak"))}</button></div>`;
   } else if (ex.type === "match") {
     const left = shuffle(ex.pairs.map((p, i) => i)), right = shuffle(ex.pairs.map((p, i) => i));
     inner = `<div class="qtype">${ex.qtype}</div><h1 class="qtitle">${mean(Tp("matchWords"))}</h1>
@@ -1326,7 +1477,7 @@ function showEx() {
     <div class="lbody"><div class="wrap">${inner}</div></div>
     <footer class="lfoot" id="foot"><div class="wrap">
       <div class="fb" id="fb">${ex.type === "match" ? `<span style="color:var(--ink-soft)">${course().base ? mean(Tp("matchHint")) : `Tap ${/^[AEIOU]/.test(course().name) ? "an" : "a"} ${esc(course().name)} word, then its meaning.`}</span>` : ""}</div>
-      ${ex.type === "match" ? "" : `<button class="btn" id="go" ${disabled}>${btnLabel}</button>`}
+      ${ex.type === "match" || ex.type === "speak" ? "" : `<button class="btn" id="go" ${disabled}>${btnLabel}</button>`}
     </div></footer></div>`;
   if ((ex.type === "intro" || ex.mode === "listen" || ex.mode === "read") && sp) setTimeout(() => speak(ex.item.n), 250);
   if (ex.type === "build" && ex.target === "e" && sp) setTimeout(() => speak(ex.sentence.n), 250);
@@ -1341,6 +1492,7 @@ function updateBuildUI() {
 
 function check() {
   const ex = current();
+  if (ex.type === "speak") return; // checked when the recogniser answers
   if (ex.type === "intro") { P().seen = P().seen || {}; P().seen[ex.item.n] = 1; save(); return advance(true, true); }
   let ok = false;
   if (ex.type === "mcq") {
@@ -1364,27 +1516,34 @@ function bumpCombo(ok) {
   el.classList.toggle("on", R.combo >= 2);
   el.classList.remove("pop"); void el.offsetWidth; if (ok && R.combo >= 2) el.classList.add("pop");
 }
-function feedback(ok) {
+function feedback(ok, heardText) {
   const ex = current();
+  if (ex.type === "speak") { const f = $("#foot .wrap"); if (f && !$("#go")) f.insertAdjacentHTML("beforeend", `<button class="btn" id="go"></button>`); $("#mic") && ($("#mic").disabled = true); }
   R.state = "fb";
   bumpCombo(ok);
   sfx(ok && R.combo >= 5 && R.combo % 5 === 0 ? "combo" : ok ? "correct" : "wrong");
   if (ok) countCorrect();
   const foot = $("#foot"), fb = $("#fb"), go = $("#go");
   foot.classList.add(ok ? "right" : "wrong");
-  const isNat = ex.mode === "e2n" || ex.mode === "listen" || ex.mode === "fill" || ex.target === "n";
+  const isNat = ex.mode === "e2n" || ex.mode === "listen" || ex.mode === "fill" || ex.target === "n" || ex.type === "speak";
   const ans = isNat ? nat(ex.reveal) : ex.mode === "letter" ? esc(ex.reveal) : mean(ex.reveal);
   const sub = ex.revealSub && S.translit || ex.mode === "listen" ? `<br><small>${esc(ex.revealSub || "")}</small>` : "";
   const praise = R.combo >= 5 && R.combo % 5 === 0 ? `🔥 ${R.combo} in a row!` : ["Excellent!", "Great job!", "Correct!", "Nice!", "Well done!"][Math.random() * 5 | 0];
   fb.innerHTML = ok ? `<b>${praise}</b>${ex.mode === "listen" || ex.target === "e" ? `<span class="ans">${ans}${sub}</span>` : ""}`
                     : `<b>${mean(Tp("correctAns"))}</b><span class="ans">${ans}${sub}</span>`;
   go.disabled = false; go.innerHTML = mean(Tp("cont")); go.className = "btn " + (ok ? "ok" : "bad");
+  if (ex.type === "speak") {
+    if (ex.item) remember(ex.item, ok);
+    if (!ok) fb.innerHTML += `<small style="display:block;margin-top:4px">${mean(Tp("heard"))} ${esc(heardText || "")}</small>`;
+    R.lastOk = true; ok = true; // speaking never costs a heart and isn't repeated
+  } else if (ex.item || ex.sentence) remember(ex.item || ex.sentence, ok);
+  save();
   if (!ok) {
     R.hearts--; R.mistakes++;
     $(".hearts").textContent = "❤️ " + R.hearts;
     $(".lbody .wrap").classList.add("shake");
   }
-  if (ok && canSpeak(L()) && (ex.mode === "e2n" || ex.mode === "fill" || ex.target === "n")) setTimeout(() => speak(ex.mode === "fill" ? ex.item.n : ex.answer), 450);
+  if (ok && ex.type !== "speak" && canSpeak(L()) && (ex.mode === "e2n" || ex.mode === "fill" || ex.target === "n")) setTimeout(() => speak(ex.mode === "fill" ? ex.item.n : ex.answer), 450);
   R.lastOk = ok;
 }
 
@@ -1531,6 +1690,8 @@ document.addEventListener("click", e => {
   if (t.dataset.speakSlow) { speak(t.dataset.speakSlow, L(), true); return; }
   if (t.id === "go") { if (R.state === "ask") check(); else advance(R.lastOk); return; }
   if (R.state !== "ask") return;
+  if (t.hasAttribute("data-mic")) { startListening(); return; }
+  if (t.hasAttribute("data-nomic")) { skipSpeaking(); return; }
   if (t.dataset.opt != null) {
     R.sel = +t.dataset.opt; sfx("select");
     document.querySelectorAll("[data-opt]").forEach(b => b.classList.toggle("sel", b === t));
@@ -1716,6 +1877,7 @@ window.bhashaBack = () => {
   if (view === "guide") { const b = $('[data-act="guideBack"]'); if (b) b.click(); return true; }
   if (view === "story") { const q = $("[data-st-quit]"); if (q) q.click(); return true; }
   if (view === "storyEnd") { const b = $("[data-st-back]"); if (b) b.click(); return true; }
+  if (view === "home" && tab === "settings") { tab = "me"; render(); window.scrollTo(0, 0); return true; }
   if (view === "home" && tab !== "learn") { tab = "learn"; render(); return true; }
   if (view === "pick" && S.lang) { view = "home"; render(); return true; }
   return false;
