@@ -471,7 +471,7 @@ for (const b of Object.keys(UIX)) {
   const src = C[b]; if (!src) continue;
   const flip = x => ({ n: x.e, t: "", e: x.n });
   C["en_" + b] = { name: "English", native: "English", speech: "en", script: "Latin", base: b, region: UIX[b].from,
-    units: src.units.map(u => ({ id: u.id, title: u.title, icon: u.icon, items: u.items.map(flip), sentences: (u.sentences || []).map(flip) })),
+    units: src.units.filter(u => !u.local).map(u => ({ id: u.id, title: u.title, icon: u.icon, items: u.items.map(flip), sentences: (u.sentences || []).map(flip) })),
     alphabet: EN_ALPHABET };
 }
 const $ = (s, r = document) => r.querySelector(s);

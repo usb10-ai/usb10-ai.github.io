@@ -114,6 +114,29 @@ window.COURSES = {
           {"n":"భోజనం రుచిగా ఉంది","t":"bhōjanaṁ ruchigā undi","e":"The food is tasty"},
           {"n":"నాకు ఆకలిగా ఉంది","t":"nāku ākaligā undi","e":"I am hungry"}
         ] },
+      { id: "tefood", title: "Telugu Food", icon: "🌶️", local: true,
+        items: [
+          {"n":"పెసరట్టు","t":"pesaraṭṭu","e":"Pesarattu (green gram dosa)"},
+          {"n":"పులిహోర","t":"pulihōra","e":"Pulihora (tamarind rice)"},
+          {"n":"గోంగూర పచ్చడి","t":"gōṅgūra pachchaḍi","e":"Gongura chutney"},
+          {"n":"ఆవకాయ","t":"āvakāya","e":"Avakaya (mango pickle)"},
+          {"n":"ఉప్మా","t":"upmā","e":"Upma"},
+          {"n":"సాంబారు","t":"sāmbāru","e":"Sambar"},
+          {"n":"ఇడ్లీ","t":"iḍlī","e":"Idli"},
+          {"n":"దోసె","t":"dōse","e":"Dosa"},
+          {"n":"బొబ్బట్లు","t":"bobbaṭlu","e":"Bobbatlu (sweet flatbread)"},
+          {"n":"పూతరేకులు","t":"pūtarēkulu","e":"Pootharekulu (paper sweet)"},
+          {"n":"అరిసెలు","t":"ariselu","e":"Ariselu (rice sweet)"},
+          {"n":"గారెలు","t":"gārelu","e":"Garelu (lentil vada)"}
+        ],
+        sentences: [
+          {"n":"నాకు పెసరట్టు ఇష్టం","t":"nāku pesaraṭṭu iṣṭaṁ","e":"I like pesarattu"},
+          {"n":"అన్నంలో ఆవకాయ కలపండి","t":"annaṁlō āvakāya kalapaṇḍi","e":"Mix avakaya into the rice"},
+          {"n":"గోంగూర పచ్చడి చాలా కారం","t":"gōṅgūra pachchaḍi chālā kāraṁ","e":"Gongura chutney is very spicy"},
+          {"n":"అమ్మ పులిహోర చేస్తోంది","t":"amma pulihōra chēstōndi","e":"Mother is making pulihora"},
+          {"n":"సంక్రాంతికి అరిసెలు చేస్తాం","t":"saṅkrāntiki ariselu chēstāṁ","e":"We make ariselu for Sankranti"},
+          {"n":"వేడి వేడి గారెలు రుచిగా ఉంటాయి","t":"vēḍi vēḍi gārelu ruchigā uṇṭāyi","e":"Hot garelu are tasty"}
+        ] },
       { id: "color", title: "Colours & Describing", icon: "🎨",
         items: [
           {"n":"ఎరుపు","t":"erupu","e":"Red"},
@@ -903,6 +926,29 @@ window.COURSES = {
           {"n":"ମୋତେ ମାଛ ଭଲ ଲାଗେ","t":"mote māchha bhala lāge","e":"I like fish"},
           {"n":"ଖାଇବା ସୁଆଦିଆ ହୋଇଛି","t":"khāibā suādiā hoichhi","e":"The food is tasty"},
           {"n":"ମୋତେ ଭୋକ ଲାଗୁଛି","t":"mote bhoka lāguchhi","e":"I am hungry"}
+        ] },
+      { id: "odfood", title: "Odia Food", icon: "🍚", local: true,
+        items: [
+          {"n":"ପଖାଳ","t":"pakhāḷa","e":"Pakhala (water rice)"},
+          {"n":"ଦାଲମା","t":"dālmā","e":"Dalma (dal with vegetables)"},
+          {"n":"ଆଳୁ ଭର୍ତ୍ତା","t":"āḷu bharttā","e":"Mashed potato (bharta)"},
+          {"n":"ବଡ଼ି ଚୂରା","t":"baṛi chūrā","e":"Badi chura"},
+          {"n":"ସାଗ ଭଜା","t":"sāga bhajā","e":"Fried greens"},
+          {"n":"ଚୁଡ଼ା","t":"chuṛā","e":"Flattened rice"},
+          {"n":"ମୁଢ଼ି","t":"muṛhi","e":"Puffed rice"},
+          {"n":"ପିଠା","t":"piṭhā","e":"Pitha (rice cake)"},
+          {"n":"ଖିରି","t":"khiri","e":"Kheer (rice pudding)"},
+          {"n":"ରସଗୋଲା","t":"rasagolā","e":"Rasagola"},
+          {"n":"ଛେନା ପୋଡ଼","t":"chhenā poṛa","e":"Chhena poda"},
+          {"n":"ମହାପ୍ରସାଦ","t":"mahāprasāda","e":"Mahaprasad (temple food)"}
+        ],
+        sentences: [
+          {"n":"ଖରାଦିନେ ପଖାଳ ଭଲ ଲାଗେ","t":"kharādine pakhāḷa bhala lāge","e":"Pakhala is nice in summer"},
+          {"n":"ପଖାଳ ସହ ଆଳୁ ଭର୍ତ୍ତା ଦିଅ","t":"pakhāḷa saha āḷu bharttā dia","e":"Give me mashed potato with pakhala"},
+          {"n":"ଆଜି ଦାଲମା ଓ ଭାତ ଖାଇବା","t":"āji dālmā o bhāta khāibā","e":"Let's eat dalma and rice today"},
+          {"n":"ମା ପିଠା କରୁଛନ୍ତି","t":"mā piṭhā karuchhanti","e":"Mother is making pitha"},
+          {"n":"ରସଗୋଲା ବହୁତ ମିଠା","t":"rasagolā bahuta miṭhā","e":"Rasagola is very sweet"},
+          {"n":"ଛେନା ପୋଡ଼ ମୋର ପ୍ରିୟ","t":"chhenā poṛa mora priya","e":"Chhena poda is my favourite"}
         ] },
       { id: "color", title: "Colours & Describing", icon: "🎨",
         items: [
@@ -1694,6 +1740,29 @@ window.COURSES = {
           {"n":"சாப்பாடு சுவையாக இருக்கிறது","t":"sāppāḍu suvaiyāga irukkiṟadhu","e":"The food is tasty"},
           {"n":"எனக்குப் பசிக்கிறது","t":"enakkup pasikkiṟadhu","e":"I am hungry"}
         ] },
+      { id: "tafood", title: "Tamil Food", icon: "🥥", local: true,
+        items: [
+          {"n":"இட்லி","t":"iṭli","e":"Idli"},
+          {"n":"தோசை","t":"dhōsai","e":"Dosa"},
+          {"n":"உப்புமா","t":"uppumā","e":"Upma"},
+          {"n":"சாம்பார்","t":"sāmbār","e":"Sambar"},
+          {"n":"ரசம்","t":"rasam","e":"Rasam"},
+          {"n":"தயிர் சாதம்","t":"thayir sādham","e":"Curd rice"},
+          {"n":"வடை","t":"vaḍai","e":"Vada"},
+          {"n":"கூட்டு","t":"kūṭṭu","e":"Kootu (vegetables with dal)"},
+          {"n":"பாயசம்","t":"pāyasam","e":"Payasam"},
+          {"n":"பணியாரம்","t":"paṇiyāram","e":"Paniyaram"},
+          {"n":"ஃபில்டர் காபி","t":"philṭar kāpi","e":"Filter coffee"},
+          {"n":"கொழுக்கட்டை","t":"kozhukkaṭṭai","e":"Kozhukattai (sweet dumpling)"}
+        ],
+        sentences: [
+          {"n":"காலையில் இட்லி சாப்பிடுவோம்","t":"kālaiyil iṭli sāppiḍuvōm","e":"We eat idli in the morning"},
+          {"n":"ரசம் சூடாக இருக்கிறது","t":"rasam sūḍāga irukkiṟadhu","e":"The rasam is hot"},
+          {"n":"எனக்கு தயிர் சாதம் பிடிக்கும்","t":"enakku thayir sādham piḍikkum","e":"I like curd rice"},
+          {"n":"அம்மா வடை செய்கிறார்","t":"ammā vaḍai seygiṟār","e":"Mother is making vada"},
+          {"n":"ஒரு ஃபில்டர் காபி கொடுங்கள்","t":"oru philṭar kāpi koḍungaḷ","e":"Give me a filter coffee"},
+          {"n":"பொங்கலுக்கு பாயசம் செய்வோம்","t":"pongalukku pāyasam seyvōm","e":"We make payasam for Pongal"}
+        ] },
       { id: "color", title: "Colours & Describing", icon: "🎨",
         items: [
           {"n":"சிவப்பு","t":"sivappu","e":"Red"},
@@ -2483,6 +2552,29 @@ window.COURSES = {
           {"n":"ನನಗೆ ಮೀನು ಇಷ್ಟ","t":"nanage mīnu ishṭa","e":"I like fish"},
           {"n":"ಊಟ ರುಚಿಯಾಗಿದೆ","t":"ūṭa ruchiyāgide","e":"The food is tasty"},
           {"n":"ನನಗೆ ಹಸಿವಾಗಿದೆ","t":"nanage hasivāgide","e":"I am hungry"}
+        ] },
+      { id: "knfood", title: "Kannada Food", icon: "🍛", local: true,
+        items: [
+          {"n":"ಬಿಸಿಬೇಳೆಬಾತ್","t":"bisibēḷebāt","e":"Bisi bele bath"},
+          {"n":"ರಾಗಿ ಮುದ್ದೆ","t":"rāgi mudde","e":"Ragi mudde (millet ball)"},
+          {"n":"ಮಸಾಲೆ ದೋಸೆ","t":"masāle dōse","e":"Masala dosa"},
+          {"n":"ಇಡ್ಲಿ","t":"iḍli","e":"Idli"},
+          {"n":"ಉಪ್ಪಿಟ್ಟು","t":"uppiṭṭu","e":"Uppittu (upma)"},
+          {"n":"ಕೋಸಂಬರಿ","t":"kōsambari","e":"Kosambari (lentil salad)"},
+          {"n":"ಹುಳಿ","t":"huḷi","e":"Huli (sambar)"},
+          {"n":"ಮೈಸೂರು ಪಾಕ್","t":"maisūru pāk","e":"Mysore pak"},
+          {"n":"ಹೋಳಿಗೆ","t":"hōḷige","e":"Holige (sweet flatbread)"},
+          {"n":"ಅಕ್ಕಿ ರೊಟ್ಟಿ","t":"akki roṭṭi","e":"Akki roti (rice roti)"},
+          {"n":"ಚಿತ್ರಾನ್ನ","t":"chitrānna","e":"Chitranna (lemon rice)"},
+          {"n":"ಫಿಲ್ಟರ್ ಕಾಫಿ","t":"philṭar kāphi","e":"Filter coffee"}
+        ],
+        sentences: [
+          {"n":"ನನಗೆ ಮಸಾಲೆ ದೋಸೆ ಇಷ್ಟ","t":"nanage masāle dōse iṣṭa","e":"I like masala dosa"},
+          {"n":"ರಾಗಿ ಮುದ್ದೆ ಆರೋಗ್ಯಕ್ಕೆ ಒಳ್ಳೆಯದು","t":"rāgi mudde ārōgyakke oḷḷeyadu","e":"Ragi mudde is good for health"},
+          {"n":"ಅಮ್ಮ ಹೋಳಿಗೆ ಮಾಡುತ್ತಿದ್ದಾರೆ","t":"amma hōḷige māḍuttiddāre","e":"Mother is making holige"},
+          {"n":"ಮೈಸೂರು ಪಾಕ್ ತುಂಬಾ ಸಿಹಿ","t":"maisūru pāk tumbā sihi","e":"Mysore pak is very sweet"},
+          {"n":"ಒಂದು ಫಿಲ್ಟರ್ ಕಾಫಿ ಕೊಡಿ","t":"ondu philṭar kāphi koḍi","e":"Give me a filter coffee"},
+          {"n":"ಇಂದು ಬಿಸಿಬೇಳೆಬಾತ್ ತಿನ್ನೋಣ","t":"indu bisibēḷebāt tinnōṇa","e":"Let's eat bisi bele bath today"}
         ] },
       { id: "color", title: "Colours & Describing", icon: "🎨",
         items: [
@@ -3274,6 +3366,29 @@ window.COURSES = {
           {"n":"जेवण चविष्ट आहे","t":"jevaṇ chavishṭ āhe","e":"The food is tasty"},
           {"n":"मला भूक लागली आहे","t":"malā bhūk lāglī āhe","e":"I am hungry"}
         ] },
+      { id: "mrfood", title: "Marathi Food", icon: "🫓", local: true,
+        items: [
+          {"n":"पुरणपोळी","t":"puraṇpoḷī","e":"Puran poli"},
+          {"n":"वडापाव","t":"vaḍāpāv","e":"Vada pav"},
+          {"n":"पोहे","t":"pohe","e":"Poha"},
+          {"n":"मिसळ पाव","t":"misaḷ pāv","e":"Misal pav"},
+          {"n":"भाकरी","t":"bhākrī","e":"Bhakri (millet bread)"},
+          {"n":"पिठले","t":"piṭhle","e":"Pithla (gram flour curry)"},
+          {"n":"साबुदाणा खिचडी","t":"sābudāṇā khichḍī","e":"Sabudana khichdi"},
+          {"n":"मोदक","t":"modak","e":"Modak"},
+          {"n":"श्रीखंड","t":"shrīkhaṇḍ","e":"Shrikhand"},
+          {"n":"झुणका","t":"jhuṇkā","e":"Zunka (gram flour dish)"},
+          {"n":"थालीपीठ","t":"thālīpīṭh","e":"Thalipeeth"},
+          {"n":"भरली वांगी","t":"bharlī vāṅgī","e":"Stuffed brinjal"}
+        ],
+        sentences: [
+          {"n":"मला वडापाव आवडतो","t":"malā vaḍāpāv āvaḍto","e":"I like vada pav"},
+          {"n":"सकाळी पोहे खाऊया","t":"sakāḷī pohe khāūyā","e":"Let's eat poha in the morning"},
+          {"n":"आई पुरणपोळी करत आहे","t":"āī puraṇpoḷī karat āhe","e":"Mother is making puran poli"},
+          {"n":"गणपतीला मोदक आवडतात","t":"gaṇpatīlā modak āvaḍtāt","e":"Ganpati loves modak"},
+          {"n":"भाकरी आणि पिठले छान लागते","t":"bhākrī āṇi piṭhle chhān lāgte","e":"Bhakri and pithla taste great"},
+          {"n":"श्रीखंड खूप गोड आहे","t":"shrīkhaṇḍ khūp goḍ āhe","e":"Shrikhand is very sweet"}
+        ] },
       { id: "color", title: "Colours & Describing", icon: "🎨",
         items: [
           {"n":"लाल","t":"lāl","e":"Red"},
@@ -4063,6 +4178,29 @@ window.COURSES = {
           {"n":"എനിക്ക് മീൻ ഇഷ്ടമാണ്","t":"enikku mīn ishṭamāṇu","e":"I like fish"},
           {"n":"ഭക്ഷണം രുചിയുണ്ട്","t":"bhakshaṇam ruchiyuṇṭu","e":"The food is tasty"},
           {"n":"എനിക്ക് വിശക്കുന്നു","t":"enikku viśakkunnu","e":"I am hungry"}
+        ] },
+      { id: "mlfood", title: "Kerala Food", icon: "🍌", local: true,
+        items: [
+          {"n":"പുട്ട്","t":"puṭṭu","e":"Puttu"},
+          {"n":"കടല കറി","t":"kaṭala kaṟi","e":"Kadala curry"},
+          {"n":"അപ്പം","t":"appam","e":"Appam"},
+          {"n":"അവിയൽ","t":"aviyal","e":"Avial"},
+          {"n":"സാമ്പാർ","t":"sāmpār","e":"Sambar"},
+          {"n":"പായസം","t":"pāyasam","e":"Payasam"},
+          {"n":"ഇടിയപ്പം","t":"iṭiyappam","e":"Idiyappam (string hoppers)"},
+          {"n":"എരിശ്ശേരി","t":"eriśśēri","e":"Erissery (pumpkin curry)"},
+          {"n":"പഴംപൊരി","t":"pazhampori","e":"Pazhampori (banana fritter)"},
+          {"n":"സദ്യ","t":"sadya","e":"Sadya (feast)"},
+          {"n":"ഉണ്ണിയപ്പം","t":"uṇṇiyappam","e":"Unniyappam"},
+          {"n":"കപ്പ","t":"kappa","e":"Kappa (tapioca)"}
+        ],
+        sentences: [
+          {"n":"പ്രാതലിന് പുട്ടും കടലയും","t":"prātalinu puṭṭuṁ kaṭalayuṁ","e":"Puttu and kadala for breakfast"},
+          {"n":"ഓണത്തിന് സദ്യ ഉണ്ട്","t":"ōṇattinu sadya uṇṭu","e":"There is a sadya for Onam"},
+          {"n":"അമ്മ അപ്പം ഉണ്ടാക്കുന്നു","t":"amma appam uṇṭākkunnu","e":"Mother is making appam"},
+          {"n":"എനിക്ക് അവിയൽ ഇഷ്ടമാണ്","t":"enikku aviyal iṣṭamāṇu","e":"I like avial"},
+          {"n":"പായസം വളരെ മധുരമാണ്","t":"pāyasam vaḷare madhuramāṇu","e":"Payasam is very sweet"},
+          {"n":"ചായയുടെ കൂടെ പഴംപൊരി","t":"chāyayuṭe kūṭe pazhampori","e":"Pazhampori with tea"}
         ] },
       { id: "color", title: "Colours & Describing", icon: "🎨",
         items: [
