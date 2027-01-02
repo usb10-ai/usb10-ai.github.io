@@ -77,12 +77,23 @@ final class Ads {
         DisplayMetrics dm = act.getResources().getDisplayMetrics();
         banner.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(act, (int) (dm.widthPixels / dm.density)));
         banner.setAdListener(new AdListener() {
-            @Override public void onAdLoaded() { bannerLoaded = true; updateSlot(); }
-            @Override public void onAdFailedToLoad(LoadAdError e) { bannerLoaded = false; updateSlot(); }
+            @Override public void onAdLoaded() { bannerLoaded = true; bannerRetry = 0; status = "Banner ad showing"; updateSlot(); }
+            @Override public void onAdFailedToLoad(LoadAdError e) {
+                bannerLoaded = false; updateSlot();
+                status = "No ad yet (AdMob code " + e.getCode() + (e.getCode() == 3 ? ": no ad available" : "") + ")";
+                // ask again later: 30 s, 1, 2, 4 ... up to 10 minutes
+                long wait = Math.min(600_000L, 30_000L << Math.min(bannerRetry++, 5));
+                slot.postDelayed(() -> { if (!act.isFinishing() && banner != null) banner.loadAd(new AdRequest.Builder().build()); }, wait);
+            }
         });
         slot.addView(banner, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
         banner.loadAd(new AdRequest.Builder().build());
     }
+
+    private int bannerRetry = 0;
+    private volatile String status = "Starting ads…";
+    /** A one-line state for the Settings screen, to see what AdMob answers. */
+    String status() { return started.get() ? status : "Waiting for ad consent"; }
 
     private void updateSlot() {
         slot.setVisibility(wantBanner && bannerLoaded ? View.VISIBLE : View.GONE);

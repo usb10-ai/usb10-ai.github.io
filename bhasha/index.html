@@ -1099,9 +1099,9 @@ function buildLetterQuiz(kind) {
 /* ---------- Views ---------- */
 let view = S.lang ? "home" : "pick";
 /* Google Play app only: tell the app when the ad banner may show. Home-type screens, stories and letter
-   quizzes always; during lessons only from Unit 6 on (and Practice once Unit 5 is finished).
+   quizzes always; during lessons only from Unit 4 on (and Practice once Unit 3 is finished).
    While reading or answering, a wider gap keeps the buttons away from the banner, against accidental taps. */
-const ADS_FROM_UNIT = 5; // index: Unit 6
+const ADS_FROM_UNIT = 3; // index: Unit 4
 function lessonAd() {
   if (view === "story") return true;
   if (view !== "lesson" || !R || !R.meta) return false;
@@ -1356,6 +1356,7 @@ function renderHome() {
       <div class="row"><span><b>Voice for ${esc(c.name)}</b><br><small style="color:var(--ink-soft)">${canSpeak(S.lang) ? esc(voices[S.lang].name) : "None found on this device — listening drills are skipped"}</small></span>${IN_APP && !canSpeak(S.lang) ? `<button class="btn ghost" data-act="ttsSettings" style="padding:8px 14px;font-size:.8rem">Get voice</button>` : ""}</div>
     </div><div class="setgroup">App</div><div>
       ${PLAY ? `<div class="row"><span><b>App version ${esc(APP.versionName())}</b><br><small style="color:var(--ink-soft)">Updates come from Google Play</small></span></div>` : ""}
+      ${PLAY && APP.adStatus ? `<div class="row"><span><b>Ads</b><br><small style="color:var(--ink-soft)">${esc(APP.adStatus() || "")}</small></span></div>` : ""}
       ${PLAY && APP.adPrivacyRequired && APP.adPrivacyRequired() ? `<div class="row"><span><b>Ad privacy choices</b><br><small style="color:var(--ink-soft)">Change your consent for personalised ads</small></span><button class="btn ghost" data-act="adPrivacy" style="padding:8px 14px;font-size:.8rem">Manage</button></div>` : ""}
       ${APP && !PLAY ? `<div class="row"><span><b>App version ${esc(APP.versionName())}</b><br><small style="color:var(--ink-soft)">${UPD.info && UPD.info.quick ? (UPD.ready ? "Version " + esc(UPD.info.name) + " is ready to use" : "Downloading version " + esc(UPD.info.name) + "…") : UPD.info && UPD.pct == null ? "Version " + esc(UPD.info.name) + " is available" : UPD.checking ? "Checking…" : esc(UPD.msg)}</small></span>
         ${UPD.info && UPD.info.quick && UPD.ready ? `<button class="btn ok" data-act="hotReload" style="padding:8px 14px;font-size:.8rem">Refresh now</button>` : UPD.info && !UPD.info.quick && UPD.pct == null ? `<button class="btn ok" data-act="updNow" style="padding:8px 14px;font-size:.8rem">Install update</button>` : `<button class="btn ghost" data-act="updCheck" style="padding:8px 14px;font-size:.8rem">Check for updates</button>`}</div>` : ""}

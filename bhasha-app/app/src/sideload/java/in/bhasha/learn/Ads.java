@@ -10,6 +10,7 @@ final class Ads {
     void start() { }
     void setBannerVisible(boolean show) { }
     void lessonDone() { }
+    String status() { return ""; }
     boolean privacyRequired() { return false; }
     void showPrivacy() { }
     void pause() { }

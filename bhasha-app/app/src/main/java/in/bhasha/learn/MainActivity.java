@@ -510,6 +510,7 @@ public class MainActivity extends Activity {
         /* Ads (Google Play version only; no-ops in the website version). */
         @JavascriptInterface public void adBanner(boolean show) { ads.setBannerVisible(show); }
         @JavascriptInterface public void adLessonDone() { ads.lessonDone(); }
+        @JavascriptInterface public String adStatus() { return ads.status(); }
         @JavascriptInterface public boolean canListen() {
             return new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).resolveActivity(getPackageManager()) != null;
         }
